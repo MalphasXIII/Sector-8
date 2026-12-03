@@ -452,7 +452,7 @@ function gangCard(g, mineFlag){
    <div><div class="row" style="justify-content:space-between"><b style="color:${col};letter-spacing:.04em">${nm(g.kind)} <span class="dim" style="font-weight:400" title="Niveau d'expérience">N${g.lvl||1}</span>${powTag(g.kind)}</b><span class="mono"><b class="gold">Atq ${atk(G,g)+g.force}</b> <span class="dim">· Déf ${stat(G,g,"def")} · Force ${g.force}/10 · ent. ${k.upk}</span></span></div>
    <div class="bar ${g.force<=3?"low":""}"><i style="width:${fl}%"></i></div>
    ${statGrid(totVals(g), atk(G,g)+g.force)}
-   <div>${eq}${g.isNew?'<span class="tag amb ib">${ic("status_new_recruit",14)} nouveau : inactif ce tour</span>':""}${g.hide?'<span class="tag ib">${ic("status_hidden",14)} caché</span>':""}</div>
+   <div>${eq}${g.isNew?'<span class="tag amb ib">nouveau : inactif ce tour</span>':""}${g.hide?'<span class="tag ib">caché</span>':""}</div>
    ${mineFlag&&!g.isNew?`<div style="margin-top:3px">${orderLabel(o)}</div>`:""}</div></div>`;
 }
 function selGang(id){ openGang(id); }
@@ -564,7 +564,7 @@ function gangPopupHTML(){
    ${sectorRecap(g.loc)}
    ${atkBox(g)}
    ${statGrid(totVals(g), atk(G,g)+g.force)}
-   ${powLine(g.kind)}${lvlHTML(g)}${slotsHTML(g)}${g.hide?'<div><span class="tag ib">${ic("status_hidden",14)} caché</span></div>':""}${mine && UI.adv && UI.adv.gangs[g.id] ? advRow(g.id) : ""}
+   ${powLine(g.kind)}${lvlHTML(g)}${slotsHTML(g)}${g.hide?'<div><span class="tag ib">caché</span></div>':""}${mine && UI.adv && UI.adv.gangs[g.id] ? advRow(g.id) : ""}
    ${mine && g.isNew ? `<div class="ord amb">Recruté ce tour : il ne peut pas agir avant le prochain, mais vous pouvez l'équiper.</div>` : ""}
    ${mine && !g.isNew ? enemiesBlock(g) : ""}
    ${mine ? orderPanel(g) : '<div class="dim" style="margin-top:8px">Gang rival repéré. Pour l\'attaquer, ouvrez l\'un de vos gangs dans ce secteur.</div>'}
@@ -668,7 +668,7 @@ function gangsHTML(){
   const F = UI.gfilter || "all";
   let rows = gs.filter(g => F==="all" || (F==="idle" && st(g)===1) || (F==="done" && st(g)===0));
   rows.sort((a,b) => (UI.gsort==="loc" ? a.loc-b.loc : (st(b)===1)-(st(a)===1) || a.loc-b.loc) || a.id-b.id);
-  const badge = g => st(g)===1 ? '<span class="tag red ib" style="border-color:#6b2a26">${ic("status_idle_warning",14)} SANS ORDRE</span>' : st(g)===2 ? '<span class="tag amb">nouveau</span>' : '<span class="tag ph">ordre donné</span>';
+  const badge = g => st(g)===1 ? '<span class="tag red ib" style="border-color:#6b2a26">SANS ORDRE</span>' : st(g)===2 ? '<span class="tag amb">nouveau</span>' : '<span class="tag ph">ordre donné</span>';
   const btn = (k,l,c) => `<button class="${F===k?"on":""}" onclick="UI.gfilter='${k}';render()">${l} (${c})</button>`;
   return `<div class="row">${btn("all","Tous",gs.length)}${btn("idle","Sans ordre",idle)}${btn("done","Avec ordre",done)}
     <button class="${UI.gsort==="loc"?"on":""}" onclick="UI.gsort=UI.gsort==='loc'?'':'loc';render()">Tri : ${UI.gsort==="loc"?"secteur":"inactifs d'abord"}</button></div>
