@@ -108,6 +108,27 @@ tr.clk{cursor:pointer}tr.clk:hover td{background:#17150f}
 .arsn td:first-child{white-space:nowrap}.arsn .sp{margin-right:5px;vertical-align:middle}
 .sitei{display:inline-flex;gap:4px;align-items:center}.sitei .sp.off{opacity:.45;filter:grayscale(.6)}
 .sp.off{opacity:.42;filter:grayscale(.6)}.cell .sites .sp{margin-right:1px}.cell .sites .sp.off{opacity:.35;filter:grayscale(.7)}
+
+/* Urban Identity: industrial terminal */
+:root{--bg:#0b1115;--panel:#131d23;--panel2:#19262d;--line:#344650;--ph:#edf0e7;--ph2:#83c4ce;--dim:#a0aeb3;--amb:#f2b85c;--red:#ed8177;--txt:#d0dce0;--gold:#e7b65f}
+html,body{background:#0b1115;color:var(--txt);font-family:system-ui,sans-serif}
+h1,h2,.title{font-family:"IBM Plex Mono",monospace;letter-spacing:.06em}
+#app{gap:10px;padding:10px}
+.panel,.info,.chip{background:linear-gradient(160deg,#19262d,#10191f);border-color:var(--line);box-shadow:inset 0 2px #49616b35}
+button,select,input{background:#19262d;border-color:#40545e;color:var(--ph);min-height:28px}
+button:hover:not(:disabled),button.on{background:#30434a;border-color:var(--ph2)}
+button.hot{background:#e7b65f;color:#151c20;font-weight:700}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #83c4ce;outline-offset:2px}
+.gcard,.qc,.ord,.cb,.slots>div,.sg div{background:#101b21;border-color:#344650}
+.gcard:hover,.gcard.sel,.qc.sel{background:#26363b;border-color:#e7b65f}
+.tabs{border-bottom:1px solid var(--line);padding-bottom:5px}
+.tabs button.on{background:#26363b;border-bottom-color:#83c4ce}
+.cell{background:#142128;border-color:#344650}
+.mapw{background:radial-gradient(ellipse,#203139,#0b1115 75%);border:1px solid #344650}
+.modal>div{background:#142128;border-color:#52717c}
+.sp,.fw .sp{image-rendering:pixelated}
+.flick{animation:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
