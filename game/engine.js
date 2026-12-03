@@ -112,6 +112,60 @@ function wchoice(G, w){ let t=w.reduce((x,y)=>x+y,0), x=G.r()*t; for(let i=0;i<w
 const DISTRICT_A = ["Rust","Ash","Neon","Vat","Smoke","Concrete","Rubble","Cable","Sulfur","Pane","Slag","Pylon","Scrap","Mist","Soot","Sodium"];
 const DISTRICT_B = ["North","South","Upper","Lower","Depots","Passage","Quay","Court","Dead End","Blocks","Slab","Terrace"];
 
+const OVERLORD_RULES = [
+  {name:"You", art:"player", title:"Polyvalence", rule:"Recrutement −10 %", story:"Un réseau de rue bâti autour de contrats courts.", hire:.90},
+  {name:"Mother Cinder", art:"mother_cinder", title:"Industrie", rule:"Équipement −15 % · recherche −10 %", story:"Les dernières forges tournent sous sa protection.", equip:.85, research:.90},
+  {name:"Pastor Sodium", art:"pastor_sodium", title:"Influence", rule:"Influence +20 % · revenus −10 %", story:"Sa congrégation tient les quartiers par les services qu’elle rend.", influence:1.20, income:.90},
+  {name:"Doc Rust", art:"doc_rust", title:"Technologie", rule:"Recherche +25 % · recrutement +10 %", story:"Ses techniciens rachètent les brevets des consortiums ruinés.", research:1.25, hire:1.10},
+  {name:"Saint Vat", art:"saint_vat", title:"Récupération", rule:"Soin +1 · équipement +10 %", story:"Ses cliniques tiennent grâce aux gangs qui leur doivent la vie.", heal:1, equip:1.10},
+  {name:"Vantablack", art:"vantablack", title:"Furtivité", rule:"Furtivité +2 · influence −15 %", story:"Ses patrouilles empruntent les tunnels condamnés de la ville.", stealth:2, influence:.85},
+];
+const DISTRICTS = [
+  {name:"Ironworks", art:"ironworks", color:"#bf805c", rule:"Équipement −15 %", equip:.85, sites:["FACTORY","WASTE INCINERATOR","PARKING LOT"]},
+  {name:"Golden Spire", art:"golden_spire", color:"#d0af64", rule:"Revenus +25 % · tolérance −3", income:1.25, tolerance:-3, sites:["CORPORATE TOWERS","OFFICES","CONDOS"]},
+  {name:"Neon Row", art:"neon_row", color:"#cc81bc", rule:"Influence +20 %", influence:1.20, sites:["CASINO","BAR/DANCE CLUB","ARENA"]},
+  {name:"The Underbelly", art:"underbelly", color:"#8eac8a", rule:"Recrutement −20 % · revenus −20 % · tolérance +3", hire:.80, income:.80, tolerance:3, sites:["BACK ALLEY NETWORK","HOUSING","CLINIC"]},
+  {name:"Nexus", art:"nexus", color:"#72bdcf", rule:"Recherche +25 %", research:1.25, sites:["RESEARCH LAB","SCIENCE CENTER"]},
+];
+const district = s => DISTRICTS[s?.district];
+const faction = (G,p) => OVERLORD_RULES[G.factions?.[p]];
+const bonus = (G,p,s,key) => (faction(G,p)?.[key] ?? 1) * (district(s)?.[key] ?? 1);
+
+function districtLayout(G, topo){
+  const cells = shuffle(G, topo.adj.map((_,i)=>i));
+  const seeds = [cells[0]];
+  while (seeds.length < DISTRICTS.length){
+    const distance = c => Math.min(...seeds.map(seed => topo.dist[seed][c]));
+    seeds.push(cells.reduce((best,c) => distance(c) > distance(best) ? c : best));
+  }
+  return cells.slice().sort((a,b)=>a-b).map(c =>
+    seeds.reduce((best,seed,i) => topo.dist[c][seed] < topo.dist[c][seeds[best]] ? i : best, 0));
+}
+
+function hireCost(G,p,kind,loc){
+  return Math.round(GANGS[kind].hir * bonus(G,p,G.sec[loc],"hire"));
+}
+function influenceDice(G,g){
+  return Math.round(Math.max(0,g.force + G.P.inf_mult*stat(G,g,"inf")) *
+    bonus(G,g.owner,G.sec[g.loc],"influence"));
+}
+function researchDice(G,g){
+  const s = G.sec[g.loc];
+  return Math.round(Math.max(0,stat(G,g,"res")) * G.P.research_mult *
+    bonus(G,g.owner,s.owner === g.owner ? s : null,"research"));
+}
+function healAmount(G,g){
+  return Math.max(0,stat(G,g,"hel")+1+(faction(G,g.owner)?.heal ?? 0));
+}
+function districtSynergy(s){
+  const local = district(s)?.sites;
+  return !!local && s.sites.filter((site,i)=>s.active[i] && local.includes(site)).length >= 2;
+}
+function sectorIncome(G,s,p){
+  return Math.round(100 * (G.P.sector_income + Math.floor(siteSum(G,s,"cas")*G.P.site_cash_mult) + Number(districtSynergy(s))) *
+    bonus(G,p,s,"income"))/100;
+}
+
 function newGame(opt){
   opt = opt || {};
   const seed = opt.seed != null ? opt.seed : Math.floor(Math.random()*2**31);
@@ -127,12 +181,20 @@ function newGame(opt){
   G.alive = Array(n).fill(true);
   G.hq = Array(n).fill(0);
   G.researched = []; G.rprog = []; G.explored = []; G.queue = [];
+  const selected = OVERLORD_RULES[opt.faction] ? opt.faction : 0;
+  G.factions = opt.factions?.slice() || [selected,...OVERLORD_RULES.keys()].filter((id,i)=>i===0 || id!==selected).slice(0,n);
+  G.names = G.factions.map(id => OVERLORD_RULES[id].name);
+  const layout = districtLayout(G, TOPO);
   G.sec = [];
   for (let loc=0; loc<64; loc++) {
     const cls = wchoice(G, G.P.class_w);
-    const sites = shuffle(G, SITE_POOL.slice()).slice(0,3);
+    const districtId = layout[loc];
+    const local = DISTRICTS[districtId].sites.filter(name => SITE_POOL.includes(name));
+    const featured = pick(G,local);
+    const sites = shuffle(G, SITE_POOL.filter(name => name !== featured)).slice(0,2);
+    sites.push(featured);
     const nm = pick(G, DISTRICT_A) + " " + pick(G, DISTRICT_B);
-    G.sec.push({loc, cls, sites, name: nm, owner: null, prog:[0,0,0], active:[false,false,false], held:0, mem:{}, crack:[], cops:0, bribe:0, snitch:0});
+    G.sec.push({loc, cls, district:districtId, sites, name: nm, owner: null, prog:[0,0,0], active:[false,false,false], held:0, mem:{}, crack:[], cops:0, bribe:0, snitch:0});
   }
   // QG espacés
   const cells = shuffle(G, Array.from({length:64},(_,i)=>i));
@@ -198,7 +260,7 @@ function stat(G, g, k){
   for (const it of g.items) v += ITEMS[it][k]||0;
   const s = G.sec[g.loc];
   if (s.owner === g.owner) v += siteSum(G, s, k);
-  return v + aura(G, g, k);
+  return v + aura(G, g, k) + (k === "stl" ? faction(G,g.owner)?.stealth ?? 0 : 0);
 }
 // meilleure option d'attaque : mains nues, arme de mêlée ou arme à distance (les bonus de Combat d'une arme inutilisée ne comptent pas)
 function atkInfo(G, g){
@@ -212,7 +274,7 @@ function atkInfo(G, g){
 }
 function weapon(g){ return g.items.find(it => ITEMS[it].typ <= 2); }
 function atk(G, g){ return atkInfo(G,g).val; }
-function tol(G, s){ return G.P.class_tol[s.cls] + siteSum(G,s,"tol") + s.bribe - s.snitch; }
+function tol(G, s){ return G.P.class_tol[s.cls] + (district(s)?.tolerance ?? 0) + siteSum(G,s,"tol") + s.bribe - s.snitch; }
 function support(G, s){ return siteSum(G, s, "sup"); }
 function countOwner(G, loc, o){ return gl(G).filter(g => g.loc===loc && g.owner===o).length; }
 function stlEff(G, g){ return stat(G,g,"stl") - (countOwner(G,g.loc,g.owner)-1); }
@@ -230,7 +292,7 @@ function rCap(G, p, it){ // tech max recherchable dans la filière : dernier pal
   return f + G.P.research_ahead;
 }
 function canResearch(G, g, it){
-  if (GANGS[g.kind].tec < ITEMS[it].tec) return false;
+  if (!Object.hasOwn(ITEMS,it) || GANGS[g.kind].tec < ITEMS[it].tec) return false;
   if (ITEMS[it].tec > rCap(G, g.owner, it)) return false;
   const t = ITEMS[it].tec;
   if (t <= 5) return true;
@@ -242,13 +304,13 @@ function canResearch(G, g, it){
 function itemCost(G, g, it){
   const s = G.sec[g.loc];
   const disc = s.owner === g.owner ? siteSum(G, s, "ed") : 0;
-  return Math.floor(ITEMS[it].cos * (100 - disc) / 100);
+  return Math.max(0, Math.floor(ITEMS[it].cos * (100 - disc) / 100 * bonus(G,g.owner,s.owner === g.owner ? s : null,"equip") + 1e-8));
 }
 function chaosDice(G, g){ return Math.max(0, g.force + G.P.chaos_base + G.P.chaos_cha * stat(G,g,"cha")); }
 function sectorCount(G,p){ let n=0; for (const s of G.sec) if (s.owner===p) n++; return n; }
 function gangCount(G,p){ return gl(G).filter(g=>g.owner===p).length; }
 function upkeepOf(G,p){ return gl(G).filter(g=>g.owner===p).reduce((a,g)=>{const u=GANGS[g.kind].upk; return a + (u>0 ? u*G.P.upkeep_mult : u);},0); }
-function incomeOf(G,p){ let v=0; for (const s of G.sec) if (s.owner===p) v += G.P.sector_income + Math.floor(siteSum(G,s,"cas")*G.P.site_cash_mult); return v; }
+function incomeOf(G,p){ let v=0; for (const s of G.sec) if (s.owner===p) v += sectorIncome(G,s,p); return v; }
 
 function giveXp(G, g, n){ if (g && n > 0) g.xp = (g.xp||0) + n; }
 function levelUps(G){
@@ -332,12 +394,13 @@ function step(G, human, AI){
     const od = orders[p]; const pi = +p;
     if (od.hire){
       const [slot, loc] = od.hire; const kind = G.queue[pi][slot];
-      const gh = GANGS[kind].hir;
+      if (!GANGS[kind] || G.sec[loc]?.owner !== pi) continue;
+      const gh = hireCost(G,pi,kind,loc);
       if (G.cash[pi] >= gh && gangCount(G,pi) < P.max_gangs && G.sec[loc].owner === pi && countOwner(G,loc,pi) < P.max_per_sector){
         G.cash[pi] -= gh; addGang(G, pi, kind, loc); G.queue[pi][slot] = drawGang(G);
         ev(G,"hire",`${pname(G,pi)} recrute ${kind} en ${sid(loc)} (−${gh})`, loc, [pi]);
       }
-    } else if (od.dismiss != null) G.queue[pi][od.dismiss] = drawGang(G);
+    } else if (Number.isInteger(od.dismiss) && od.dismiss >= 0 && od.dismiss < G.queue[pi].length) G.queue[pi][od.dismiss] = drawGang(G);
   }
   // entretien
   for (const g of gl(G)){ const u = GANGS[g.kind].upk; G.cash[g.owner] -= u > 0 ? u*P.upkeep_mult : u; }
@@ -345,14 +408,14 @@ function step(G, human, AI){
   for (const s of G.sec) s.snitch = 0;
   const gl0 = gl(G).filter(g => !g.isNew);
   for (const g of gl0) g.order = (orders[g.owner] && orders[g.owner].gangs && orders[g.owner].gangs[g.id]) || null;
-  for (const p in orders){ for (const loc of (orders[p].bribe||[])){ const s = G.sec[loc]; if (G.cash[+p] >= P.bribe_cost && s.owner === +p){ G.cash[+p] -= P.bribe_cost; s.bribe += P.bribe_bonus; ev(G,"bribe",`${pname(G,+p)} arrose les flics en ${sid(loc)} (+${P.bribe_bonus} tolérance)`, loc, [+p]); } } }
+  for (const p in orders){ for (const loc of (orders[p].bribe||[])){ const s = G.sec[loc]; if (G.cash[+p] >= P.bribe_cost && s?.owner === +p){ G.cash[+p] -= P.bribe_cost; s.bribe += P.bribe_bonus; ev(G,"bribe",`${pname(G,+p)} arrose les flics en ${sid(loc)} (+${P.bribe_bonus} tolérance)`, loc, [+p]); } } }
   let og = gl0.filter(g => g.id in G.gangs && g.order);
   shuffle(G, og);
   // équipement
   for (const g of og){
     const o = g.order; if (o[0] !== "equip") continue;
     const it = o[1];
-    if (G.researched[g.owner].has(it) && canUse(g,it)){
+    if (G.researched[g.owner].has(it) && canUse(g,it) && !g.items.includes(it)){
       const cost = itemCost(G,g,it);
       if (G.cash[g.owner] >= cost){
         const keep = g.items.filter(x => slotOf(x) !== slotOf(it));
@@ -361,7 +424,7 @@ function step(G, human, AI){
     }
   }
   for (const g of og){
-    if (g.order[0] === "move") g.loc = g.order[1];
+    if (g.order[0] === "move" && TOPO.adj[g.loc].includes(g.order[1])) g.loc = g.order[1];
     else if (g.order[0] === "hide") g.hide = true;
   }
   // combats
@@ -431,8 +494,8 @@ function step(G, human, AI){
   for (const g of og){
     if (!(g.id in G.gangs) || g.order[0] !== "influence") continue;
     const s = G.sec[g.loc], i = g.order[1];
-    if (s.owner === g.owner && !s.active[i]){
-      const sc = bv(G, Math.max(0, g.force + P.inf_mult*stat(G,g,"inf")));
+    if (s.owner === g.owner && Number.isInteger(i) && i >= 0 && i < s.sites.length && !s.active[i]){
+      const sc = bv(G, influenceDice(G,g));
       s.prog[i] += sc; giveXp(G, g, sc);
       if (s.prog[i] >= SITES[s.sites[i]].resist){ s.active[i] = true; giveXp(G, g, 2); ev(G,"site",`${pname(G,g.owner)} contrôle ${s.sites[i]} en ${sid(g.loc)}`, g.loc, [g.owner]); }
     }
@@ -442,13 +505,13 @@ function step(G, human, AI){
     if (!(g.id in G.gangs) || g.order[0] !== "research") continue;
     const it = g.order[1];
     if (G.researched[g.owner].has(it) || !canResearch(G,g,it)) continue;
-    const nn = Math.floor(Math.max(0, stat(G,g,"res")) * P.research_mult);
+    const nn = researchDice(G,g);
     const sc = bv(G, nn);
     G.rprog[g.owner][it] = (G.rprog[g.owner][it]||0) + sc; giveXp(G, g, sc);
     if (G.rprog[g.owner][it] >= ITEMS[it].rc){ G.researched[g.owner].add(it); giveXp(G, g, 3); ev(G,"research",`${pname(G,g.owner)} a terminé la recherche : ${it}`, g.loc, [g.owner]); }
   }
   // soin
-  for (const g of og) if (g.id in G.gangs && g.order[0]==="heal") g.force = Math.min(10, g.force + Math.max(0, stat(G,g,"hel")+1));
+  for (const g of og) if (g.id in G.gangs && g.order[0]==="heal") g.force = Math.min(10, g.force + Math.max(0, healAmount(G,g)));
   // pouvoir médic
   if (G.hasPow) for (const m of gl(G)){
     if (GANGS[m.kind].pow !== "med") continue;
@@ -473,7 +536,7 @@ function step(G, human, AI){
   for (const s of G.sec) if (s.snitch && s.cops===0 && s.owner!==null && tol(G,s) <= 0) crackdown(G, s);
   for (const s of G.sec){ if (s.cops > 0){ policeHit(G,s); s.cops--; } if (s.bribe > 0) s.bribe = Math.max(0, s.bribe-1); }
   // revenus
-  for (const s of G.sec) if (s.owner !== null) G.cash[s.owner] += P.sector_income + Math.floor(siteSum(G,s,"cas")*P.site_cash_mult);
+  for (const s of G.sec) if (s.owner !== null) G.cash[s.owner] += sectorIncome(G,s,s.owner);
   if (G.hasPow) for (const g of gl(G)) if (GANGS[g.kind].pow === "rack" && G.sec[g.loc].owner === g.owner) G.cash[g.owner] += 2;
   for (const s of G.sec) if (s.owner !== null) s.held = (s.held||0) + 1;
   levelUps(G);
@@ -526,14 +589,15 @@ function checkVictory(G){
   if (G.over) return;
   const alive = [...Array(G.n).keys()].filter(p => G.alive[p]);
   const win = (p, why) => { G.over = {winner:p, why, turn:G.turn}; };
-  if (!G.alive[G.human]){ G.over = {winner:null, why:"Vous avez été éliminé.", turn:G.turn, lost:true}; return; }
+  if (G.human >= 0 && !G.alive[G.human]){ G.over = {winner:null, why:"Vous avez été éliminé.", turn:G.turn, lost:true}; return; }
   if (G.free) return; // partie prolongée : seule la mort du joueur y met fin
+  if (!alive.length) return win(null, "Aucun Overlord en jeu.");
   if (alive.length === 1) return win(alive[0], "Dernier overlord debout.");
   const m = G.mode;
   if (m === "big40"){ for (const p of alive) if (sectorCount(G,p) >= 40) return win(p, "40 secteurs tenus."); }
   if (m === "siege"){ for (const p of alive){ if (alive.every(q => q===p || G.sec[G.hq[q]].owner === p)) return win(p, "Tous les QG rivaux sont tenus."); } }
   if (m === "elim"){ for (let p=0;p<G.n;p++){ if (G.alive[p] && !G.alive[G.target[p]]) return win(p, "La cible désignée est éliminée."); } }
-  if (m === "bigman"){ const ctr = TOPO.center; const o = G.sec[ctr[0]].owner; if (o !== null && ctr.every(c => G.sec[c].owner === o)) return win(o, "Le centre-ville est à vous."); }
+  if (m === "bigman"){ const ctr = TOPO.center; const o = G.sec[ctr[0]].owner; if (o !== null && G.alive[o] && ctr.every(c => G.sec[c].owner === o)) return win(o, "Le centre-ville est à vous."); }
   if (MODES[m].timed && G.turn >= G.P.turns) return win(winnerByScore(G), "Fin du temps imparti.");
   if (G.turn >= (G.P.cap||150)) return win(winnerByScore(G), "Limite de "+(G.P.cap||150)+" tours atteinte : classement.");
 }

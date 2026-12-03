@@ -3,8 +3,8 @@
   "game": "Sector 8",
   "pipeline_note": "Z-Image Turbo est un modèle distillé : le negative_prompt est fourni pour compatibilité et peut être ignoré si le guidance est à 0. Génération conseillée en 1024x1024 puis réduction nearest-neighbor vers la taille finale, quantification de palette, détourage par couleur clé si transparent_background est vrai.",
   "totals": {
-    "assets": 286,
-    "icons": 155,
+    "assets": 291,
+    "icons": 160,
     "portraits": 104,
     "buildings": 27
   },
@@ -35,7 +35,8 @@
     "portrait/overlord": 6,
     "portrait/npc": 1,
     "building/site": 22,
-    "building/district": 5
+    "building/district": 5,
+    "icon/district": 5
   },
   "assets": [
     {
@@ -4327,6 +4328,81 @@
       "path": "building/district/district_lo.png",
       "priority": "high",
       "status": "pending"
+    },
+    {
+      "id": "district_ironworks",
+      "name": "Ironworks",
+      "category": "icon",
+      "subcategory": "district",
+      "width": 64,
+      "height": 64,
+      "transparent_background": true,
+      "palette": "chaos_dark_industrial",
+      "style_id": "chaos_dark_icon",
+      "path": "icon/district/district_ironworks.png",
+      "priority": "high",
+      "status": "ready",
+      "file": "assets_icons.json"
+    },
+    {
+      "id": "district_golden_spire",
+      "name": "Golden Spire",
+      "category": "icon",
+      "subcategory": "district",
+      "width": 64,
+      "height": 64,
+      "transparent_background": true,
+      "palette": "chaos_dark",
+      "style_id": "chaos_dark_icon",
+      "path": "icon/district/district_golden_spire.png",
+      "priority": "high",
+      "status": "ready",
+      "file": "assets_icons.json"
+    },
+    {
+      "id": "district_neon_row",
+      "name": "Neon Row",
+      "category": "icon",
+      "subcategory": "district",
+      "width": 64,
+      "height": 64,
+      "transparent_background": true,
+      "palette": "chaos_dark_neon",
+      "style_id": "chaos_dark_icon",
+      "path": "icon/district/district_neon_row.png",
+      "priority": "high",
+      "status": "ready",
+      "file": "assets_icons.json"
+    },
+    {
+      "id": "district_underbelly",
+      "name": "The Underbelly",
+      "category": "icon",
+      "subcategory": "district",
+      "width": 64,
+      "height": 64,
+      "transparent_background": true,
+      "palette": "chaos_dark_industrial",
+      "style_id": "chaos_dark_icon",
+      "path": "icon/district/district_underbelly.png",
+      "priority": "high",
+      "status": "ready",
+      "file": "assets_icons.json"
+    },
+    {
+      "id": "district_nexus",
+      "name": "Nexus",
+      "category": "icon",
+      "subcategory": "district",
+      "width": 64,
+      "height": 64,
+      "transparent_background": true,
+      "palette": "chaos_dark_clinical",
+      "style_id": "chaos_dark_icon",
+      "path": "icon/district/district_nexus.png",
+      "priority": "high",
+      "status": "ready",
+      "file": "assets_icons.json"
     }
   ]
 }
