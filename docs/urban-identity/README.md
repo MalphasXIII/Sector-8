@@ -1,0 +1,75 @@
+# Urban Identity
+
+## Règles des Overlords
+
+| Overlord | Spécialisation | Modificateurs |
+| --- | --- | --- |
+| You | Polyvalence | Coût de recrutement −10 % |
+| Mother Cinder | Industrie | Coût des équipements −15 %, dés de recherche −10 % |
+| Pastor Sodium | Influence | Dés d’influence +20 %, revenus passifs des secteurs −10 % |
+| Doc Rust | Technologie | Dés de recherche +25 %, coût de recrutement +10 % |
+| Saint Vat | Récupération | Soin +1 Force, coût des équipements +10 % |
+| Vantablack | Furtivité | Furtivité +2, dés d’influence −15 % |
+
+L’Overlord sélectionné occupe le siège du joueur. Les IA prennent les autres identités disponibles. Le moteur applique les mêmes règles à tous.
+
+## Districts
+
+| District | Règles locales | Sites caractéristiques |
+| --- | --- | --- |
+| Ironworks | Équipement −15 % | Usine, incinérateur, parking |
+| Golden Spire | Revenu passif +25 %, tolérance −3 | Tours, bureaux, copropriétés |
+| Neon Row | Dés d’influence +20 % | Casino, club, arène |
+| The Underbelly | Recrutement −20 %, revenu passif −20 %, tolérance +3 | Ruelle, logement, clinique |
+| Nexus | Dés de recherche +25 % | Laboratoire, centre scientifique |
+
+Chaque secteur reçoit un site caractéristique. Deux sites caractéristiques actifs dans le même secteur ajoutent 1 ¤ au revenu de base avant les multiplicateurs. Les districts forment des zones contiguës sur le graphe de chaque carte. La classe sociale continue de définir le multiplicateur de Chaos et la tolérance de base.
+
+Les multiplicateurs de faction et de district se multiplient. Le recrutement et les dés sont arrondis à l’entier le plus proche, l’équipement à l’entier inférieur et les revenus des secteurs au centième. Les bonus d’équipement et de recherche du district s’appliquent en territoire contrôlé. Les parties sauvegardées avant la mise à jour continuent avec leurs règles d’origine.
+
+## Visuels
+
+Cinq emblèmes transparents 64 × 64, dessinés sur une grille 16 × 16 et agrandis au plus proche, sont disponibles dans `assets/final/icon/district/`. Les portraits, blasons et bâtiments du catalogue existant sont réutilisés. Les emblèmes sont référencés dans le catalogue et intégrés à l’atlas.
+
+[Choix des Overlords](selection.png) · [Carte du Caire](cairo.png) · [Carte carrée](carree.png)
+
+## Compilation et vérification
+
+Depuis la racine du dépôt, lancez les commandes suivantes puis ouvrez `game/index.html` dans un navigateur.
+
+```bash
+python tools/district_emblems.py
+python tools/build_atlas.py
+bash game/build.sh
+node --test tests/*.test.js
+```
+
+Pillow est nécessaire pour reconstruire les sprites. Le HTML compilé contient les visuels et fonctionne hors ligne. Le test Chromium nécessite Playwright pour Python et un Chromium installé. La variable facultative `SECTOR_CHROMIUM` sélectionne un exécutable local.
+
+```bash
+python tests/browser_smoke.py
+node tools/balance-lab.js --games 48 --seed 8000 --modes dom,greed,power,accept --out balance.json
+```
+
+Les sept tests Node passent, dont les dix conditions de victoire, les districts sur les deux cartes, les modificateurs, la synergie, les ordres invalides et le déterminisme. Le test Chromium hors ligne a lancé chacun des six Overlords, parcouru les panneaux, terminé des tours, rechargé les sauvegardes anciennes et nouvelles et affiché les fenêtres de victoire et de défaite. Aucune erreur de console n’a été relevée dans ce scénario.
+
+## Résultats de Balance Lab
+
+La campagne de 48 parties couvre deux cartes, quatre modes chronométrés et les seeds 8000 à 8047. Elle donne 52 tours et 7,25 descentes de police par partie en moyenne. Le fichier [balance.json](balance.json) contient les séries de trésorerie et de territoire, l’occupation des districts, les positions de départ et les compteurs d’utilisation des gangs et équipements.
+
+| Overlord | Victoires sur 48 | Taux |
+| --- | ---: | ---: |
+| You | 9 | 18,75 % |
+| Mother Cinder | 7 | 14,58 % |
+| Pastor Sodium | 8 | 16,67 % |
+| Doc Rust | 3 | 6,25 % |
+| Saint Vat | 12 | 25,00 % |
+| Vantablack | 9 | 18,75 % |
+
+Golden Spire affiche 18 victoires sur 73 départs, contre 4 sur 39 pour Nexus. L’avantage observé peut tenir au mode de victoire, au profil IA, aux sites ou à la position. La campagne utilise des parties chronométrées et aucun test d’équilibrage humain n’a été réalisé. Les modes à objectif immédiat sont couverts par des tests ciblés du moteur.
+
+## Interface de commandement
+
+Les polices Barlow et Barlow Condensed sont embarquées dans le HTML. La barre inférieure démarre repliée. Le recrutement s’ouvre depuis la barre, avec les statistiques détaillées dans un volet. Le prochain gang inactif et la fin du tour restent accessibles en mode compact.
+
+[Barre repliée](barre-repliee.png) · [Barre déployée](barre-deployee.png)
