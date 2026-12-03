@@ -18,7 +18,7 @@ L’Overlord sélectionné occupe le siège du joueur. Les IA prennent les autre
 | District | Règles locales | Sites caractéristiques |
 | --- | --- | --- |
 | Ironworks | Équipement −15 % | Usine, incinérateur, parking |
-| Golden Spire | Revenu passif +15 %, tolérance −3 | Tours, bureaux, copropriétés |
+| Golden Spire | Revenu passif +5 %, tolérance −3 | Tours, bureaux, copropriétés |
 | Neon Row | Dés d’influence +10 % | Casino, club, arène |
 | The Underbelly | Recrutement −20 %, revenu passif −20 %, tolérance +3 | Ruelle, logement, clinique |
 | Nexus | Dés de recherche +25 %, +1 dé de recherche, soutien +1 | Laboratoire, centre scientifique |
@@ -108,3 +108,11 @@ Deux séries appariées de 240 parties, graines 8000 à 8239, 60 parties par mod
 Le profil technologique de Nexus se renforce, tandis que son taux de victoire reste faible. L’écart entre le meilleur et le moins bon district de départ passe de 13,55 à 16,92 points. Les trois modifications sont testées ensemble.
 
 [Données agrégées du deuxième backtest](balance-districts-240.json)
+
+## Golden Spire à +5 % de revenus
+
+Les 240 graines 8000 à 8239 ont été rejouées avec Golden Spire à +5 % au lieu de +15 %. La tolérance reste à −3 et les autres règles restent identiques. Les cartes, positions, profils d’IA et modes initiaux correspondent partie par partie.
+
+Golden Spire passe de 84/330 victoires (25,45 %) à 79/330 (23,94 %) et reste le meilleur quartier de départ. L’écart entre le meilleur et le moins bon quartier passe de 16,92 à 13,04 points. Sur les paires de parties, Golden Spire perd 28 victoires et en gagne 23.
+
+[Résultats agrégés du test Golden Spire](balance-golden-spire-240.json)

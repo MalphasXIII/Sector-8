@@ -1,0 +1,95 @@
+{
+  "gamesPerVariant": 240,
+  "seeds": [
+    8000,
+    8239
+  ],
+  "before": {
+    "incomeBonus": 15,
+    "startDistrict": {
+      "Nexus": {
+        "wins": 18,
+        "entries": 211,
+        "rate": 0.08530805687203792
+      },
+      "Neon Row": {
+        "wins": 51,
+        "entries": 257,
+        "rate": 0.19844357976653695
+      },
+      "The Underbelly": {
+        "wins": 46,
+        "entries": 235,
+        "rate": 0.19574468085106383
+      },
+      "Ironworks": {
+        "wins": 41,
+        "entries": 407,
+        "rate": 0.10073710073710074
+      },
+      "Golden Spire": {
+        "wins": 84,
+        "entries": 330,
+        "rate": 0.2545454545454545
+      }
+    },
+    "gapPoints": 16.92373976734166
+  },
+  "after": {
+    "incomeBonus": 5,
+    "startDistrict": {
+      "Nexus": {
+        "wins": 23,
+        "entries": 211,
+        "rate": 0.10900473933649289
+      },
+      "Neon Row": {
+        "wins": 52,
+        "entries": 257,
+        "rate": 0.20233463035019456
+      },
+      "The Underbelly": {
+        "wins": 41,
+        "entries": 235,
+        "rate": 0.17446808510638298
+      },
+      "Ironworks": {
+        "wins": 45,
+        "entries": 407,
+        "rate": 0.11056511056511056
+      },
+      "Golden Spire": {
+        "wins": 79,
+        "entries": 330,
+        "rate": 0.23939393939393938
+      }
+    },
+    "gapPoints": 13.038920005744647
+  },
+  "goldenSpireByMode": {
+    "dom": {
+      "entries": 75,
+      "before": 25,
+      "after": 21
+    },
+    "greed": {
+      "entries": 77,
+      "before": 11,
+      "after": 11
+    },
+    "power": {
+      "entries": 91,
+      "before": 25,
+      "after": 21
+    },
+    "accept": {
+      "entries": 87,
+      "before": 23,
+      "after": 26
+    }
+  },
+  "pairedGames": {
+    "gained": 23,
+    "lost": 28
+  }
+}
