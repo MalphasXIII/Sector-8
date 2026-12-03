@@ -122,3 +122,11 @@ test("equipment charges the quoted stacked price and district synergy requires t
   delete s.district;
   assert.equal(withSynergy,E.sectorIncome(G,s,0)+1);
 });
+
+test("Nexus adds one support point to the score of its controller",()=>{
+  const G=fresh(), s=G.sec[G.hq[0]];
+  delete s.district;
+  const before=E.scores(G).sup[0];
+  s.district=E.DISTRICTS.findIndex(d=>d.name==="Nexus");
+  assert.equal(E.scores(G).sup[0],before+1);
+});

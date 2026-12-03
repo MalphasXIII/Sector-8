@@ -116,16 +116,16 @@ const OVERLORD_RULES = [
   {name:"You", art:"player", title:"Polyvalence", rule:"Recrutement −10 %", story:"Un réseau de rue bâti autour de contrats courts.", hire:.90},
   {name:"Mother Cinder", art:"mother_cinder", title:"Industrie", rule:"Équipement −15 % · recherche −10 %", story:"Les dernières forges tournent sous sa protection.", equip:.85, research:.90},
   {name:"Pastor Sodium", art:"pastor_sodium", title:"Influence", rule:"Influence +20 % · revenus −10 %", story:"Sa congrégation tient les quartiers par les services qu’elle rend.", influence:1.20, income:.90},
-  {name:"Doc Rust", art:"doc_rust", title:"Technologie", rule:"Recherche +25 % · recrutement +10 %", story:"Ses techniciens rachètent les brevets des consortiums ruinés.", research:1.25, hire:1.10},
+  {name:"Doc Rust", art:"doc_rust", title:"Technologie", rule:"Recherche +10 % · recrutement +10 %", story:"Ses techniciens rachètent les brevets des consortiums ruinés.", research:1.10, hire:1.10},
   {name:"Saint Vat", art:"saint_vat", title:"Récupération", rule:"Soin +1 · équipement +10 %", story:"Ses cliniques tiennent grâce aux gangs qui leur doivent la vie.", heal:1, equip:1.10},
   {name:"Vantablack", art:"vantablack", title:"Furtivité", rule:"Furtivité +2 · influence −15 %", story:"Ses patrouilles empruntent les tunnels condamnés de la ville.", stealth:2, influence:.85},
 ];
 const DISTRICTS = [
   {name:"Ironworks", art:"ironworks", color:"#bf805c", rule:"Équipement −15 %", equip:.85, sites:["FACTORY","WASTE INCINERATOR","PARKING LOT"]},
   {name:"Golden Spire", art:"golden_spire", color:"#d0af64", rule:"Revenus +25 % · tolérance −3", income:1.25, tolerance:-3, sites:["CORPORATE TOWERS","OFFICES","CONDOS"]},
-  {name:"Neon Row", art:"neon_row", color:"#cc81bc", rule:"Influence +20 %", influence:1.20, sites:["CASINO","BAR/DANCE CLUB","ARENA"]},
+  {name:"Neon Row", art:"neon_row", color:"#cc81bc", rule:"Influence +15 %", influence:1.15, sites:["CASINO","BAR/DANCE CLUB","ARENA"]},
   {name:"The Underbelly", art:"underbelly", color:"#8eac8a", rule:"Recrutement −20 % · revenus −20 % · tolérance +3", hire:.80, income:.80, tolerance:3, sites:["BACK ALLEY NETWORK","HOUSING","CLINIC"]},
-  {name:"Nexus", art:"nexus", color:"#72bdcf", rule:"Recherche +25 %", research:1.25, sites:["RESEARCH LAB","SCIENCE CENTER"]},
+  {name:"Nexus", art:"nexus", color:"#72bdcf", rule:"Recherche +25 % · soutien +1", research:1.25, support:1, sites:["RESEARCH LAB","SCIENCE CENTER"]},
 ];
 const district = s => DISTRICTS[s?.district];
 const faction = (G,p) => OVERLORD_RULES[G.factions?.[p]];
@@ -275,7 +275,7 @@ function atkInfo(G, g){
 function weapon(g){ return g.items.find(it => ITEMS[it].typ <= 2); }
 function atk(G, g){ return atkInfo(G,g).val; }
 function tol(G, s){ return G.P.class_tol[s.cls] + (district(s)?.tolerance ?? 0) + siteSum(G,s,"tol") + s.bribe - s.snitch; }
-function support(G, s){ return siteSum(G, s, "sup"); }
+function support(G, s){ return siteSum(G, s, "sup") + (district(s)?.support ?? 0); }
 function countOwner(G, loc, o){ return gl(G).filter(g => g.loc===loc && g.owner===o).length; }
 function stlEff(G, g){ return stat(G,g,"stl") - (countOwner(G,g.loc,g.owner)-1); }
 function bestDet(G, loc, o){

@@ -7,7 +7,7 @@
 | You | Polyvalence | Coût de recrutement −10 % |
 | Mother Cinder | Industrie | Coût des équipements −15 %, dés de recherche −10 % |
 | Pastor Sodium | Influence | Dés d’influence +20 %, revenus passifs des secteurs −10 % |
-| Doc Rust | Technologie | Dés de recherche +25 %, coût de recrutement +10 % |
+| Doc Rust | Technologie | Dés de recherche +10 %, coût de recrutement +10 % |
 | Saint Vat | Récupération | Soin +1 Force, coût des équipements +10 % |
 | Vantablack | Furtivité | Furtivité +2, dés d’influence −15 % |
 
@@ -19,9 +19,9 @@ L’Overlord sélectionné occupe le siège du joueur. Les IA prennent les autre
 | --- | --- | --- |
 | Ironworks | Équipement −15 % | Usine, incinérateur, parking |
 | Golden Spire | Revenu passif +25 %, tolérance −3 | Tours, bureaux, copropriétés |
-| Neon Row | Dés d’influence +20 % | Casino, club, arène |
+| Neon Row | Dés d’influence +15 % | Casino, club, arène |
 | The Underbelly | Recrutement −20 %, revenu passif −20 %, tolérance +3 | Ruelle, logement, clinique |
-| Nexus | Dés de recherche +25 % | Laboratoire, centre scientifique |
+| Nexus | Dés de recherche +25 %, soutien +1 | Laboratoire, centre scientifique |
 
 Chaque secteur reçoit un site caractéristique. Deux sites caractéristiques actifs dans le même secteur ajoutent 1 ¤ au revenu de base avant les multiplicateurs. Les districts forment des zones contiguës sur le graphe de chaque carte. La classe sociale continue de définir le multiplicateur de Chaos et la tolérance de base.
 
@@ -73,3 +73,21 @@ Golden Spire affiche 18 victoires sur 73 départs, contre 4 sur 39 pour Nexus. L
 Les polices Barlow et Barlow Condensed sont embarquées dans le HTML. La barre inférieure démarre repliée. Le recrutement s’ouvre depuis la barre, avec les statistiques détaillées dans un volet. Le prochain gang inactif et la fin du tour restent accessibles en mode compact.
 
 [Barre repliée](barre-repliee.png) · [Barre déployée](barre-deployee.png)
+
+## Rééquilibrage sur 240 parties par variante
+
+Les trois séries reprennent les graines 8000 à 8239, les deux cartes et les mêmes profils, positions et objectifs initiaux. Chaque série comporte 60 parties par mode. Les changements de règles peuvent modifier les décisions des IA et les tirages ultérieurs.
+
+| Indicateur | Référence | Doc Rust +10 % seul | Doc Rust + quartiers |
+| --- | ---: | ---: | ---: |
+| Victoires de Doc Rust | 37/240 | 38/240 | 37/240 |
+| Victoires avec un QG initial à Nexus | 23/211 | 19/211 | 20/211 |
+| Victoires avec un QG initial à Neon Row | 57/257 | 50/257 | 59/257 |
+
+Le nerf de Doc Rust seul donne une victoire de plus au total, avec 10 à 7 victoires en Acceptation. Avec les deux changements de district, les vainqueurs détiennent 859 secteurs Nexus à la fin de leurs parties contre 770 dans la série Doc Rust seul. Le taux de victoire des départs à Neon Row augmente lors de la comparaison des deux dernières séries malgré la réduction de son bonus. Cette comparaison mesure les deux changements de district ensemble.
+
+[Résultats agrégés par variante](balance-240.json)
+
+```bash
+node tools/balance-lab.js --games 240 --seed 8000 --modes dom,greed,power,accept --out balance-240-final.json
+```

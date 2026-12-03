@@ -17,7 +17,7 @@ function loadGame(){
   vm.runInContext(read("ai.js"),context);
   return vm.runInContext(`({
     newGame,step,AI,PROFILES,MODES,OVERLORD_RULES,DISTRICTS,gl,buildTopo,checkVictory,
-    tol,hireCost,itemCost,sectorIncome,stat,influenceDice,researchDice,healAmount,actEquip,
+    tol,hireCost,itemCost,sectorIncome,stat,scores,influenceDice,researchDice,healAmount,actEquip,
     makeR,restore(G){ TOPO = buildTopo(G.map); G.r = makeR(G); },
     GANGS,ITEMS,SITES
   })`, context);
