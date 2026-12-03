@@ -23,7 +23,7 @@ test("un joueur sans secteur est éliminé même avec des unités", () => {
   assert.equal(own(G,1).length, 0);
 });
 
-test("seuil de blessure : paramètre exposé et amplificateurs marqués", () => {
+test("seuil de blessure (par attaque) : paramètre exposé et amplificateurs marqués", () => {
   assert.equal(E.ITEMS["BATTLE SUIT"].mov, 3);
   assert.ok(E.ITEMS["EMPATHIC ENHANCER"].dbl && E.ITEMS["BODY STABILIZER"].dbl);
   assert.equal(mk().P.wound_death, 0.5);
@@ -39,5 +39,6 @@ test("double attaque : deux jets, une seule riposte ; blessure sous 50 % = mort"
   assert.equal(recs.filter(c => c.second).length, 1);
   assert.ok(G.combats.filter(c => c.retal).length <= 1);
   const T = G.gangs[t.id];
-  if (T) assert.ok(T.force >= 5 || recs.every(c => c.dmg === 0));
+  const big = recs.some(c => c.dmg > 5);
+  if (big) assert.ok(!T); else if (T) assert.ok(T.force > 0);
 });

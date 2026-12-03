@@ -674,18 +674,19 @@ function step(G, human, AI){
       pend.push([a.id, bv(G,nn), t.id, nn, {atk:ai.val, w:ai.w, df, retal:true}]);
     }
   }
-  const dmg = {}, hitter = {}, hitters = {}, f0 = {};
+  const wound = {}, dmg = {}, hitter = {}, hitters = {}, f0 = {};
   for (const g of Object.values(G.gangs)) f0[g.id] = g.force;
   const crec = [];
   for (const [tid,d,aid,nn,info] of pend){
     dmg[tid] = (dmg[tid]||0) + d;
+    if (d > P.wound_death*10) wound[tid] = true; // une seule attaque qui retire plus de la moitié de la force max : mort
     if (d > 0 && G.gangs[aid]){ hitter[tid] = G.gangs[aid].owner; (hitters[tid] = hitters[tid]||new Set()).add(G.gangs[aid].owner); }
     const A = G.gangs[aid], T = G.gangs[tid];
     if (A && T){ const rec = {loc:A.loc, att:aid, tgt:tid, attName:A.kind, tgtName:T.kind, attOwner:A.owner, tgtOwner:T.owner, dice:nn, dmg:d, atk:info.atk, w:info.w, force:A.force, df:info.df, retal:info.retal, second:!!info.second, tf0:f0[tid], lvA:A.lvl||1}; G.combats.push(rec); crec.push(rec); giveXp(G, A, d); }
   }
   for (const gid in dmg){ const g = G.gangs[gid]; if (g) g.force -= dmg[gid]; }
   for (const rec of crec){ const T = G.gangs[rec.tgt]; rec.tf1 = T ? Math.max(0, T.force) : 0; }
-  for (const gid of Object.keys(G.gangs).filter(i => G.gangs[i].force <= 0 || (i in dmg && dmg[i] > 0 && G.gangs[i].force < P.wound_death*10))){
+  for (const gid of Object.keys(G.gangs).filter(i => G.gangs[i].force <= 0 || wound[i])){
     const g = G.gangs[gid];
     if (gid in hitter && P.loot_frac > 0){ const l = Math.floor(GANGS[g.kind].hir*P.loot_frac); G.cash[hitter[gid]] += l; }
     for (const rec of crec) if (rec.tgt === +gid) rec.killed = true;
