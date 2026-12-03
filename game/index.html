@@ -206,6 +206,12 @@ h3{font-size:16px;letter-spacing:.10em}
 .command-status{margin-inline:4px auto;font-size:13px}
 .recruit-tools{display:flex;gap:5px;flex-wrap:wrap}
 @media(max-width:570px){.command-strip{flex-wrap:wrap}.command-strip .hot{margin-left:0}.command-status{margin-left:auto}}
+.cell.owned{background-image:repeating-linear-gradient(45deg,transparent 0 6px,color-mix(in srgb,var(--owner) 49%,transparent) 6px 9px)}
+.cell .map-squads{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);display:flex;justify-content:center;flex-wrap:wrap;width:max-content;max-width:100%;gap:2px;z-index:1}
+.cell .map-squad{position:relative;display:grid;place-items:center;background:#101214;border:1px solid var(--squad);color:var(--squad);width:22px;height:22px}
+.cell .map-squad b{position:absolute;right:0;bottom:0;background:#101214;color:white;line-height:1}
+.cell .sites{position:absolute;bottom:2px;left:2px}
+.cell .gp{position:absolute;bottom:2px;right:2px}
 </style>
 </head>
 <body>
@@ -1310,32 +1316,50 @@ function nextIdle(){
   UI.tab = "sector"; openGang(g.id);
 }
 
+function sectorSquads(loc){
+  const squads = [...here(G,loc).filter(g=>g.owner===me()),...visEnemies(loc)];
+  return [...new Set(squads.map(g=>g.owner))].map(owner=>({
+    color:OC[owner],
+    icon:"faction_"+(faction(G,owner)?.art || OVERLORD_RULES[owner].art),
+    count:squads.filter(g=>g.owner===owner).length,
+    name:G.names[owner],
+  }));
+}
+const mapLegend = () => districtLegend() + '<div class="legend">Logos au centre : squads repérés · hachures : couleur du propriétaire · ✖ police · ⌂ QG</div>';
 function mapSVG(){
   const [W,Hh] = TOPO.size, tg = new Set();
   if (UI.move && UI.gsel && G.gangs[UI.gsel]) for (const n of TOPO.adj[G.gangs[UI.gsel].loc]) tg.add(n);
   const order = [...Array(64).keys()].sort((a,b) => (UI.sel===a)-(UI.sel===b) || tg.has(a)-tg.has(b));
-  let h = `<div class="mapw"><svg class="cairo" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="xMidYMid meet"><defs><pattern id="cop" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="10" fill="rgba(216,96,76,.28)"/></pattern></defs>`;
+  let h = `<div class="mapw"><svg class="cairo" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="xMidYMid meet"><defs><pattern id="cop" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="10" fill="rgba(216,96,76,.28)"/></pattern>${OC.map((color,i)=>`<pattern id="owner-${i}" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="3" height="10" fill="${color}" opacity=".49"/></pattern>`).join("")}</defs>`;
   for (const loc of order){
     const s = G.sec[loc], k = known(loc), pts = TOPO.poly[loc], [cx,cy] = TOPO.cents[loc];
     const col = s.owner !== null ? OC[s.owner] : "#6b665a";
     const tint = district(s)?.color || "#6b665a";
     const fill = tint + "29", stroke = s.owner !== null ? col : tint+"75";
-    const mine = myGangs().filter(g => g.loc===loc).length, en = visEnemies(loc).length;
+    const squads = sectorSquads(loc);
     const pm = Object.values(UI.pend.gangs).some(o => o[0]==="move" && o[1]===loc);
     const sel = UI.sel===loc, tgt = tg.has(loc);
     const P = pts.map(p => p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
-    const sites = s.sites.map((n,i) => (k && svgIc(SITE_ID(n), cx-41+i*28, cy+2, 26, s.active[i]?1:.38)) || `<rect x="${cx-14+i*11}" y="${cy+1}" width="8" height="8" fill="${k&&s.active[i]?col:"none"}" stroke="${k?col:"#55514a"}" stroke-width="1" opacity="${k?1:.35}"/>`).join("");
+    const sites = s.sites.map((n,i) => (k && svgIc(SITE_ID(n), cx-38.5+i*28, cy+14, 21, s.active[i]?1:.38)) || `<rect x="${cx-14+i*11}" y="${cy+17}" width="8" height="8" fill="${k&&s.active[i]?col:"none"}" stroke="${k?col:"#55514a"}" stroke-width="1" opacity="${k?1:.35}"/>`).join("");
     const isHq = G.hq.includes(loc) && G.alive[G.hq.indexOf(loc)];
     const hqIc = isHq ? svgIc("status_hq", cx+16, cy-31, 20) : "";
     const hq = isHq && !hqIc ? " ⌂" : "";
     h += `<g class="t" onclick="clickCell(${loc})"><title>${sid(loc)} — ${district(s)?.name || ""} · ${k?esc(s.name):"Inexploré"}</title>
       <polygon class="b" points="${P}" fill="${fill}" stroke="${sel?"#d9b25a":tgt?"#e2a24a":stroke}" stroke-width="${sel?3:tgt?2.5:1.3}" ${tgt?'stroke-dasharray="6 4"':""} stroke-linejoin="round"/>
+      ${s.owner!==null?`<polygon class="owner-hatch" points="${P}" fill="url(#owner-${s.owner})" pointer-events="none"/>`:""}
       ${s.cops?`<polygon points="${P}" fill="url(#cop)" pointer-events="none"/>`:""}
-      <text x="${cx}" y="${cy-16}" text-anchor="middle" font-size="11" fill="${s.owner!==null?col:"#8a8578"}" opacity="${k?1:.6}">${sid(loc)}${hq}</text>${hqIc}
-      <text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="9.5" fill="#7d786d">${k?CLASS_CODES[s.cls]:"??"}</text>${sites}
-      <text x="${cx}" y="${cy+42}" text-anchor="middle" font-size="10.5">${mine?`<tspan fill="#efe7d6">■${mine} </tspan>`:""}${en?`<tspan fill="#d8604c">▣${en} </tspan>`:""}${s.cops?`<tspan fill="#d8604c">✖${s.cops} </tspan>`:""}${pm?`<tspan fill="#e2a24a">▸</tspan>`:""}</text></g>`;
+      <text x="${cx}" y="${cy-21}" text-anchor="middle" font-size="11" fill="${s.owner!==null?col:"#8a8578"}" opacity="${k?1:.6}">${sid(loc)}${hq} · ${k?CLASS_CODES[s.cls]:"??"}</text>${hqIc}
+      ${squads.map(({color,icon,count,name},i)=>{
+        const pitch = Math.min(28,78/squads.length), x = cx+(i-(squads.length-1)/2)*pitch;
+        const size = Math.min(23,pitch-2);
+        return `<g class="map-squad"><title>${esc(name)} · ${count} squad(s)</title>
+          <rect x="${x-size/2}" y="${cy-size/2}" width="${size}" height="${size}" fill="#101214" stroke="${color}"/>
+          ${svgIc(icon,x-size/2,cy-size/2,size) || `<text x="${x}" y="${cy+4}" text-anchor="middle" fill="${color}">■</text>`}
+          ${count>1?`<text x="${x+size/2}" y="${cy+size/2}" text-anchor="end" fill="#fff" stroke="#101214" paint-order="stroke" stroke-width="3" font-size="10">${count}</text>`:""}</g>`;
+      }).join("")}${sites}
+      <text x="${cx}" y="${cy+42}" text-anchor="middle" fill="#e2a24a" font-size="10.5">${s.cops?`✖${s.cops} `:""}${pm?"▸":""}</text></g>`;
   }
-  return h + `</svg></div>${districtLegend()}<div class="legend">■ vos gangs · ▣ gangs rivaux repérés · ✖ police (tours) · ⌂ QG · carrés = sites (pleins : contrôlés)</div>`;
+  return h + `</svg></div>${mapLegend()}`;
 }
 function mapHTML(){
   if (TOPO.kind === "cairo") return mapSVG();
@@ -1348,17 +1372,17 @@ function mapHTML(){
       const loc = r*8+c, s = G.sec[loc], k = known(loc);
       const col = s.owner !== null ? OC[s.owner] : "#34322c";
       const tint = district(s)?.color;
-      const bg = `${tint ? "background:"+tint+"29;" : ""}${s.owner!==null ? "border-color:"+col+";color:"+col : ""}`;
-      const mine = myGangs().filter(g => g.loc===loc).length, en = visEnemies(loc).length;
+      const bg = `${tint ? "background-color:"+tint+"29;" : ""}${s.owner!==null ? "border-color:"+col+";color:"+col+";--owner:"+col : ""}`;
+      const squads = sectorSquads(loc);
       const sites = s.sites.map((n,i) => k ? (ic(SITE_ID(n),20,s.active[i]?"":"off",n) || `<i class="${s.active[i]?"a":""}" title="${esc(n)}"></i>`) : `<i style="opacity:.3"></i>`).join("");
       const pm = Object.values(UI.pend.gangs).some(o => o[0]==="move" && o[1]===loc) ? '<span class="amb">▸</span>' : "";
-      h += `<button class="cell ${UI.sel===loc?"sel":""} ${tg.has(loc)?"tgt":""} ${s.cops?"cops":""} ${k?"":"fog"}" style="${bg}" onclick="clickCell(${loc})" title="${sid(loc)} — ${district(s)?.name || ""} · ${k?esc(s.name):"Inexploré"}">
+      h += `<button class="cell ${s.owner!==null?"owned":""} ${UI.sel===loc?"sel":""} ${tg.has(loc)?"tgt":""} ${s.cops?"cops":""} ${k?"":"fog"}" style="${bg}" onclick="clickCell(${loc})" title="${sid(loc)} — ${district(s)?.name || ""} · ${k?esc(s.name):"Inexploré"}">
         <span class="id">${sid(loc)}${G.hq.includes(loc)&&G.alive[G.hq.indexOf(loc)]?" ⌂":""}</span><span class="cl">${k?CLASS_CODES[s.cls]:"??"}</span>
-        <span class="sites">${sites}</span>
-        <span class="gp">${mine?`<span class="ph">■${mine}</span>`:""}${en?`<span class="red">▣${en}</span>`:""}${s.cops?`<span class="red">✖${s.cops}</span>`:""}${pm}</span></button>`;
+        <span class="map-squads">${squads.map(({color,icon,count,name})=>`<span class="map-squad" style="--squad:${color}" title="${esc(name)} · ${count} squad(s)">${ic(icon,20)||"■"}${count>1?`<b>${count}</b>`:""}</span>`).join("")}</span>
+        <span class="sites">${sites}</span><span class="gp">${s.cops?`<span class="red">✖${s.cops}</span>`:""}${pm}</span></button>`;
     }
   }
-  return h + `</div></div>${districtLegend()}<div class="legend">■ vos gangs · ▣ gangs rivaux repérés · ✖ police (tours) · ⌂ QG · carrés = sites (pleins : contrôlés)</div>`;
+  return h + `</div></div>${mapLegend()}`;
 }
 function clickCell(loc){
   if (UI.move && UI.gsel){
