@@ -36,7 +36,7 @@ const P0 = {
   inf_mult: 2, ctr_mult: 2, ctrl_base_neutral: 8, ctrl_base_owned: 6, support_mult: 2,
   new_force: [5,9], max_gangs: 80, max_per_sector: 6,
   ctrl_exp: 2.0, ctrl_def_mult: 1.5,
-  upkeep_mult: 0.6, site_cash_mult: 0.5, capture_keep: 0.5, hold_per_turn: 0.3, hold_cap: 9, site_fort: 1.5, loot_frac: 0.5, research_mult: 1.0, chaos_cash_mult: 1.0,
+  upkeep_mult: 0.6, site_cash_mult: 0.5, capture_keep: 0.5, research_ahead: 2, hold_per_turn: 0.3, hold_cap: 9, site_fort: 1.5, loot_frac: 0.5, research_mult: 1.0, chaos_cash_mult: 1.0,
 };
 const MODES = {
   kill:  {name:"Tuez-les tous", timed:false, desc:"Dernier overlord debout."},
@@ -223,8 +223,15 @@ function bestDet(G, loc, o){
 }
 function visible(G, g, o){ return bestDet(G, g.loc, o) >= stlEff(G, g); }
 function canUse(g, it){ return GANGS[g.kind].tec >= ITEMS[it].tec; }
+function rLane(it){ const t = ITEMS[it].typ; return t<=1 ? 0 : t-1; }
+function rCap(G, p, it){ // tech max recherchable dans la filière : dernier palier acquis + research_ahead
+  const ln = rLane(it); let f = 0;
+  for (const k of G.researched[p]) if (rLane(k) === ln && ITEMS[k].tec > f) f = ITEMS[k].tec;
+  return f + G.P.research_ahead;
+}
 function canResearch(G, g, it){
   if (GANGS[g.kind].tec < ITEMS[it].tec) return false;
+  if (ITEMS[it].tec > rCap(G, g.owner, it)) return false;
   const t = ITEMS[it].tec;
   if (t <= 5) return true;
   const s = G.sec[g.loc];
@@ -558,4 +565,4 @@ function actTerminate(G, p, gid){
   delete G.gangs[gid]; return true;
 }
 
-if (typeof module !== "undefined") module.exports = {buildTopo, newGame, step, GANGS, ITEMS, SITES, scores, sectorCount, gangCount, MODES, gl};
+if (typeof module !== "undefined") module.exports = {rCap, rLane, buildTopo, newGame, step, GANGS, ITEMS, SITES, scores, sectorCount, gangCount, MODES, gl};

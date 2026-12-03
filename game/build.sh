@@ -1,5 +1,5 @@
 python3 - <<'P'
-t=open("ui.html").read()
+t=open('ui.html').read()
 d=open('data.min.json').read()
 import json
 D=json.loads(d)
