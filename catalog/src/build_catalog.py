@@ -257,7 +257,7 @@ def dump(name, obj):
     with open(os.path.join(OUT, name), "w", encoding="utf-8") as f:
         json.dump(obj, f, ensure_ascii=False, indent=2); f.write("\n")
 VERSION = "1.0.0"
-hdr = {"catalog_version": VERSION, "game": "Chaos Overlords — remake (Secteur 8)", "pipeline_note": PIPELINE_NOTE}
+hdr = {"catalog_version": VERSION, "game": "Sector 8", "pipeline_note": PIPELINE_NOTE}
 dump("assets_icons.json", dict(hdr, count=len(icons), assets=icons))
 dump("assets_portraits.json", dict(hdr, count=len(portraits), assets=portraits))
 dump("assets_buildings.json", dict(hdr, count=len(buildings), assets=buildings))
@@ -275,7 +275,7 @@ dump("assets_manifest.json", manifest)
 c = collections.Counter(a["category"] + "/" + a["subcategory"] for a in allassets)
 pr = collections.Counter(a["metadata"]["priority"] for a in allassets)
 rep = []
-rep.append("# Rapport de génération — catalogue d'assets Chaos Overlords\n")
+rep.append("# Rapport de génération — catalogue d'assets Sector 8\n")
 rep.append("Version du catalogue : %s. Source : analyse de `engine.js`, `ai.js`, `ui.html`, `data.min.json`, `names.json`, `build.sh`. Le code du jeu n'a pas été modifié.\n" % VERSION)
 rep.append("## Totaux\n")
 rep.append("| | Nombre |\n|---|---|\n| **Assets identifiés** | **%d** |\n| Icônes (64×64) | %d |\n| Portraits (128×128) | %d |\n| Bâtiments et lieux | %d (dont %d en 256×256, %d en 128×128) |\n" % (

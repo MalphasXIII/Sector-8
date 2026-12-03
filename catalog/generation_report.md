@@ -1,4 +1,4 @@
-# Rapport de génération — catalogue d'assets Chaos Overlords
+# Rapport de génération — catalogue d'assets Sector 8
 
 Version du catalogue : 1.0.0. Source : analyse de `engine.js`, `ai.js`, `ui.html`, `data.min.json`, `names.json`, `build.sh`. Le code du jeu n'a pas été modifié.
 

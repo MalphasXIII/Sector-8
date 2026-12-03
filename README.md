@@ -1,4 +1,4 @@
-# Sector-8 — Chaos Overlords (remake)
+# Sector 8
 
 - `game/` : sources du jeu. `bash build.sh` assemble `index.html` (fichier unique jouable hors ligne).
 - `catalog/` : catalogue JSON des assets graphiques (`data/`) et scripts qui le génèrent (`src/`).

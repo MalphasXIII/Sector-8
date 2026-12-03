@@ -1,6 +1,6 @@
 {
   "catalog_version": "1.0.0",
-  "game": "Chaos Overlords — remake (Secteur 8)",
+  "game": "Sector 8",
   "pipeline_note": "Z-Image Turbo est un modèle distillé : le negative_prompt est fourni pour compatibilité et peut être ignoré si le guidance est à 0. Génération conseillée en 1024x1024 puis réduction nearest-neighbor vers la taille finale, quantification de palette, détourage par couleur clé si transparent_background est vrai.",
   "count": 104,
   "assets": [
