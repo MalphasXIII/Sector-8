@@ -206,7 +206,7 @@ h3{font-size:16px;letter-spacing:.10em}
 .command-status{margin-inline:4px auto;font-size:13px}
 .recruit-tools{display:flex;gap:5px;flex-wrap:wrap}
 @media(max-width:570px){.command-strip{flex-wrap:wrap}.command-strip .hot{margin-left:0}.command-status{margin-left:auto}}
-.cell.owned{background-image:repeating-linear-gradient(45deg,transparent 0 6px,color-mix(in srgb,var(--owner) 49%,transparent) 6px 9px)}
+.cell.owned{background-image:repeating-linear-gradient(45deg,transparent 0 6px,color-mix(in srgb,var(--owner) 24%,transparent) 6px 9px)}
 .cell .map-squads{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);display:flex;justify-content:center;flex-wrap:wrap;width:max-content;max-width:100%;gap:2px;z-index:1}
 .cell .map-squad{position:relative;display:grid;place-items:center;background:#101214;border:1px solid var(--squad);color:var(--squad);width:22px;height:22px}
 .cell .map-squad b{position:absolute;right:0;bottom:0;background:#101214;color:white;line-height:1}
@@ -1330,7 +1330,7 @@ function mapSVG(){
   const [W,Hh] = TOPO.size, tg = new Set();
   if (UI.move && UI.gsel && G.gangs[UI.gsel]) for (const n of TOPO.adj[G.gangs[UI.gsel].loc]) tg.add(n);
   const order = [...Array(64).keys()].sort((a,b) => (UI.sel===a)-(UI.sel===b) || tg.has(a)-tg.has(b));
-  let h = `<div class="mapw"><svg class="cairo" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="xMidYMid meet"><defs><pattern id="cop" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="10" fill="rgba(216,96,76,.28)"/></pattern>${OC.map((color,i)=>`<pattern id="owner-${i}" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="3" height="10" fill="${color}" opacity=".49"/></pattern>`).join("")}</defs>`;
+  let h = `<div class="mapw"><svg class="cairo" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="xMidYMid meet"><defs><pattern id="cop" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="10" fill="rgba(216,96,76,.28)"/></pattern>${OC.map((color,i)=>`<pattern id="owner-${i}" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="3" height="10" fill="${color}" opacity=".24"/></pattern>`).join("")}</defs>`;
   for (const loc of order){
     const s = G.sec[loc], k = known(loc), pts = TOPO.poly[loc], [cx,cy] = TOPO.cents[loc];
     const col = s.owner !== null ? OC[s.owner] : "#6b665a";
