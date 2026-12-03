@@ -1,0 +1,1096 @@
+{
+  "catalog_version": "1.0.0",
+  "game": "Chaos Overlords — remake (Secteur 8)",
+  "pipeline_note": "Z-Image Turbo est un modèle distillé : le negative_prompt est fourni pour compatibilité et peut être ignoré si le guidance est à 0. Génération conseillée en 1024x1024 puis réduction nearest-neighbor vers la taille finale, quantification de palette, détourage par couleur clé si transparent_background est vrai.",
+  "count": 27,
+  "assets": [
+    {
+      "id": "building_arboretum",
+      "name": "Arboretum",
+      "category": "building",
+      "subcategory": "site",
+      "description": "Site « Arboretum » (résistance 5). Effets : Soutien +1, Tolérance -1, Cash +1. Rendu : dying glass-domed arboretum greenhouse with overgrown dark vines pressing on cracked panes, skeletal trees visible inside, sickly green interior glow.",
+      "generation": {
+        "prompt": "Dark retro cyberpunk pixel art isometric building sprite, 2:1 pixel isometric three-quarter view from above, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, rain-streaked concrete and rusted metal, a few lit windows in amber or cyan, strong contrast, 1990s strategy game aesthetic, Subject: a standard building in a ruined dystopian megacity: dying glass-domed arboretum greenhouse with overgrown dark vines pressing on cracked panes, skeletal trees visible inside, sickly green interior glow. Composition: the whole structure visible and centered on a small flat ground footprint slab, readable silhouette, consistent 2:1 isometric angle seen from above-left. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no signage lettering, no people, no watermark.",
+        "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, frame, border, UI elements, multiple subjects, cropped, bright pastel colors, high-key lighting, noise artifacts, people, vehicles in motion, sky, horizon, landscape background, flat front elevation, fisheye",
+        "seed": null,
+        "model": "z-image-turbo",
+        "style_id": "chaos_dark_building",
+        "render_width": 1024,
+        "render_height": 1024
+      },
+      "output": {
+        "width": 128,
+        "height": 128,
+        "format": "png",
+        "transparent_background": true,
+        "palette": "chaos_dark",
+        "path": "building/site/building_arboretum.png",
+        "postprocess": {
+          "downscale": "nearest",
+          "quantize_colors": 16,
+          "dither": "none",
+          "background_removal": "chroma_key:#ff00ff"
+        }
+      },
+      "metadata": {
+        "game_reference": "SITES[ARBORETUM]",
+        "source_file": "data.min.json (sites)",
+        "priority": "medium",
+        "status": "pending",
+        "existing_alternative": "carré SVG de 8 px (plein = site contrôlé) sur la tuile du secteur",
+        "game_data": {
+          "resist": 5,
+          "tl": 0
+        }
+      }
+    },
+    {
+      "id": "building_arena",
+      "name": "Arena",
+      "category": "building",
+      "subcategory": "site",
+      "description": "Site « Arena » (résistance 11). Effets : Soutien +1, Tolérance +2, Cash +3. Rendu : circular brutalist fight arena with rusted steel tiers, tall floodlight masts casting hard beams, cloth banners without any writing, a dark entry tunnel at the base.",
+      "generation": {
+        "prompt": "Dark retro cyberpunk pixel art isometric landmark building sprite, 2:1 pixel isometric three-quarter view from above, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters with richer fine detail, rain-streaked concrete and rusted metal, lit windows in amber or cyan, strong contrast, 1990s strategy game aesthetic, Subject: a landmark building in a ruined dystopian megacity: circular brutalist fight arena with rusted steel tiers, tall floodlight masts casting hard beams, cloth banners without any writing, a dark entry tunnel at the base. Composition: the whole structure visible and centered on a small flat ground footprint slab, readable silhouette, consistent 2:1 isometric angle seen from above-left. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #d28d5a, #a8502a, #6e2c1c, #c9606b, #6b665a, #93b886 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no signage lettering, no people, no watermark.",
+        "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, frame, border, UI elements, multiple subjects, cropped, bright pastel colors, high-key lighting, noise artifacts, people, vehicles in motion, sky, horizon, landscape background, flat front elevation, fisheye",
+        "seed": null,
+        "model": "z-image-turbo",
+        "style_id": "chaos_dark_building_hero",
+        "render_width": 1024,
+        "render_height": 1024
+      },
+      "output": {
+        "width": 256,
+        "height": 256,
+        "format": "png",
+        "transparent_background": true,
+        "palette": "chaos_dark_industrial",
+        "path": "building/site/building_arena.png",
+        "postprocess": {
+          "downscale": "nearest",
+          "quantize_colors": 16,
+          "dither": "none",
+          "background_removal": "chroma_key:#ff00ff"
+        }
+      },
+      "metadata": {
+        "game_reference": "SITES[ARENA]",
+        "source_file": "data.min.json (sites)",
+        "priority": "high",
+        "status": "pending",
+        "existing_alternative": "carré SVG de 8 px (plein = site contrôlé) sur la tuile du secteur",
+        "game_data": {
+          "resist": 11,
+          "tl": 0
+        }
+      }
+    },
+    {
+      "id": "building_back_alley_network",
+      "name": "Back Alley Network",
+      "category": "building",
+      "subcategory": "site",
+      "description": "Site « Back Alley Network » (résistance 9). Effets : Furtivité +3, Chaos +2, Cash +1. Rendu : cramped cluster of stacked lean-to shacks around a narrow alley, tangled cables overhead, a hidden steel door with a dim light, trash bags and drainpipes.",
+      "generation": {
+        "prompt": "Dark retro cyberpunk pixel art isometric building sprite, 2:1 pixel isometric three-quarter view from above, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, rain-streaked concrete and rusted metal, a few lit windows in amber or cyan, strong contrast, 1990s strategy game aesthetic, Subject: a standard building in a ruined dystopian megacity: cramped cluster of stacked lean-to shacks around a narrow alley, tangled cables overhead, a hidden steel door with a dim light, trash bags and drainpipes. Composition: the whole structure visible and centered on a small flat ground footprint slab, readable silhouette, consistent 2:1 isometric angle seen from above-left. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no signage lettering, no people, no watermark.",
+        "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, frame, border, UI elements, multiple subjects, cropped, bright pastel colors, high-key lighting, noise artifacts, people, vehicles in motion, sky, horizon, landscape background, flat front elevation, fisheye",
+        "seed": null,
+        "model": "z-image-turbo",
+        "style_id": "chaos_dark_building",
+        "render_width": 1024,
+        "render_height": 1024
+      },
+      "output": {
+        "width": 128,
+        "height": 128,
+        "format": "png",
+        "transparent_background": true,
+        "palette": "chaos_dark",
+        "path": "building/site/building_back_alley_network.png",
+        "postprocess": {
+          "downscale": "nearest",
+          "quantize_colors": 16,
+          "dither": "none",
+          "background_removal": "chroma_key:#ff00ff"
+        }
+      },
+      "metadata": {
+        "game_reference": "SITES[BACK ALLEY NETWORK]",
+        "source_file": "data.min.json (sites)",
+        "priority": "medium",
+        "status": "pending",
+        "existing_alternative": "carré SVG de 8 px (plein = site contrôlé) sur la tuile du secteur",
+        "game_data": {
+          "resist": 9,
+          "tl": 0
+        }
+      }
+    },
+    {
+      "id": "building_bar_dance_club",
+      "name": "Bar/Dance Club",
+      "category": "building",
+      "subcategory": "site",
+      "description": "Site « Bar/Dance Club » (résistance 10). Effets : Furtivité +1, Chaos +3, Tir +1, Soutien -2, Cash +2. Rendu : low windowless nightclub with an abstract glowing magenta neon shape above the door (no letters), bouncer rope at the entrance, speaker stacks on the roof, pulsing light spill on the street.",
+      "generation": {
+        "prompt": "Dark retro cyberpunk pixel art isometric building sprite, 2:1 pixel isometric three-quarter view from above, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, rain-streaked concrete and rusted metal, a few lit windows in amber or cyan, strong contrast, 1990s strategy game aesthetic, Subject: a standard building in a ruined dystopian megacity: low windowless nightclub with an abstract glowing magenta neon shape above the door (no letters), bouncer rope at the entrance, speaker stacks on the roof, pulsing light spill on the street. Composition: the whole structure visible and centered on a small flat ground footprint slab, readable silhouette, consistent 2:1 isometric angle seen from above-left. Background: perfectly flat solid green (#00ff00) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e0409a, #8a2a6a, #52d6e8, #2a7f8c, #e3b04b, #a58fc8, #c9606b (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no signage lettering, no people, no watermark.",
+        "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, frame, border, UI elements, multiple subjects, cropped, bright pastel colors, high-key lighting, noise artifacts, people, vehicles in motion, sky, horizon, landscape background, flat front elevation, fisheye",
+        "seed": null,
+        "model": "z-image-turbo",
+        "style_id": "chaos_dark_building",
+        "render_width": 1024,
+        "render_height": 1024
+      },
+      "output": {
+        "width": 128,
+        "height": 128,
+        "format": "png",
+        "transparent_background": true,
+        "palette": "chaos_dark_neon",
+        "path": "building/site/building_bar_dance_club.png",
+        "postprocess": {
+          "downscale": "nearest",
+          "quantize_colors": 16,
+          "dither": "none",
+          "background_removal": "chroma_key:#00ff00"
+        }
+      },
+      "metadata": {
+        "game_reference": "SITES[BAR/DANCE CLUB]",
+        "source_file": "data.min.json (sites)",
+        "priority": "medium",
+        "status": "pending",
+        "existing_alternative": "carré SVG de 8 px (plein = site contrôlé) sur la tuile du secteur",
+        "game_data": {
+          "resist": 10,
+          "tl": 0
+        }
+      }
+    },
+    {
+      "id": "building_casino",
+      "name": "Casino",
+      "category": "building",
+      "subcategory": "site",
+      "description": "Site « Casino » (résistance 14). Effets : Furtivité +1, Chaos +1, Soutien -1, Cash +6. Rendu : gaudy casino tower with a gold dome and a chaser-light marquee made of abstract bulb patterns (no letters), a faded red carpet entrance, decaying glitz, warm amber and red lighting.",
+      "generation": {
+        "prompt": "Dark retro cyberpunk pixel art isometric landmark building sprite, 2:1 pixel isometric three-quarter view from above, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters with richer fine detail, rain-streaked concrete and rusted metal, lit windows in amber or cyan, strong contrast, 1990s strategy game aesthetic, Subject: a landmark building in a ruined dystopian megacity: gaudy casino tower with a gold dome and a chaser-light marquee made of abstract bulb patterns (no letters), a faded red carpet entrance, decaying glitz, warm amber and red lighting. Composition: the whole structure visible and centered on a small flat ground footprint slab, readable silhouette, consistent 2:1 isometric angle seen from above-left. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e0409a, #8a2a6a, #52d6e8, #2a7f8c, #e3b04b, #a58fc8, #c9606b (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no signage lettering, no people, no watermark.",
+        "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, frame, border, UI elements, multiple subjects, cropped, bright pastel colors, high-key lighting, noise artifacts, people, vehicles in motion, sky, horizon, landscape background, flat front elevation, fisheye",
+        "seed": null,
+        "model": "z-image-turbo",
+        "style_id": "chaos_dark_building_hero",
+        "render_width": 1024,
+        "render_height": 1024
+      },
+      "output": {
+        "width": 256,
+        "height": 256,
+        "format": "png",
+        "transparent_background": true,
+        "palette": "chaos_dark_neon",
+        "path": "building/site/building_casino.png",
+        "postprocess": {
+          "downscale": "nearest",
+          "quantize_colors": 16,
+          "dither": "none",
+          "background_removal": "chroma_key:#ff00ff"
+        }
+      },
+      "metadata": {
+        "game_reference": "SITES[CASINO]",
+        "source_file": "data.min.json (sites)",
+        "priority": "high",
+        "status": "pending",
+        "existing_alternative": "carré SVG de 8 px (plein = site contrôlé) sur la tuile du secteur",
+        "game_data": {
+          "resist": 14,
+          "tl": 0
+        }
+      }
+    },
+    {
+      "id": "building_clinic",
+      "name": "Clinic",
+      "category": "building",
+      "subcategory": "site",
+      "description": "Site « Clinic » (résistance 9). Effets : Soin +3, Soutien +2. Rendu : small squat concrete clinic with cracked white paint, barred windows, a faded green plus-shaped lamp above the door, a single flickering window.",
+      "generation": {
+        "prompt": "Dark retro cyberpunk pixel art isometric building sprite, 2:1 pixel isometric three-quarter view from above, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, rain-streaked concrete and rusted metal, a few lit windows in amber or cyan, strong contrast, 1990s strategy game aesthetic, Subject: a standard building in a ruined dystopian megacity: small squat concrete clinic with cracked white paint, barred windows, a faded green plus-shaped lamp above the door, a single flickering window. Composition: the whole structure visible and centered on a small flat ground footprint slab, readable silhouette, consistent 2:1 isometric angle seen from above-left. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #78a6c9, #4a7a96, #2c5368, #93b886, #b9d8d0, #e3b04b, #c9606b (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no signage lettering, no people, no watermark.",
+        "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, frame, border, UI elements, multiple subjects, cropped, bright pastel colors, high-key lighting, noise artifacts, people, vehicles in motion, sky, horizon, landscape background, flat front elevation, fisheye",
+        "seed": null,
+        "model": "z-image-turbo",
+        "style_id": "chaos_dark_building",
+        "render_width": 1024,
+        "render_height": 1024
+      },
+      "output": {
+        "width": 128,
+        "height": 128,
+        "format": "png",
+        "transparent_background": true,
+        "palette": "chaos_dark_clinical",
+        "path": "building/site/building_clinic.png",
+        "postprocess": {
+          "downscale": "nearest",
+          "quantize_colors": 16,
+          "dither": "none",
+          "background_removal": "chroma_key:#ff00ff"
+        }
+      },
+      "metadata": {
+        "game_reference": "SITES[CLINIC]",
+        "source_file": "data.min.json (sites)",
+        "priority": "medium",
+        "status": "pending",
+        "existing_alternative": "carré SVG de 8 px (plein = site contrôlé) sur la tuile du secteur",
+        "game_data": {
+          "resist": 9,
+          "tl": 0
+        }
+      }
+    },
+    {
+      "id": "building_condos",
+      "name": "Condos",
+      "category": "building",
+      "subcategory": "site",
+      "description": "Site « Condos » (résistance 9). Effets : Influence +1, Soutien +2, Tolérance +1, Cash +1. Rendu : tall stacked modular condo tower of cheap prefab units, rooftop antennas, air conditioners on every window, laundry lines between patchwork balconies.",
+      "generation": {
+        "prompt": "Dark retro cyberpunk pixel art isometric building sprite, 2:1 pixel isometric three-quarter view from above, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, rain-streaked concrete and rusted metal, a few lit windows in amber or cyan, strong contrast, 1990s strategy game aesthetic, Subject: a standard building in a ruined dystopian megacity: tall stacked modular condo tower of cheap prefab units, rooftop antennas, air conditioners on every window, laundry lines between patchwork balconies. Composition: the whole structure visible and centered on a small flat ground footprint slab, readable silhouette, consistent 2:1 isometric angle seen from above-left. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no signage lettering, no people, no watermark.",
+        "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, frame, border, UI elements, multiple subjects, cropped, bright pastel colors, high-key lighting, noise artifacts, people, vehicles in motion, sky, horizon, landscape background, flat front elevation, fisheye",
+        "seed": null,
+        "model": "z-image-turbo",
+        "style_id": "chaos_dark_building",
+        "render_width": 1024,
+        "render_height": 1024
+      },
+      "output": {
+        "width": 128,
+        "height": 128,
+        "format": "png",
+        "transparent_background": true,
+        "palette": "chaos_dark",
+        "path": "building/site/building_condos.png",
+        "postprocess": {
+          "downscale": "nearest",
+          "quantize_colors": 16,
+          "dither": "none",
+          "background_removal": "chroma_key:#ff00ff"
+        }
+      },
+      "metadata": {
+        "game_reference": "SITES[CONDOS]",
+        "source_file": "data.min.json (sites)",
+        "priority": "medium",
+        "status": "pending",
+        "existing_alternative": "carré SVG de 8 px (plein = site contrôlé) sur la tuile du secteur",
+        "game_data": {
+          "resist": 9,
+          "tl": 0
+        }
+      }
+    },
+    {
+      "id": "building_corporate_towers",
+      "name": "Corporate Towers",
+      "category": "building",
+      "subcategory": "site",
+      "description": "Site « Corporate Towers » (résistance 13). Effets : Défense +1, Détection +2, Soutien +2, Tolérance -2, Cash +5. Rendu : pair of monolithic dark glass corporate towers joined by a sky bridge, red aircraft beacons on top, cold blue window grid, sterile imposing silhouette.",
+      "generation": {
+        "prompt": "Dark retro cyberpunk pixel art isometric landmark building sprite, 2:1 pixel isometric three-quarter view from above, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters with richer fine detail, rain-streaked concrete and rusted metal, lit windows in amber or cyan, strong contrast, 1990s strategy game aesthetic, Subject: a landmark building in a ruined dystopian megacity: pair of monolithic dark glass corporate towers joined by a sky bridge, red aircraft beacons on top, cold blue window grid, sterile imposing silhouette. Composition: the whole structure visible and centered on a small flat ground footprint slab, readable silhouette, consistent 2:1 isometric angle seen from above-left. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #78a6c9, #4a7a96, #2c5368, #93b886, #b9d8d0, #e3b04b, #c9606b (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no signage lettering, no people, no watermark.",
+        "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, frame, border, UI elements, multiple subjects, cropped, bright pastel colors, high-key lighting, noise artifacts, people, vehicles in motion, sky, horizon, landscape background, flat front elevation, fisheye",
+        "seed": null,
+        "model": "z-image-turbo",
+        "style_id": "chaos_dark_building_hero",
+        "render_width": 1024,
+        "render_height": 1024
+      },
+      "output": {
+        "width": 256,
+        "height": 256,
+        "format": "png",
+        "transparent_background": true,
+        "palette": "chaos_dark_clinical",
+        "path": "building/site/building_corporate_towers.png",
+        "postprocess": {
+          "downscale": "nearest",
+          "quantize_colors": 16,
+          "dither": "none",
+          "background_removal": "chroma_key:#ff00ff"
+        }
+      },
+      "metadata": {
+        "game_reference": "SITES[CORPORATE TOWERS]",
+        "source_file": "data.min.json (sites)",
+        "priority": "high",
+        "status": "pending",
+        "existing_alternative": "carré SVG de 8 px (plein = site contrôlé) sur la tuile du secteur",
+        "game_data": {
+          "resist": 13,
+          "tl": 0
+        }
+      }
+    },
+    {
+      "id": "building_factory",
+      "name": "Factory",
+      "category": "building",
+      "subcategory": "site",
+      "description": "Site « Factory » (résistance 10). Effets : Cash +1. Rendu : sawtooth-roof industrial plant with a tall smokestack, a thick pipe web and conveyor chutes, orange furnace glow from the loading bay.",
+      "generation": {
+        "prompt": "Dark retro cyberpunk pixel art isometric building sprite, 2:1 pixel isometric three-quarter view from above, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, rain-streaked concrete and rusted metal, a few lit windows in amber or cyan, strong contrast, 1990s strategy game aesthetic, Subject: a standard building in a ruined dystopian megacity: sawtooth-roof industrial plant with a tall smokestack, a thick pipe web and conveyor chutes, orange furnace glow from the loading bay. Composition: the whole structure visible and centered on a small flat ground footprint slab, readable silhouette, consistent 2:1 isometric angle seen from above-left. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #d28d5a, #a8502a, #6e2c1c, #c9606b, #6b665a, #93b886 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no signage lettering, no people, no watermark.",
+        "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, frame, border, UI elements, multiple subjects, cropped, bright pastel colors, high-key lighting, noise artifacts, people, vehicles in motion, sky, horizon, landscape background, flat front elevation, fisheye",
+        "seed": null,
+        "model": "z-image-turbo",
+        "style_id": "chaos_dark_building",
+        "render_width": 1024,
+        "render_height": 1024
+      },
+      "output": {
+        "width": 128,
+        "height": 128,
+        "format": "png",
+        "transparent_background": true,
+        "palette": "chaos_dark_industrial",
+        "path": "building/site/building_factory.png",
+        "postprocess": {
+          "downscale": "nearest",
+          "quantize_colors": 16,
+          "dither": "none",
+          "background_removal": "chroma_key:#ff00ff"
+        }
+      },
+      "metadata": {
+        "game_reference": "SITES[FACTORY]",
+        "source_file": "data.min.json (sites)",
+        "priority": "high",
+        "status": "pending",
+        "existing_alternative": "carré SVG de 8 px (plein = site contrôlé) sur la tuile du secteur",
+        "game_data": {
+          "resist": 10,
+          "tl": 0
+        }
+      }
+    },
+    {
+      "id": "building_gym",
+      "name": "Gym",
+      "category": "building",
+      "subcategory": "site",
+      "description": "Site « Gym » (résistance 7). Effets : Force +1, Soutien +1, Cash +1. Rendu : squat brick gym building with barred windows, a giant rusty barbell sculpture mounted on the roof, heavy punching bags hanging by the entrance.",
+      "generation": {
+        "prompt": "Dark retro cyberpunk pixel art isometric building sprite, 2:1 pixel isometric three-quarter view from above, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, rain-streaked concrete and rusted metal, a few lit windows in amber or cyan, strong contrast, 1990s strategy game aesthetic, Subject: a standard building in a ruined dystopian megacity: squat brick gym building with barred windows, a giant rusty barbell sculpture mounted on the roof, heavy punching bags hanging by the entrance. Composition: the whole structure visible and centered on a small flat ground footprint slab, readable silhouette, consistent 2:1 isometric angle seen from above-left. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no signage lettering, no people, no watermark.",
+        "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, frame, border, UI elements, multiple subjects, cropped, bright pastel colors, high-key lighting, noise artifacts, people, vehicles in motion, sky, horizon, landscape background, flat front elevation, fisheye",
+        "seed": null,
+        "model": "z-image-turbo",
+        "style_id": "chaos_dark_building",
+        "render_width": 1024,
+        "render_height": 1024
+      },
+      "output": {
+        "width": 128,
+        "height": 128,
+        "format": "png",
+        "transparent_background": true,
+        "palette": "chaos_dark",
+        "path": "building/site/building_gym.png",
+        "postprocess": {
+          "downscale": "nearest",
+          "quantize_colors": 16,
+          "dither": "none",
+          "background_removal": "chroma_key:#ff00ff"
+        }
+      },
+      "metadata": {
+        "game_reference": "SITES[GYM]",
+        "source_file": "data.min.json (sites)",
+        "priority": "medium",
+        "status": "pending",
+        "existing_alternative": "carré SVG de 8 px (plein = site contrôlé) sur la tuile du secteur",
+        "game_data": {
+          "resist": 7,
+          "tl": 0
+        }
+      }
+    },
+    {
+      "id": "building_headquarters",
+      "name": "Headquarters",
+      "category": "building",
+      "subcategory": "site",
+      "description": "Site « Headquarters » (résistance 0). Effets : Tolérance +2. Rendu : fortified overlord compound, concrete bunker-keep with a radio antenna array, searchlight towers, a heavy steel gate, razor wire on the walls, a blank pennant on a pole, red security lights.",
+      "generation": {
+        "prompt": "Dark retro cyberpunk pixel art isometric landmark building sprite, 2:1 pixel isometric three-quarter view from above, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters with richer fine detail, rain-streaked concrete and rusted metal, lit windows in amber or cyan, strong contrast, 1990s strategy game aesthetic, Subject: a landmark building in a ruined dystopian megacity: fortified overlord compound, concrete bunker-keep with a radio antenna array, searchlight towers, a heavy steel gate, razor wire on the walls, a blank pennant on a pole, red security lights. Composition: the whole structure visible and centered on a small flat ground footprint slab, readable silhouette, consistent 2:1 isometric angle seen from above-left. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #d28d5a, #a8502a, #6e2c1c, #c9606b, #6b665a, #93b886 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no signage lettering, no people, no watermark.",
+        "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, frame, border, UI elements, multiple subjects, cropped, bright pastel colors, high-key lighting, noise artifacts, people, vehicles in motion, sky, horizon, landscape background, flat front elevation, fisheye",
+        "seed": null,
+        "model": "z-image-turbo",
+        "style_id": "chaos_dark_building_hero",
+        "render_width": 1024,
+        "render_height": 1024
+      },
+      "output": {
+        "width": 256,
+        "height": 256,
+        "format": "png",
+        "transparent_background": true,
+        "palette": "chaos_dark_industrial",
+        "path": "building/site/building_headquarters.png",
+        "postprocess": {
+          "downscale": "nearest",
+          "quantize_colors": 16,
+          "dither": "none",
+          "background_removal": "chroma_key:#ff00ff"
+        }
+      },
+      "metadata": {
+        "game_reference": "SITES[HEADQUARTERS]",
+        "source_file": "data.min.json (sites)",
+        "priority": "high",
+        "status": "pending",
+        "existing_alternative": "carré SVG de 8 px (plein = site contrôlé) sur la tuile du secteur",
+        "game_data": {
+          "resist": 0,
+          "tl": 0
+        },
+        "note": "Site fixe n°1 du secteur de départ de chaque overlord, actif d'office"
+      }
+    },
+    {
+      "id": "building_hospital",
+      "name": "Hospital",
+      "category": "building",
+      "subcategory": "site",
+      "description": "Site « Hospital » (résistance 15). Effets : Défense +1, Soin +6, Soutien +4, Cash +1. Rendu : large multi-wing hospital building with a rooftop helipad, an ambulance bay, ventilation stacks, pale teal-white window light and a green plus-shaped sign.",
+      "generation": {
+        "prompt": "Dark retro cyberpunk pixel art isometric landmark building sprite, 2:1 pixel isometric three-quarter view from above, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters with richer fine detail, rain-streaked concrete and rusted metal, lit windows in amber or cyan, strong contrast, 1990s strategy game aesthetic, Subject: a landmark building in a ruined dystopian megacity: large multi-wing hospital building with a rooftop helipad, an ambulance bay, ventilation stacks, pale teal-white window light and a green plus-shaped sign. Composition: the whole structure visible and centered on a small flat ground footprint slab, readable silhouette, consistent 2:1 isometric angle seen from above-left. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #78a6c9, #4a7a96, #2c5368, #93b886, #b9d8d0, #e3b04b, #c9606b (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no signage lettering, no people, no watermark.",
+        "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, frame, border, UI elements, multiple subjects, cropped, bright pastel colors, high-key lighting, noise artifacts, people, vehicles in motion, sky, horizon, landscape background, flat front elevation, fisheye",
+        "seed": null,
+        "model": "z-image-turbo",
+        "style_id": "chaos_dark_building_hero",
+        "render_width": 1024,
+        "render_height": 1024
+      },
+      "output": {
+        "width": 256,
+        "height": 256,
+        "format": "png",
+        "transparent_background": true,
+        "palette": "chaos_dark_clinical",
+        "path": "building/site/building_hospital.png",
+        "postprocess": {
+          "downscale": "nearest",
+          "quantize_colors": 16,
+          "dither": "none",
+          "background_removal": "chroma_key:#ff00ff"
+        }
+      },
+      "metadata": {
+        "game_reference": "SITES[HOSPITAL]",
+        "source_file": "data.min.json (sites)",
+        "priority": "high",
+        "status": "pending",
+        "existing_alternative": "carré SVG de 8 px (plein = site contrôlé) sur la tuile du secteur",
+        "game_data": {
+          "resist": 15,
+          "tl": 0
+        }
+      }
+    },
+    {
+      "id": "building_housing",
+      "name": "Housing",
+      "category": "building",
+      "subcategory": "site",
+      "description": "Site « Housing » (résistance 5). Effets : Furtivité +1, Chaos +1, Soutien +1. Rendu : rows of low-rise public housing blocks with repetitive window grids, color-swatch graffiti patches without letters, satellite dishes on the roofs.",
+      "generation": {
+        "prompt": "Dark retro cyberpunk pixel art isometric building sprite, 2:1 pixel isometric three-quarter view from above, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, rain-streaked concrete and rusted metal, a few lit windows in amber or cyan, strong contrast, 1990s strategy game aesthetic, Subject: a standard building in a ruined dystopian megacity: rows of low-rise public housing blocks with repetitive window grids, color-swatch graffiti patches without letters, satellite dishes on the roofs. Composition: the whole structure visible and centered on a small flat ground footprint slab, readable silhouette, consistent 2:1 isometric angle seen from above-left. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no signage lettering, no people, no watermark.",
+        "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, frame, border, UI elements, multiple subjects, cropped, bright pastel colors, high-key lighting, noise artifacts, people, vehicles in motion, sky, horizon, landscape background, flat front elevation, fisheye",
+        "seed": null,
+        "model": "z-image-turbo",
+        "style_id": "chaos_dark_building",
+        "render_width": 1024,
+        "render_height": 1024
+      },
+      "output": {
+        "width": 128,
+        "height": 128,
+        "format": "png",
+        "transparent_background": true,
+        "palette": "chaos_dark",
+        "path": "building/site/building_housing.png",
+        "postprocess": {
+          "downscale": "nearest",
+          "quantize_colors": 16,
+          "dither": "none",
+          "background_removal": "chroma_key:#ff00ff"
+        }
+      },
+      "metadata": {
+        "game_reference": "SITES[HOUSING]",
+        "source_file": "data.min.json (sites)",
+        "priority": "medium",
+        "status": "pending",
+        "existing_alternative": "carré SVG de 8 px (plein = site contrôlé) sur la tuile du secteur",
+        "game_data": {
+          "resist": 5,
+          "tl": 0
+        }
+      }
+    },
+    {
+      "id": "building_mass_media_station",
+      "name": "Mass Media Station",
+      "category": "building",
+      "subcategory": "site",
+      "description": "Site « Mass Media Station » (résistance 13). Effets : Détection +3, Influence +1, Soutien +2, Tolérance +1, Cash +2. Rendu : broadcast station with a tall antenna mast topped with red lights, two large satellite dishes, a cracked giant screen on the facade glowing with static.",
+      "generation": {
+        "prompt": "Dark retro cyberpunk pixel art isometric building sprite, 2:1 pixel isometric three-quarter view from above, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, rain-streaked concrete and rusted metal, a few lit windows in amber or cyan, strong contrast, 1990s strategy game aesthetic, Subject: a standard building in a ruined dystopian megacity: broadcast station with a tall antenna mast topped with red lights, two large satellite dishes, a cracked giant screen on the facade glowing with static. Composition: the whole structure visible and centered on a small flat ground footprint slab, readable silhouette, consistent 2:1 isometric angle seen from above-left. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e0409a, #8a2a6a, #52d6e8, #2a7f8c, #e3b04b, #a58fc8, #c9606b (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no signage lettering, no people, no watermark.",
+        "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, frame, border, UI elements, multiple subjects, cropped, bright pastel colors, high-key lighting, noise artifacts, people, vehicles in motion, sky, horizon, landscape background, flat front elevation, fisheye",
+        "seed": null,
+        "model": "z-image-turbo",
+        "style_id": "chaos_dark_building",
+        "render_width": 1024,
+        "render_height": 1024
+      },
+      "output": {
+        "width": 128,
+        "height": 128,
+        "format": "png",
+        "transparent_background": true,
+        "palette": "chaos_dark_neon",
+        "path": "building/site/building_mass_media_station.png",
+        "postprocess": {
+          "downscale": "nearest",
+          "quantize_colors": 16,
+          "dither": "none",
+          "background_removal": "chroma_key:#ff00ff"
+        }
+      },
+      "metadata": {
+        "game_reference": "SITES[MASS MEDIA STATION]",
+        "source_file": "data.min.json (sites)",
+        "priority": "medium",
+        "status": "pending",
+        "existing_alternative": "carré SVG de 8 px (plein = site contrôlé) sur la tuile du secteur",
+        "game_data": {
+          "resist": 13,
+          "tl": 0
+        }
+      }
+    },
+    {
+      "id": "building_museum",
+      "name": "Museum",
+      "category": "building",
+      "subcategory": "site",
+      "description": "Site « Museum » (résistance 4). Effets : Recherche +1, Soutien +1, Tolérance -1. Rendu : neoclassical museum with tall columns blackened by soot, a toppled statue on the front steps, dim amber windows, a cracked pediment.",
+      "generation": {
+        "prompt": "Dark retro cyberpunk pixel art isometric building sprite, 2:1 pixel isometric three-quarter view from above, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, rain-streaked concrete and rusted metal, a few lit windows in amber or cyan, strong contrast, 1990s strategy game aesthetic, Subject: a standard building in a ruined dystopian megacity: neoclassical museum with tall columns blackened by soot, a toppled statue on the front steps, dim amber windows, a cracked pediment. Composition: the whole structure visible and centered on a small flat ground footprint slab, readable silhouette, consistent 2:1 isometric angle seen from above-left. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no signage lettering, no people, no watermark.",
+        "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, frame, border, UI elements, multiple subjects, cropped, bright pastel colors, high-key lighting, noise artifacts, people, vehicles in motion, sky, horizon, landscape background, flat front elevation, fisheye",
+        "seed": null,
+        "model": "z-image-turbo",
+        "style_id": "chaos_dark_building",
+        "render_width": 1024,
+        "render_height": 1024
+      },
+      "output": {
+        "width": 128,
+        "height": 128,
+        "format": "png",
+        "transparent_background": true,
+        "palette": "chaos_dark",
+        "path": "building/site/building_museum.png",
+        "postprocess": {
+          "downscale": "nearest",
+          "quantize_colors": 16,
+          "dither": "none",
+          "background_removal": "chroma_key:#ff00ff"
+        }
+      },
+      "metadata": {
+        "game_reference": "SITES[MUSEUM]",
+        "source_file": "data.min.json (sites)",
+        "priority": "medium",
+        "status": "pending",
+        "existing_alternative": "carré SVG de 8 px (plein = site contrôlé) sur la tuile du secteur",
+        "game_data": {
+          "resist": 4,
+          "tl": 0
+        }
+      }
+    },
+    {
+      "id": "building_offices",
+      "name": "Offices",
+      "category": "building",
+      "subcategory": "site",
+      "description": "Site « Offices » (résistance 8). Effets : Détection +1, Soutien +1, Tolérance -1, Cash +2. Rendu : mid-rise office block with dark ribbon windows, rooftop air-conditioning units, a few windows still lit in amber.",
+      "generation": {
+        "prompt": "Dark retro cyberpunk pixel art isometric building sprite, 2:1 pixel isometric three-quarter view from above, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, rain-streaked concrete and rusted metal, a few lit windows in amber or cyan, strong contrast, 1990s strategy game aesthetic, Subject: a standard building in a ruined dystopian megacity: mid-rise office block with dark ribbon windows, rooftop air-conditioning units, a few windows still lit in amber. Composition: the whole structure visible and centered on a small flat ground footprint slab, readable silhouette, consistent 2:1 isometric angle seen from above-left. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #78a6c9, #4a7a96, #2c5368, #93b886, #b9d8d0, #e3b04b, #c9606b (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no signage lettering, no people, no watermark.",
+        "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, frame, border, UI elements, multiple subjects, cropped, bright pastel colors, high-key lighting, noise artifacts, people, vehicles in motion, sky, horizon, landscape background, flat front elevation, fisheye",
+        "seed": null,
+        "model": "z-image-turbo",
+        "style_id": "chaos_dark_building",
+        "render_width": 1024,
+        "render_height": 1024
+      },
+      "output": {
+        "width": 128,
+        "height": 128,
+        "format": "png",
+        "transparent_background": true,
+        "palette": "chaos_dark_clinical",
+        "path": "building/site/building_offices.png",
+        "postprocess": {
+          "downscale": "nearest",
+          "quantize_colors": 16,
+          "dither": "none",
+          "background_removal": "chroma_key:#ff00ff"
+        }
+      },
+      "metadata": {
+        "game_reference": "SITES[OFFICES]",
+        "source_file": "data.min.json (sites)",
+        "priority": "medium",
+        "status": "pending",
+        "existing_alternative": "carré SVG de 8 px (plein = site contrôlé) sur la tuile du secteur",
+        "game_data": {
+          "resist": 8,
+          "tl": 0
+        }
+      }
+    },
+    {
+      "id": "building_parking_lot",
+      "name": "Parking Lot",
+      "category": "building",
+      "subcategory": "site",
+      "description": "Site « Parking Lot » (résistance 4). Effets : Cash +1. Rendu : open-sided multi-level concrete parking structure with abandoned wrecked cars, flickering ceiling lights, oil stains on the ramps.",
+      "generation": {
+        "prompt": "Dark retro cyberpunk pixel art isometric building sprite, 2:1 pixel isometric three-quarter view from above, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, rain-streaked concrete and rusted metal, a few lit windows in amber or cyan, strong contrast, 1990s strategy game aesthetic, Subject: a standard building in a ruined dystopian megacity: open-sided multi-level concrete parking structure with abandoned wrecked cars, flickering ceiling lights, oil stains on the ramps. Composition: the whole structure visible and centered on a small flat ground footprint slab, readable silhouette, consistent 2:1 isometric angle seen from above-left. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #d28d5a, #a8502a, #6e2c1c, #c9606b, #6b665a, #93b886 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no signage lettering, no people, no watermark.",
+        "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, frame, border, UI elements, multiple subjects, cropped, bright pastel colors, high-key lighting, noise artifacts, people, vehicles in motion, sky, horizon, landscape background, flat front elevation, fisheye",
+        "seed": null,
+        "model": "z-image-turbo",
+        "style_id": "chaos_dark_building",
+        "render_width": 1024,
+        "render_height": 1024
+      },
+      "output": {
+        "width": 128,
+        "height": 128,
+        "format": "png",
+        "transparent_background": true,
+        "palette": "chaos_dark_industrial",
+        "path": "building/site/building_parking_lot.png",
+        "postprocess": {
+          "downscale": "nearest",
+          "quantize_colors": 16,
+          "dither": "none",
+          "background_removal": "chroma_key:#ff00ff"
+        }
+      },
+      "metadata": {
+        "game_reference": "SITES[PARKING LOT]",
+        "source_file": "data.min.json (sites)",
+        "priority": "medium",
+        "status": "pending",
+        "existing_alternative": "carré SVG de 8 px (plein = site contrôlé) sur la tuile du secteur",
+        "game_data": {
+          "resist": 4,
+          "tl": 0
+        }
+      }
+    },
+    {
+      "id": "building_research_lab",
+      "name": "Research Lab",
+      "category": "building",
+      "subcategory": "site",
+      "description": "Site « Research Lab » (résistance 12, niveau de labo 10). Effets : Soin +1, Recherche +5, Soutien +1, Cash -2. Rendu : sealed windowless research lab complex with a radar dome, cooling fins, hazard-striped doors and cyan light leaking from vents, antennas and pipes.",
+      "generation": {
+        "prompt": "Dark retro cyberpunk pixel art isometric landmark building sprite, 2:1 pixel isometric three-quarter view from above, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters with richer fine detail, rain-streaked concrete and rusted metal, lit windows in amber or cyan, strong contrast, 1990s strategy game aesthetic, Subject: a landmark building in a ruined dystopian megacity: sealed windowless research lab complex with a radar dome, cooling fins, hazard-striped doors and cyan light leaking from vents, antennas and pipes. Composition: the whole structure visible and centered on a small flat ground footprint slab, readable silhouette, consistent 2:1 isometric angle seen from above-left. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #78a6c9, #4a7a96, #2c5368, #93b886, #b9d8d0, #e3b04b, #c9606b (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no signage lettering, no people, no watermark.",
+        "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, frame, border, UI elements, multiple subjects, cropped, bright pastel colors, high-key lighting, noise artifacts, people, vehicles in motion, sky, horizon, landscape background, flat front elevation, fisheye",
+        "seed": null,
+        "model": "z-image-turbo",
+        "style_id": "chaos_dark_building_hero",
+        "render_width": 1024,
+        "render_height": 1024
+      },
+      "output": {
+        "width": 256,
+        "height": 256,
+        "format": "png",
+        "transparent_background": true,
+        "palette": "chaos_dark_clinical",
+        "path": "building/site/building_research_lab.png",
+        "postprocess": {
+          "downscale": "nearest",
+          "quantize_colors": 16,
+          "dither": "none",
+          "background_removal": "chroma_key:#ff00ff"
+        }
+      },
+      "metadata": {
+        "game_reference": "SITES[RESEARCH LAB]",
+        "source_file": "data.min.json (sites)",
+        "priority": "high",
+        "status": "pending",
+        "existing_alternative": "carré SVG de 8 px (plein = site contrôlé) sur la tuile du secteur",
+        "game_data": {
+          "resist": 12,
+          "tl": 10
+        }
+      }
+    },
+    {
+      "id": "building_science_center",
+      "name": "Science Center",
+      "category": "building",
+      "subcategory": "site",
+      "description": "Site « Science Center » (résistance 8, niveau de labo 8). Effets : Recherche +2, Cash -1. Rendu : public science center with a geodesic dome and a ring-shaped orbital sculpture, flaking paint, teal tinted glass, an overgrown entrance plaza.",
+      "generation": {
+        "prompt": "Dark retro cyberpunk pixel art isometric building sprite, 2:1 pixel isometric three-quarter view from above, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, rain-streaked concrete and rusted metal, a few lit windows in amber or cyan, strong contrast, 1990s strategy game aesthetic, Subject: a standard building in a ruined dystopian megacity: public science center with a geodesic dome and a ring-shaped orbital sculpture, flaking paint, teal tinted glass, an overgrown entrance plaza. Composition: the whole structure visible and centered on a small flat ground footprint slab, readable silhouette, consistent 2:1 isometric angle seen from above-left. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #78a6c9, #4a7a96, #2c5368, #93b886, #b9d8d0, #e3b04b, #c9606b (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no signage lettering, no people, no watermark.",
+        "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, frame, border, UI elements, multiple subjects, cropped, bright pastel colors, high-key lighting, noise artifacts, people, vehicles in motion, sky, horizon, landscape background, flat front elevation, fisheye",
+        "seed": null,
+        "model": "z-image-turbo",
+        "style_id": "chaos_dark_building",
+        "render_width": 1024,
+        "render_height": 1024
+      },
+      "output": {
+        "width": 128,
+        "height": 128,
+        "format": "png",
+        "transparent_background": true,
+        "palette": "chaos_dark_clinical",
+        "path": "building/site/building_science_center.png",
+        "postprocess": {
+          "downscale": "nearest",
+          "quantize_colors": 16,
+          "dither": "none",
+          "background_removal": "chroma_key:#ff00ff"
+        }
+      },
+      "metadata": {
+        "game_reference": "SITES[SCIENCE CENTER]",
+        "source_file": "data.min.json (sites)",
+        "priority": "medium",
+        "status": "pending",
+        "existing_alternative": "carré SVG de 8 px (plein = site contrôlé) sur la tuile du secteur",
+        "game_data": {
+          "resist": 8,
+          "tl": 8
+        }
+      }
+    },
+    {
+      "id": "building_temple",
+      "name": "Temple",
+      "category": "building",
+      "subcategory": "site",
+      "description": "Site « Temple » (résistance 16). Effets : Furtivité +1, Soin +2, Influence +2, Bagarre +2, Soutien +3, Tolérance -2, Cash +2. Rendu : ornate tiered temple blending pagoda roofs with industrial pipework and vents, drifting incense smoke, red paper lanterns, a golden finial, a stone staircase.",
+      "generation": {
+        "prompt": "Dark retro cyberpunk pixel art isometric landmark building sprite, 2:1 pixel isometric three-quarter view from above, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters with richer fine detail, rain-streaked concrete and rusted metal, lit windows in amber or cyan, strong contrast, 1990s strategy game aesthetic, Subject: a landmark building in a ruined dystopian megacity: ornate tiered temple blending pagoda roofs with industrial pipework and vents, drifting incense smoke, red paper lanterns, a golden finial, a stone staircase. Composition: the whole structure visible and centered on a small flat ground footprint slab, readable silhouette, consistent 2:1 isometric angle seen from above-left. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no signage lettering, no people, no watermark.",
+        "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, frame, border, UI elements, multiple subjects, cropped, bright pastel colors, high-key lighting, noise artifacts, people, vehicles in motion, sky, horizon, landscape background, flat front elevation, fisheye",
+        "seed": null,
+        "model": "z-image-turbo",
+        "style_id": "chaos_dark_building_hero",
+        "render_width": 1024,
+        "render_height": 1024
+      },
+      "output": {
+        "width": 256,
+        "height": 256,
+        "format": "png",
+        "transparent_background": true,
+        "palette": "chaos_dark",
+        "path": "building/site/building_temple.png",
+        "postprocess": {
+          "downscale": "nearest",
+          "quantize_colors": 16,
+          "dither": "none",
+          "background_removal": "chroma_key:#ff00ff"
+        }
+      },
+      "metadata": {
+        "game_reference": "SITES[TEMPLE]",
+        "source_file": "data.min.json (sites)",
+        "priority": "high",
+        "status": "pending",
+        "existing_alternative": "carré SVG de 8 px (plein = site contrôlé) sur la tuile du secteur",
+        "game_data": {
+          "resist": 16,
+          "tl": 0
+        }
+      }
+    },
+    {
+      "id": "building_vacant_lot",
+      "name": "Vacant Lot",
+      "category": "building",
+      "subcategory": "site",
+      "description": "Site « Vacant Lot » (résistance 4). Effets : Chaos +1, Tolérance +1. Rendu : empty fenced lot of rubble and weeds, a single burning oil barrel, torn chain-link fence, heaps of trash, a cracked concrete slab.",
+      "generation": {
+        "prompt": "Dark retro cyberpunk pixel art isometric building sprite, 2:1 pixel isometric three-quarter view from above, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, rain-streaked concrete and rusted metal, a few lit windows in amber or cyan, strong contrast, 1990s strategy game aesthetic, Subject: a standard building in a ruined dystopian megacity: empty fenced lot of rubble and weeds, a single burning oil barrel, torn chain-link fence, heaps of trash, a cracked concrete slab. Composition: the whole structure visible and centered on a small flat ground footprint slab, readable silhouette, consistent 2:1 isometric angle seen from above-left. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no signage lettering, no people, no watermark.",
+        "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, frame, border, UI elements, multiple subjects, cropped, bright pastel colors, high-key lighting, noise artifacts, people, vehicles in motion, sky, horizon, landscape background, flat front elevation, fisheye",
+        "seed": null,
+        "model": "z-image-turbo",
+        "style_id": "chaos_dark_building",
+        "render_width": 1024,
+        "render_height": 1024
+      },
+      "output": {
+        "width": 128,
+        "height": 128,
+        "format": "png",
+        "transparent_background": true,
+        "palette": "chaos_dark",
+        "path": "building/site/building_vacant_lot.png",
+        "postprocess": {
+          "downscale": "nearest",
+          "quantize_colors": 16,
+          "dither": "none",
+          "background_removal": "chroma_key:#ff00ff"
+        }
+      },
+      "metadata": {
+        "game_reference": "SITES[VACANT LOT]",
+        "source_file": "data.min.json (sites)",
+        "priority": "medium",
+        "status": "pending",
+        "existing_alternative": "carré SVG de 8 px (plein = site contrôlé) sur la tuile du secteur",
+        "game_data": {
+          "resist": 4,
+          "tl": 0
+        }
+      }
+    },
+    {
+      "id": "building_waste_incinerator",
+      "name": "Waste Incinerator",
+      "category": "building",
+      "subcategory": "site",
+      "description": "Site « Waste Incinerator » (résistance 6). Effets : Influence +1, Soutien +1, Cash +1. Rendu : squat waste incinerator plant with one tall chimney pouring dark smoke, an orange glow at the furnace door, garbage trucks lined up and heaps of refuse.",
+      "generation": {
+        "prompt": "Dark retro cyberpunk pixel art isometric building sprite, 2:1 pixel isometric three-quarter view from above, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, rain-streaked concrete and rusted metal, a few lit windows in amber or cyan, strong contrast, 1990s strategy game aesthetic, Subject: a standard building in a ruined dystopian megacity: squat waste incinerator plant with one tall chimney pouring dark smoke, an orange glow at the furnace door, garbage trucks lined up and heaps of refuse. Composition: the whole structure visible and centered on a small flat ground footprint slab, readable silhouette, consistent 2:1 isometric angle seen from above-left. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #d28d5a, #a8502a, #6e2c1c, #c9606b, #6b665a, #93b886 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no signage lettering, no people, no watermark.",
+        "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, frame, border, UI elements, multiple subjects, cropped, bright pastel colors, high-key lighting, noise artifacts, people, vehicles in motion, sky, horizon, landscape background, flat front elevation, fisheye",
+        "seed": null,
+        "model": "z-image-turbo",
+        "style_id": "chaos_dark_building",
+        "render_width": 1024,
+        "render_height": 1024
+      },
+      "output": {
+        "width": 128,
+        "height": 128,
+        "format": "png",
+        "transparent_background": true,
+        "palette": "chaos_dark_industrial",
+        "path": "building/site/building_waste_incinerator.png",
+        "postprocess": {
+          "downscale": "nearest",
+          "quantize_colors": 16,
+          "dither": "none",
+          "background_removal": "chroma_key:#ff00ff"
+        }
+      },
+      "metadata": {
+        "game_reference": "SITES[WASTE INCINERATOR]",
+        "source_file": "data.min.json (sites)",
+        "priority": "medium",
+        "status": "pending",
+        "existing_alternative": "carré SVG de 8 px (plein = site contrôlé) sur la tuile du secteur",
+        "game_data": {
+          "resist": 6,
+          "tl": 0
+        }
+      }
+    },
+    {
+      "id": "district_up",
+      "name": "Haut-quartier",
+      "category": "building",
+      "subcategory": "district",
+      "description": "Classe de quartier UP (Haut-quartier) : multiplicateur de cash x1.5, tolérance de base 10. Rendu : cluster of gleaming luxury high-rises in sleek dark glass with gold-lit penthouses, clean rooftop helipads and a thin walled garden strip, a clean rich cityblock.",
+      "generation": {
+        "prompt": "Dark retro cyberpunk pixel art isometric landmark building sprite, 2:1 pixel isometric three-quarter view from above, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters with richer fine detail, rain-streaked concrete and rusted metal, lit windows in amber or cyan, strong contrast, 1990s strategy game aesthetic, Subject: a city district block: cluster of gleaming luxury high-rises in sleek dark glass with gold-lit penthouses, clean rooftop helipads and a thin walled garden strip, a clean rich cityblock. Composition: one compact cluster of several buildings on a single diamond-shaped ground tile, centered, readable at a glance, consistent 2:1 isometric angle seen from above-left. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #78a6c9, #4a7a96, #2c5368, #93b886, #b9d8d0, #e3b04b, #c9606b (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no signage lettering, no people, no watermark.",
+        "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, frame, border, UI elements, multiple subjects, cropped, bright pastel colors, high-key lighting, noise artifacts, people, vehicles in motion, sky, horizon, landscape background, flat front elevation, fisheye",
+        "seed": null,
+        "model": "z-image-turbo",
+        "style_id": "chaos_dark_building_hero",
+        "render_width": 1024,
+        "render_height": 1024
+      },
+      "output": {
+        "width": 256,
+        "height": 256,
+        "format": "png",
+        "transparent_background": true,
+        "palette": "chaos_dark_clinical",
+        "path": "building/district/district_up.png",
+        "postprocess": {
+          "downscale": "nearest",
+          "quantize_colors": 16,
+          "dither": "none",
+          "background_removal": "chroma_key:#ff00ff"
+        }
+      },
+      "metadata": {
+        "game_reference": "CLASS_NAMES/CLASS_CODES[0]",
+        "source_file": "engine.js",
+        "priority": "high",
+        "status": "pending",
+        "existing_alternative": "code de classe (UP/UM/MI/LM/LO) et couleur de tuile SVG"
+      }
+    },
+    {
+      "id": "district_um",
+      "name": "Quartier aisé",
+      "category": "building",
+      "subcategory": "district",
+      "description": "Classe de quartier UM (Quartier aisé) : multiplicateur de cash x1.25, tolérance de base 12. Rendu : tidy block of upscale townhouses and mid-rise apartments with walled gardens, warm lit windows and well-kept rooftops, a comfortable cityblock.",
+      "generation": {
+        "prompt": "Dark retro cyberpunk pixel art isometric landmark building sprite, 2:1 pixel isometric three-quarter view from above, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters with richer fine detail, rain-streaked concrete and rusted metal, lit windows in amber or cyan, strong contrast, 1990s strategy game aesthetic, Subject: a city district block: tidy block of upscale townhouses and mid-rise apartments with walled gardens, warm lit windows and well-kept rooftops, a comfortable cityblock. Composition: one compact cluster of several buildings on a single diamond-shaped ground tile, centered, readable at a glance, consistent 2:1 isometric angle seen from above-left. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no signage lettering, no people, no watermark.",
+        "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, frame, border, UI elements, multiple subjects, cropped, bright pastel colors, high-key lighting, noise artifacts, people, vehicles in motion, sky, horizon, landscape background, flat front elevation, fisheye",
+        "seed": null,
+        "model": "z-image-turbo",
+        "style_id": "chaos_dark_building_hero",
+        "render_width": 1024,
+        "render_height": 1024
+      },
+      "output": {
+        "width": 256,
+        "height": 256,
+        "format": "png",
+        "transparent_background": true,
+        "palette": "chaos_dark",
+        "path": "building/district/district_um.png",
+        "postprocess": {
+          "downscale": "nearest",
+          "quantize_colors": 16,
+          "dither": "none",
+          "background_removal": "chroma_key:#ff00ff"
+        }
+      },
+      "metadata": {
+        "game_reference": "CLASS_NAMES/CLASS_CODES[1]",
+        "source_file": "engine.js",
+        "priority": "high",
+        "status": "pending",
+        "existing_alternative": "code de classe (UP/UM/MI/LM/LO) et couleur de tuile SVG"
+      }
+    },
+    {
+      "id": "district_mi",
+      "name": "Banlieue moyenne",
+      "category": "building",
+      "subcategory": "district",
+      "description": "Classe de quartier MI (Banlieue moyenne) : multiplicateur de cash x1.0, tolérance de base 14. Rendu : suburban block of medium-density row houses, small shops with awnings, rooftop water tanks and utility poles, a plain average cityblock.",
+      "generation": {
+        "prompt": "Dark retro cyberpunk pixel art isometric landmark building sprite, 2:1 pixel isometric three-quarter view from above, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters with richer fine detail, rain-streaked concrete and rusted metal, lit windows in amber or cyan, strong contrast, 1990s strategy game aesthetic, Subject: a city district block: suburban block of medium-density row houses, small shops with awnings, rooftop water tanks and utility poles, a plain average cityblock. Composition: one compact cluster of several buildings on a single diamond-shaped ground tile, centered, readable at a glance, consistent 2:1 isometric angle seen from above-left. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no signage lettering, no people, no watermark.",
+        "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, frame, border, UI elements, multiple subjects, cropped, bright pastel colors, high-key lighting, noise artifacts, people, vehicles in motion, sky, horizon, landscape background, flat front elevation, fisheye",
+        "seed": null,
+        "model": "z-image-turbo",
+        "style_id": "chaos_dark_building_hero",
+        "render_width": 1024,
+        "render_height": 1024
+      },
+      "output": {
+        "width": 256,
+        "height": 256,
+        "format": "png",
+        "transparent_background": true,
+        "palette": "chaos_dark",
+        "path": "building/district/district_mi.png",
+        "postprocess": {
+          "downscale": "nearest",
+          "quantize_colors": 16,
+          "dither": "none",
+          "background_removal": "chroma_key:#ff00ff"
+        }
+      },
+      "metadata": {
+        "game_reference": "CLASS_NAMES/CLASS_CODES[2]",
+        "source_file": "engine.js",
+        "priority": "high",
+        "status": "pending",
+        "existing_alternative": "code de classe (UP/UM/MI/LM/LO) et couleur de tuile SVG"
+      }
+    },
+    {
+      "id": "district_lm",
+      "name": "Quartier ouvrier",
+      "category": "building",
+      "subcategory": "district",
+      "description": "Classe de quartier LM (Quartier ouvrier) : multiplicateur de cash x0.75, tolérance de base 16. Rendu : working-class block of tenement buildings beside small workshops, smoking chimneys, laundry lines and rusted fire escapes, a grimy cityblock.",
+      "generation": {
+        "prompt": "Dark retro cyberpunk pixel art isometric landmark building sprite, 2:1 pixel isometric three-quarter view from above, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters with richer fine detail, rain-streaked concrete and rusted metal, lit windows in amber or cyan, strong contrast, 1990s strategy game aesthetic, Subject: a city district block: working-class block of tenement buildings beside small workshops, smoking chimneys, laundry lines and rusted fire escapes, a grimy cityblock. Composition: one compact cluster of several buildings on a single diamond-shaped ground tile, centered, readable at a glance, consistent 2:1 isometric angle seen from above-left. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #d28d5a, #a8502a, #6e2c1c, #c9606b, #6b665a, #93b886 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no signage lettering, no people, no watermark.",
+        "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, frame, border, UI elements, multiple subjects, cropped, bright pastel colors, high-key lighting, noise artifacts, people, vehicles in motion, sky, horizon, landscape background, flat front elevation, fisheye",
+        "seed": null,
+        "model": "z-image-turbo",
+        "style_id": "chaos_dark_building_hero",
+        "render_width": 1024,
+        "render_height": 1024
+      },
+      "output": {
+        "width": 256,
+        "height": 256,
+        "format": "png",
+        "transparent_background": true,
+        "palette": "chaos_dark_industrial",
+        "path": "building/district/district_lm.png",
+        "postprocess": {
+          "downscale": "nearest",
+          "quantize_colors": 16,
+          "dither": "none",
+          "background_removal": "chroma_key:#ff00ff"
+        }
+      },
+      "metadata": {
+        "game_reference": "CLASS_NAMES/CLASS_CODES[3]",
+        "source_file": "engine.js",
+        "priority": "high",
+        "status": "pending",
+        "existing_alternative": "code de classe (UP/UM/MI/LM/LO) et couleur de tuile SVG"
+      }
+    },
+    {
+      "id": "district_lo",
+      "name": "Bas-fonds",
+      "category": "building",
+      "subcategory": "district",
+      "description": "Classe de quartier LO (Bas-fonds) : multiplicateur de cash x0.5, tolérance de base 18. Rendu : slum block of corrugated metal shanties and stacked shipping containers under patched tarps, dim cooking fires, exposed pipes, a desperate cityblock.",
+      "generation": {
+        "prompt": "Dark retro cyberpunk pixel art isometric landmark building sprite, 2:1 pixel isometric three-quarter view from above, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters with richer fine detail, rain-streaked concrete and rusted metal, lit windows in amber or cyan, strong contrast, 1990s strategy game aesthetic, Subject: a city district block: slum block of corrugated metal shanties and stacked shipping containers under patched tarps, dim cooking fires, exposed pipes, a desperate cityblock. Composition: one compact cluster of several buildings on a single diamond-shaped ground tile, centered, readable at a glance, consistent 2:1 isometric angle seen from above-left. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #d28d5a, #a8502a, #6e2c1c, #c9606b, #6b665a, #93b886 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no signage lettering, no people, no watermark.",
+        "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, frame, border, UI elements, multiple subjects, cropped, bright pastel colors, high-key lighting, noise artifacts, people, vehicles in motion, sky, horizon, landscape background, flat front elevation, fisheye",
+        "seed": null,
+        "model": "z-image-turbo",
+        "style_id": "chaos_dark_building_hero",
+        "render_width": 1024,
+        "render_height": 1024
+      },
+      "output": {
+        "width": 256,
+        "height": 256,
+        "format": "png",
+        "transparent_background": true,
+        "palette": "chaos_dark_industrial",
+        "path": "building/district/district_lo.png",
+        "postprocess": {
+          "downscale": "nearest",
+          "quantize_colors": 16,
+          "dither": "none",
+          "background_removal": "chroma_key:#ff00ff"
+        }
+      },
+      "metadata": {
+        "game_reference": "CLASS_NAMES/CLASS_CODES[4]",
+        "source_file": "engine.js",
+        "priority": "high",
+        "status": "pending",
+        "existing_alternative": "code de classe (UP/UM/MI/LM/LO) et couleur de tuile SVG"
+      }
+    }
+  ]
+}

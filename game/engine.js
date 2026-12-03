@@ -1,0 +1,561 @@
+// ===== MOTEUR — règles v0.2 (port fidèle du prototype Python) =====
+const DIRS = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+const STATS = ["com","def","stl","det","cha","ctr","hel","inf","res","str","bla","ran","fig","mar"];
+const POWERS = {
+  cmd: {nom:"Commandement", txt:"+1 Combat à chaque autre squad allié sur la case, par commandant présent."},
+  med: {nom:"Médic", txt:"Chaque autre squad allié sur la case ou adjacent regagne 1 Force par tour, par médic."},
+  sap: {nom:"Sapeur", txt:"Les squads adverses sur la case ont −2 en Défense."},
+  sab: {nom:"Saboteur", txt:"Les squads adverses sur la case ont −2 en Combat."},
+  jam: {nom:"Brouilleur", txt:"Tous les squads alliés sur la case gagnent +2 en Furtivité."},
+  eye: {nom:"Guetteur", txt:"Tous les squads alliés sur la case gagnent +2 en Détection."},
+  rack:{nom:"Racketteur", txt:"+2 ¤ par tour tant qu'il est dans un secteur à vous."},
+};
+const POWER_GANGS = {
+  "IRON STEWARDS":   {pow:"cmd", hir:9,  upk:5, tec:4, com:3, def:3, stl:0, det:2, cha:0, ctr:2, hel:0, inf:1, res:0, str:2, bla:0, ran:1, fig:1, mar:0},
+  "NIGHT SURGEONS":  {pow:"med", hir:8,  upk:4, tec:6, com:1, def:2, stl:1, det:3, cha:0, ctr:0, hel:5, inf:0, res:2, str:0, bla:0, ran:0, fig:0, mar:0},
+  "SLAG MINERS":     {pow:"sap", hir:8,  upk:4, tec:4, com:2, def:3, stl:-2, det:1, cha:2, ctr:0, hel:0, inf:0, res:0, str:3, bla:0, ran:0, fig:2, mar:0},
+  "BREAKER CREW":    {pow:"sab", hir:9,  upk:5, tec:5, com:3, def:1, stl:2, det:2, cha:3, ctr:0, hel:0, inf:0, res:1, str:1, bla:2, ran:2, fig:0, mar:1},
+  "STATIC CHOIR":    {pow:"jam", hir:7,  upk:3, tec:7, com:0, def:1, stl:4, det:2, cha:1, ctr:1, hel:0, inf:1, res:3, str:0, bla:0, ran:0, fig:0, mar:0},
+  "SIGNAL THIEVES":  {pow:"eye", hir:7,  upk:3, tec:6, com:1, def:0, stl:2, det:5, cha:0, ctr:0, hel:0, inf:2, res:2, str:0, bla:0, ran:1, fig:0, mar:0},
+  "TOLL COLLECTORS": {pow:"rack",hir:6,  upk:1, tec:3, com:2, def:1, stl:1, det:1, cha:2, ctr:1, hel:0, inf:1, res:0, str:1, bla:1, ran:0, fig:1, mar:0},
+};
+Object.assign(GANGS, POWER_GANGS);
+const GANG_POOL = Object.keys(GANGS).filter(n => n !== "RIGHT HANDS");
+const SITE_POOL = Object.keys(SITES).filter(n => n !== "HEADQUARTERS");
+const CLASS_NAMES = ["Haut-quartier","Quartier aisé","Banlieue moyenne","Quartier ouvrier","Bas-fonds"];
+const CLASS_CODES = ["UP","UM","MI","LM","LO"];
+const COLS = "ABCDEFGH";
+const P0 = {
+  p: 1/3, start_cash: 20, turns: 52,
+  chaos_base: 3, chaos_cha: 2,
+  class_w: [0.10,0.20,0.40,0.20,0.10],
+  class_tol: [10,12,14,16,18], class_mult: [1.5,1.25,1.0,0.75,0.5],
+  sector_income: 1, bribe_cost: 3, bribe_bonus: 3, snitch_malus: 3,
+  crack_window: 5, crack_limit: 3, cops_min: 3, cops_max: 5,
+  police_dice: 10, police_hit: [0.95, 0.07],
+  inf_mult: 2, ctr_mult: 2, ctrl_base_neutral: 8, ctrl_base_owned: 6, support_mult: 2,
+  new_force: [5,9], max_gangs: 80, max_per_sector: 6,
+  ctrl_exp: 2.0, ctrl_def_mult: 1.5,
+  upkeep_mult: 0.6, site_cash_mult: 0.5, capture_keep: 0.5, hold_per_turn: 0.3, hold_cap: 9, site_fort: 1.5, loot_frac: 0.5, research_mult: 1.0, chaos_cash_mult: 1.0,
+};
+const MODES = {
+  kill:  {name:"Tuez-les tous", timed:false, desc:"Dernier overlord debout."},
+  big40: {name:"Big 40", timed:false, desc:"Premier à tenir 40 secteurs."},
+  siege: {name:"Siège", timed:false, desc:"Tenir les QG de tous les rivaux."},
+  elim:  {name:"Élimination ciblée", timed:false, desc:"Éliminer le rival désigné avant les autres."},
+  bigman:{name:"Big Man", timed:false, desc:"Tenir les 4 secteurs centraux en même temps."},
+  armag: {name:"Armageddon", timed:true, desc:"Tolérance −4 partout, police brutale. Plus de secteurs à la fin."},
+  greed: {name:"Cupidité", timed:true, desc:"Plus de cash à la fin."},
+  accept:{name:"Acceptation", timed:true, desc:"Plus de soutien (support) à la fin."},
+  power: {name:"Pouvoir", timed:true, desc:"Plus de secteurs à la fin."},
+  dom:   {name:"Domination", timed:true, desc:"Meilleur classement combiné (cash + secteurs + support)."},
+};
+
+function makeR(G){ return function(){ G.rs = (G.rs + 0x6D2B79F5)|0; let a=G.rs; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return((t^t>>>14)>>>0)/4294967296; }; }
+const rr = loc => loc >> 3, cc = loc => loc & 7;
+let TOPO = null;
+const sid = loc => TOPO.labels[loc];
+const cheb = (a,b) => TOPO.dist[a][b];   // distance en nombre de pas (graphe d'adjacence)
+
+function finishTopo(T){
+  const n = T.adj.length; T.dist = [];
+  for (let s=0;s<n;s++){ const d = Array(n).fill(99); d[s]=0; const q=[s];
+    for (let h=0;h<q.length;h++) for (const m of T.adj[q[h]]) if (d[m]===99){ d[m]=d[q[h]]+1; q.push(m); }
+    T.dist.push(d); }
+  return T;
+}
+function buildSquare(){
+  const adj = [];
+  for (let loc=0; loc<64; loc++){ const a=[]; for (const [dr,dc] of DIRS){ const r=rr(loc)+dr, c=cc(loc)+dc; if (r>=0&&r<8&&c>=0&&c<8) a.push(r*8+c); } adj.push(a); }
+  return finishTopo({kind:"square", adj, labels: Array.from({length:64},(_,i)=>COLS[cc(i)]+(rr(i)+1)), poly:null, center:[27,28,35,36]});
+}
+// Pavage de Cairo : pentagones (le pentagone régulier ne pave pas le plan). 5 côtés = 5 voisins max.
+function buildCairo(){
+  const e = (-1+Math.sqrt(7))/6, tiles = [];
+  for (let i=-8;i<=8;i++) for (let j=-8;j<=8;j++){
+    if (((i+j)%2+2)%2) continue;
+    const P1=[i+.5-e,j+.5], P2=[i+.5+e,j+.5];
+    tiles.push([[i,j],P1,[i,j+1],[i-.5,j+.5+e],[i-.5,j+.5-e]]);
+    tiles.push([[i+1,j],[i+1.5,j+.5-e],[i+1.5,j+.5+e],[i+1,j+1],P2]);
+    tiles.push([[i,j],P1,P2,[i+1,j],[i+.5,j-.5+e]]);
+    tiles.push([[i,j+1],P1,P2,[i+1,j+1],[i+.5,j+1.5-e]]);
+  }
+  const cen = t => [t.reduce((a,p)=>a+p[0],0)/5, t.reduce((a,p)=>a+p[1],0)/5];
+  const m = t => { const c = cen(t); return Math.round((Math.pow(c[0],4)+Math.pow(c[1],4))*1e5); };
+  const ang = t => { const c = cen(t); return Math.atan2(c[1],c[0]); };
+  tiles.sort((a,b) => m(a)-m(b) || ang(a)-ang(b));
+  const sel = tiles.slice(0,64);
+  // étiquettes : 8 bandes horizontales de 8
+  sel.sort((a,b) => cen(a)[1]-cen(b)[1] || cen(a)[0]-cen(b)[0]);
+  const rows = [];
+  for (let r=0;r<8;r++){ const band = sel.slice(r*8,r*8+8).sort((a,b)=>cen(a)[0]-cen(b)[0]); rows.push(band); }
+  const ordered = rows.flat();
+  const key = p => Math.round(p[0]*1000)+","+Math.round(p[1]*1000);
+  const edges = {};
+  ordered.forEach((t,idx) => { for (let k=0;k<5;k++){ const a=key(t[k]), b=key(t[(k+1)%5]); const ek = a<b ? a+"|"+b : b+"|"+a; (edges[ek] = edges[ek]||[]).push(idx); } });
+  const adj = Array.from({length:64},()=>[]);
+  for (const ek in edges) if (edges[ek].length===2){ const [a,b] = edges[ek]; adj[a].push(b); adj[b].push(a); }
+  let minx=1e9,miny=1e9,maxx=-1e9,maxy=-1e9;
+  for (const t of ordered) for (const p of t){ minx=Math.min(minx,p[0]); miny=Math.min(miny,p[1]); maxx=Math.max(maxx,p[0]); maxy=Math.max(maxy,p[1]); }
+  const K = 100, poly = ordered.map(t => t.map(p => [(p[0]-minx)*K+10, (p[1]-miny)*K+10]));
+  const cents = poly.map(cen);
+  const mx = (maxx-minx)*K/2+10, my = (maxy-miny)*K/2+10;
+  const center = cents.map((c,i)=>[i,(c[0]-mx)**2+(c[1]-my)**2]).sort((a,b)=>a[1]-b[1]).slice(0,4).map(x=>x[0]);
+  return finishTopo({kind:"cairo", adj, labels: Array.from({length:64},(_,i)=>COLS[i%8]+(Math.floor(i/8)+1)), poly, cents, center, size:[(maxx-minx)*K+20,(maxy-miny)*K+20]});
+}
+function buildTopo(kind){ return kind==="square" ? buildSquare() : buildCairo(); }
+function bv(G, n){ let k=0; for(let i=0;i<n;i++) if(G.r()<G.P.p) k++; return k; }
+function pick(G, a){ return a[Math.floor(G.r()*a.length)]; }
+function shuffle(G, a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(G.r()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function wchoice(G, w){ let t=w.reduce((x,y)=>x+y,0), x=G.r()*t; for(let i=0;i<w.length;i++){ x-=w[i]; if(x<0) return i;} return w.length-1; }
+
+const DISTRICT_A = ["Rust","Ash","Neon","Vat","Smoke","Concrete","Rubble","Cable","Sulfur","Pane","Slag","Pylon","Scrap","Mist","Soot","Sodium"];
+const DISTRICT_B = ["North","South","Upper","Lower","Depots","Passage","Quay","Court","Dead End","Blocks","Slab","Terrace"];
+
+function newGame(opt){
+  opt = opt || {};
+  const seed = opt.seed != null ? opt.seed : Math.floor(Math.random()*2**31);
+  const G = {seed, rs: seed|0, P: Object.assign({}, P0, opt.params||{}), n: opt.players||6,
+    map: opt.map || "cairo", mode: opt.mode || "dom", diff: opt.diff != null ? opt.diff : 2, human: opt.human != null ? opt.human : 0,
+    turn: 0, nid: 0, gangs: {}, over: null, events: [], evHist: [], combats: [], hist: []};
+  G.r = makeR(G);
+  TOPO = buildTopo(G.map);
+  if (G.mode === "armag") { G.P.class_tol = G.P.class_tol.map(x => x - 4); G.P.police_dice = 12; }
+  if (opt.turns) G.P.turns = opt.turns;
+  const n = G.n;
+  G.cash = Array(n).fill(G.P.start_cash);
+  G.alive = Array(n).fill(true);
+  G.hq = Array(n).fill(0);
+  G.researched = []; G.rprog = []; G.explored = []; G.queue = [];
+  G.sec = [];
+  for (let loc=0; loc<64; loc++) {
+    const cls = wchoice(G, G.P.class_w);
+    const sites = shuffle(G, SITE_POOL.slice()).slice(0,3);
+    const nm = pick(G, DISTRICT_A) + " " + pick(G, DISTRICT_B);
+    G.sec.push({loc, cls, sites, name: nm, owner: null, prog:[0,0,0], active:[false,false,false], held:0, mem:{}, crack:[], cops:0, bribe:0, snitch:0});
+  }
+  // QG espacés
+  const cells = shuffle(G, Array.from({length:64},(_,i)=>i));
+  const picks = [];
+  for (const c of cells) { if (picks.every(p => cheb(c,p) >= 3)) picks.push(c); if (picks.length === n) break; }
+  while (picks.length < n) { const x = cells.find(c => !picks.includes(c)); picks.push(x); }
+  for (let p=0;p<n;p++){
+    G.researched.push(new Set(Object.keys(ITEMS).filter(k => ITEMS[k].rc === 0)));
+    G.rprog.push({}); G.explored.push(new Set());
+    G.queue.push([drawGang(G),drawGang(G),drawGang(G)]);
+    const s = G.sec[picks[p]];
+    s.sites[0] = "HEADQUARTERS"; s.owner = p; s.active[0] = true; G.hq[p] = picks[p];
+    const g = addGang(G, p, "RIGHT HANDS", picks[p], 10); g.isNew = false;
+    G.explored[p].add(picks[p]);
+  }
+  G.target = null;
+  if (G.mode === "elim") { G.target = {}; for (let p=0;p<n;p++){ const o=[...Array(n).keys()].filter(x=>x!==p); G.target[p]=pick(G,o);} }
+  G.prof = opt.profiles || [];
+  return G;
+}
+function drawGang(G){ return pick(G, GANG_POOL); }
+function addGang(G, owner, kind, loc, force){
+  const g = {id: ++G.nid, owner, kind, loc, force: force != null ? force : G.P.new_force[0] + Math.floor(G.r()*(G.P.new_force[1]-G.P.new_force[0]+1)),
+    items: [], hide: false, isNew: true, order: null, xp: 0, lvl: 1};
+  if (GANGS[kind].pow) G.hasPow = true;
+  G.gangs[g.id] = g; return g;
+}
+const S = (G, loc) => G.sec[loc];
+const gl = G => Object.values(G.gangs);
+const here = (G, loc) => gl(G).filter(g => g.loc === loc);
+const slotOf = it => { const t = ITEMS[it].typ; return t<=1 ? "m" : t===2 ? "r" : t===3 ? "a" : "x"; };
+const SLOT_NAMES = {m:"Corps à corps", r:"Distance", a:"Armure", x:"Amplification"};
+const XPT = [0, 10, 26, 52, 90];
+
+function siteSum(G, s, k){ let v=0; for(let i=0;i<3;i++) if(s.active[i]) v += SITES[s.sites[i]][k]||0; return v; }
+const LVL_ST = ["com","def","stl","det","cha","ctr","hel","inf","res","str","bla","ran","fig","mar"];
+const _lp = {};
+function lvlPath(kind){
+  if (_lp[kind]) return _lp[kind];
+  const gk = GANGS[kind], c = LVL_ST.filter(k => (gk[k]||0) > 0).sort((a,b) => gk[b]-gk[a]);
+  return _lp[kind] = c.length ? [c[0], c[1%c.length], c[2%c.length], c[0]] : [];
+}
+function lvlBonus(g, k){ const p = lvlPath(g.kind); let v = 0; for (let i=0;i<(g.lvl||1)-1 && i<p.length;i++) if (p[i]===k) v++; return v; }
+function aura(G, g, k){
+  if (!G.hasPow) return 0;
+  let v = 0, jam = 0, eye = 0, nsap = 0, nsab = 0;
+  for (const x of Object.values(G.gangs)){
+    if (x.loc !== g.loc || x === g) continue;
+    const p = GANGS[x.kind].pow; if (!p) continue;
+    if (x.owner === g.owner){
+      if (p==="cmd" && k==="com") v += 1;
+      else if (p==="jam" && k==="stl") jam = 2;
+      else if (p==="eye" && k==="det") eye = 2;
+    } else {
+      if (p==="sap" && k==="def") nsap = 1;
+      else if (p==="sab" && k==="com") nsab = 1;
+    }
+  }
+  return v + jam + eye - 2*nsap - 2*nsab;
+}
+function stat(G, g, k){
+  let v = (GANGS[g.kind][k]||0) + lvlBonus(g,k);
+  for (const it of g.items) v += ITEMS[it][k]||0;
+  const s = G.sec[g.loc];
+  if (s.owner === g.owner) v += siteSum(G, s, k);
+  return v + aura(G, g, k);
+}
+// meilleure option d'attaque : mains nues, arme de mêlée ou arme à distance (les bonus de Combat d'une arme inutilisée ne comptent pas)
+function atkInfo(G, g){
+  const com = stat(G,g,"com"), mel = g.items.find(it => ITEMS[it].typ <= 1), ran = g.items.find(it => ITEMS[it].typ === 2);
+  const cm = mel ? ITEMS[mel].com||0 : 0, cr = ran ? ITEMS[ran].com||0 : 0;
+  const un = Math.max(stat(G,g,"str")+stat(G,g,"fig"), stat(G,g,"mar"));
+  let best = {val: com - cm - cr + un, w: null, sk: un, com: com - cm - cr, lab: stat(G,g,"mar") > stat(G,g,"str")+stat(G,g,"fig") ? "Arts martiaux" : "Force + Bagarre"};
+  if (mel){ const t = ITEMS[mel].typ, sk = t===0 ? stat(G,g,"str") : stat(G,g,"str")+stat(G,g,"bla"), c = com - cr; if (c+sk > best.val) best = {val:c+sk, w:mel, sk, com:c, lab: t===0 ? "Force (arme contondante)" : "Force + Lame"}; }
+  if (ran){ const sk = stat(G,g,"ran"), c = com - cm; if (c+sk > best.val) best = {val:c+sk, w:ran, sk, com:c, lab:"Tir"}; }
+  return best;
+}
+function weapon(g){ return g.items.find(it => ITEMS[it].typ <= 2); }
+function atk(G, g){ return atkInfo(G,g).val; }
+function tol(G, s){ return G.P.class_tol[s.cls] + siteSum(G,s,"tol") + s.bribe - s.snitch; }
+function support(G, s){ return siteSum(G, s, "sup"); }
+function countOwner(G, loc, o){ return gl(G).filter(g => g.loc===loc && g.owner===o).length; }
+function stlEff(G, g){ return stat(G,g,"stl") - (countOwner(G,g.loc,g.owner)-1); }
+function bestDet(G, loc, o){
+  const gs = gl(G).filter(g => g.loc===loc && g.owner===o);
+  if (!gs.length) return -99;
+  return Math.max(...gs.map(g => stat(G,g,"det"))) + (gs.length-1);
+}
+function visible(G, g, o){ return bestDet(G, g.loc, o) >= stlEff(G, g); }
+function canUse(g, it){ return GANGS[g.kind].tec >= ITEMS[it].tec; }
+function canResearch(G, g, it){
+  if (GANGS[g.kind].tec < ITEMS[it].tec) return false;
+  const t = ITEMS[it].tec;
+  if (t <= 5) return true;
+  const s = G.sec[g.loc];
+  if (s.owner !== g.owner) return false;
+  let tl = 0; for (let i=0;i<3;i++) if (s.active[i]) tl = Math.max(tl, SITES[s.sites[i]].tl||0);
+  return tl >= t;
+}
+function itemCost(G, g, it){
+  const s = G.sec[g.loc];
+  const disc = s.owner === g.owner ? siteSum(G, s, "ed") : 0;
+  return Math.floor(ITEMS[it].cos * (100 - disc) / 100);
+}
+function chaosDice(G, g){ return Math.max(0, g.force + G.P.chaos_base + G.P.chaos_cha * stat(G,g,"cha")); }
+function sectorCount(G,p){ let n=0; for (const s of G.sec) if (s.owner===p) n++; return n; }
+function gangCount(G,p){ return gl(G).filter(g=>g.owner===p).length; }
+function upkeepOf(G,p){ return gl(G).filter(g=>g.owner===p).reduce((a,g)=>{const u=GANGS[g.kind].upk; return a + (u>0 ? u*G.P.upkeep_mult : u);},0); }
+function incomeOf(G,p){ let v=0; for (const s of G.sec) if (s.owner===p) v += G.P.sector_income + Math.floor(siteSum(G,s,"cas")*G.P.site_cash_mult); return v; }
+
+function giveXp(G, g, n){ if (g && n > 0) g.xp = (g.xp||0) + n; }
+function levelUps(G){
+  for (const g of gl(G)){
+    let up = false;
+    while ((g.lvl||1) < 5 && (g.xp||0) >= XPT[g.lvl||1]){ g.lvl = (g.lvl||1) + 1; g.force = 10; up = true; }
+    if (up){ const p = lvlPath(g.kind), gain = p[g.lvl-2]; ev(G,"level",`${g.kind} (${pname(G,g.owner)}) passe niveau ${g.lvl}${gain?" (+1 "+gain.toUpperCase()+")":""} et récupère toute sa Force`, g.loc, [g.owner]); }
+  }
+}
+function ev(G, kind, text, loc, players){ const e = {turn:G.turn, kind, text, loc, players: players||[]}; G.events.push(e); }
+
+// Ancrage : plus un secteur est tenu longtemps et plus ses sites sont influencés, plus il est dur à prendre.
+function entrench(G, s){
+  if (s.owner === null) return {hold:0, sites:0, tot:0};
+  const hold = Math.min(G.P.hold_cap, G.P.hold_per_turn*(s.held||0));
+  const n = s.sites.reduce((a,nm,i) => a + (s.active[i] && SITES[nm].resist > 0 ? 1 : 0), 0);
+  const sites = G.P.site_fort*n;
+  return {hold, sites, tot: hold+sites};
+}
+function ctrlDef(G, s, ds){
+  const P = G.P, base = s.owner !== null ? P.ctrl_base_owned : P.ctrl_base_neutral;
+  return base + ds + (s.owner !== null ? P.support_mult*Math.max(0, support(G,s)) + entrench(G,s).tot : 0);
+}
+function setOwner(G, s, o){
+  if (!s.mem) s.mem = {};
+  if (s.owner !== null) s.mem[s.owner] = s.sites.map((n,i) => !!s.active[i] && SITES[n].resist > 0);
+  const keep = (o !== null && s.owner !== null) ? G.P.capture_keep : 0;
+  s.owner = o; s.held = 0;
+  s.prog = s.prog.map(x => Math.floor(x*keep));
+  s.active = s.sites.map((n,i) => (s.prog[i] >= SITES[n].resist && keep > 0));
+  if (o !== null){
+    s.sites.forEach((n,i) => { if (SITES[n].resist === 0) s.active[i] = true; });
+    const m = s.mem[o];  // sites déjà acquis par ce joueur avant : pas besoin de les ré-influencer
+    if (m) s.sites.forEach((n,i) => { if (m[i]){ s.active[i] = true; s.prog[i] = Math.max(s.prog[i], SITES[n].resist); } });
+  }
+  s.crack = [];
+}
+function killGang(G, gid, why, killers){
+  const g = G.gangs[gid]; if (!g) return;
+  delete G.gangs[gid];
+  const by = killers && killers.length ? " par " + killers.map(o => pname(G,o)).join(" et ") : (why ? " (" + why + ")" : "");
+  ev(G, "kill", `${g.kind} (${pname(G,g.owner)}) détruit en ${sid(g.loc)}${by}`, g.loc, [g.owner].concat(killers||[]));
+}
+function pname(G,p){ return (G.names && G.names[p]) || ("Overlord "+(p+1)); }
+
+function policeHit(G, s){
+  const P = G.P;
+  for (const g of here(G, s.loc)) {
+    let ph = Math.min(0.9, Math.max(0.1, P.police_hit[0] - P.police_hit[1]*stlEff(G,g)));
+    if (g.hide) ph *= 0.6;
+    if (G.r() < ph) { const d = bv(G, Math.max(0, P.police_dice - stat(G,g,"def"))); g.force -= d; if (d) ev(G,"police",`La police blesse ${g.kind} (${pname(G,g.owner)}) en ${sid(s.loc)} (−${d})`, s.loc, [g.owner]); }
+  }
+  for (const g of here(G, s.loc)) if (g.force <= 0) killGang(G, g.id, "police");
+}
+function crackdown(G, s){
+  const P = G.P;
+  G.stat.crackdowns++;
+  s.crack = s.crack.filter(t => G.turn - t < P.crack_window).concat([G.turn]);
+  ev(G,"crack",`DESCENTE DE POLICE en ${sid(s.loc)} (${s.crack.length}/${P.crack_limit} sur ${P.crack_window} tours)`, s.loc, s.owner!==null?[s.owner]:[]);
+  policeHit(G, s);
+  if (s.crack.length >= P.crack_limit && s.owner !== null) {
+    const o = s.owner;
+    setOwner(G, s, null);
+    s.cops = P.cops_min + Math.floor(G.r()*(P.cops_max-P.cops_min+1));
+    ev(G,"lost",`${sid(s.loc)} perdu par ${pname(G,o)} : les flics occupent le secteur (${s.cops} tours)`, s.loc, [o]);
+  }
+}
+
+// ======= TOUR =======
+function step(G, human, AI){
+  const P = G.P, n = G.n;
+  G.turn++; G.events = []; G.combats = []; G.stat = G.stat || {};
+  G.stat = {crackdowns:0, kills:0, attacks:0, captures:0, chaos_cash:0};
+  const orders = {};
+  for (let p=0;p<n;p++){
+    if (!G.alive[p]) continue;
+    orders[p] = (p === G.human && human) ? human : AI.decide(G, p);
+  }
+  // recrutement
+  for (const p in orders){
+    const od = orders[p]; const pi = +p;
+    if (od.hire){
+      const [slot, loc] = od.hire; const kind = G.queue[pi][slot];
+      const gh = GANGS[kind].hir;
+      if (G.cash[pi] >= gh && gangCount(G,pi) < P.max_gangs && G.sec[loc].owner === pi && countOwner(G,loc,pi) < P.max_per_sector){
+        G.cash[pi] -= gh; addGang(G, pi, kind, loc); G.queue[pi][slot] = drawGang(G);
+        ev(G,"hire",`${pname(G,pi)} recrute ${kind} en ${sid(loc)} (−${gh})`, loc, [pi]);
+      }
+    } else if (od.dismiss != null) G.queue[pi][od.dismiss] = drawGang(G);
+  }
+  // entretien
+  for (const g of gl(G)){ const u = GANGS[g.kind].upk; G.cash[g.owner] -= u > 0 ? u*P.upkeep_mult : u; }
+  for (const g of gl(G)) g.hide = false;
+  for (const s of G.sec) s.snitch = 0;
+  const gl0 = gl(G).filter(g => !g.isNew);
+  for (const g of gl0) g.order = (orders[g.owner] && orders[g.owner].gangs && orders[g.owner].gangs[g.id]) || null;
+  for (const p in orders){ for (const loc of (orders[p].bribe||[])){ const s = G.sec[loc]; if (G.cash[+p] >= P.bribe_cost && s.owner === +p){ G.cash[+p] -= P.bribe_cost; s.bribe += P.bribe_bonus; ev(G,"bribe",`${pname(G,+p)} arrose les flics en ${sid(loc)} (+${P.bribe_bonus} tolérance)`, loc, [+p]); } } }
+  let og = gl0.filter(g => g.id in G.gangs && g.order);
+  shuffle(G, og);
+  // équipement
+  for (const g of og){
+    const o = g.order; if (o[0] !== "equip") continue;
+    const it = o[1];
+    if (G.researched[g.owner].has(it) && canUse(g,it)){
+      const cost = itemCost(G,g,it);
+      if (G.cash[g.owner] >= cost){
+        const keep = g.items.filter(x => slotOf(x) !== slotOf(it));
+        { G.cash[g.owner] -= cost; g.items = keep.concat([it]); ev(G,"equip",`${g.kind} (${pname(G,g.owner)}) équipé : ${it} (−${cost})`, g.loc, [g.owner]); }
+      }
+    }
+  }
+  for (const g of og){
+    if (g.order[0] === "move") g.loc = g.order[1];
+    else if (g.order[0] === "hide") g.hide = true;
+  }
+  // combats
+  const attacks = og.filter(g => g.order[0]==="attack" && g.id in G.gangs).map(g => [g, G.gangs[g.order[1]]]);
+  const valid = attacks.filter(([a,t]) => t && t.loc === a.loc && t.owner !== a.owner);
+  const pend = [];
+  for (const [a,t] of valid){
+    G.stat.attacks++;
+    if (t.hide){
+      const hp = Math.min(0.85, Math.max(0.15, 0.5 + 0.05*(stlEff(G,t) - bestDet(G,a.loc,a.owner))));
+      if (G.r() < hp){ ev(G,"miss",`${a.kind} (${pname(G,a.owner)}) ne trouve pas ${t.kind} (${pname(G,t.owner)}) en ${sid(a.loc)}`, a.loc, [a.owner,t.owner]); continue; }
+    }
+    const ai = atkInfo(G,a), df = stat(G,t,"def"), nn = Math.max(0, ai.val + a.force - df);
+    pend.push([t.id, bv(G,nn), a.id, nn, {atk:ai.val, w:ai.w, df, retal:false}]);
+  }
+  const retal = new Set();
+  for (const [tid,d,aid] of pend.slice()){
+    const t = G.gangs[tid], a = G.gangs[aid]; if (!t || !a) continue;
+    const to = t.order;
+    if ((!to || to[0] !== "attack") && !t.hide && !retal.has(t.id)){
+      retal.add(t.id);
+      const ai = atkInfo(G,t), df = stat(G,a,"def"), nn = Math.max(0, ai.val + t.force - df);
+      pend.push([a.id, bv(G,nn), t.id, nn, {atk:ai.val, w:ai.w, df, retal:true}]);
+    }
+  }
+  const dmg = {}, hitter = {}, hitters = {}, f0 = {};
+  for (const g of Object.values(G.gangs)) f0[g.id] = g.force;
+  const crec = [];
+  for (const [tid,d,aid,nn,info] of pend){
+    dmg[tid] = (dmg[tid]||0) + d;
+    if (d > 0 && G.gangs[aid]){ hitter[tid] = G.gangs[aid].owner; (hitters[tid] = hitters[tid]||new Set()).add(G.gangs[aid].owner); }
+    const A = G.gangs[aid], T = G.gangs[tid];
+    if (A && T){ const rec = {loc:A.loc, att:aid, tgt:tid, attName:A.kind, tgtName:T.kind, attOwner:A.owner, tgtOwner:T.owner, dice:nn, dmg:d, atk:info.atk, w:info.w, force:A.force, df:info.df, retal:info.retal, tf0:f0[tid], lvA:A.lvl||1}; G.combats.push(rec); crec.push(rec); giveXp(G, A, d); }
+  }
+  for (const gid in dmg){ const g = G.gangs[gid]; if (g) g.force -= dmg[gid]; }
+  for (const rec of crec){ const T = G.gangs[rec.tgt]; rec.tf1 = T ? Math.max(0, T.force) : 0; }
+  for (const gid of Object.keys(G.gangs).filter(i => G.gangs[i].force <= 0)){
+    const g = G.gangs[gid];
+    if (gid in hitter && P.loot_frac > 0){ const l = Math.floor(GANGS[g.kind].hir*P.loot_frac); G.cash[hitter[gid]] += l; }
+    for (const rec of crec) if (rec.tgt === +gid) rec.killed = true;
+    for (const [tid,d,aid] of pend) if (tid === +gid && d > 0) giveXp(G, G.gangs[aid], 2);
+    G.stat.kills++; killGang(G, +gid, "au combat", hitters[gid] ? [...hitters[gid]] : []);
+  }
+  // contrôle
+  const byloc = {};
+  for (const g of og) if (g.id in G.gangs && g.order[0]==="control") (byloc[g.loc] = byloc[g.loc]||[]).push(g);
+  for (const loc in byloc){
+    const s = G.sec[loc]; if (s.cops > 0) continue;
+    const A = {};
+    for (const g of byloc[loc]) if (g.owner !== s.owner) A[g.owner] = (A[g.owner]||0) + g.force + P.ctr_mult*Math.max(0, stat(G,g,"ctr"));
+    for (const o of Object.keys(A).sort((x,y) => A[y]-A[x])){
+      let ds = 0;
+      for (const h of here(G, +loc)) if (h.owner !== +o && !h.hide) ds += P.ctrl_def_mult*(h.force + P.ctr_mult*Math.max(0, stat(G,h,"ctr")));
+      const dv = ctrlDef(G, s, ds);
+      const e = P.ctrl_exp, a = A[o];
+      const pr = Math.pow(a,e)/(Math.pow(a,e)+Math.pow(dv,e));
+      if (G.r() < pr){
+        const prev = s.owner;
+        setOwner(G, s, +o); G.stat.captures++;
+        for (const g of byloc[loc]) if (g.owner === +o) giveXp(G, g, 3);
+        ev(G,"capture",`${pname(G,+o)} prend ${sid(+loc)}${prev!==null?" à "+pname(G,prev):""} (${Math.round(pr*100)}%)`, +loc, [+o].concat(prev!==null?[prev]:[]));
+        break;
+      }
+    }
+  }
+  // influence
+  for (const g of og){
+    if (!(g.id in G.gangs) || g.order[0] !== "influence") continue;
+    const s = G.sec[g.loc], i = g.order[1];
+    if (s.owner === g.owner && !s.active[i]){
+      const sc = bv(G, Math.max(0, g.force + P.inf_mult*stat(G,g,"inf")));
+      s.prog[i] += sc; giveXp(G, g, sc);
+      if (s.prog[i] >= SITES[s.sites[i]].resist){ s.active[i] = true; giveXp(G, g, 2); ev(G,"site",`${pname(G,g.owner)} contrôle ${s.sites[i]} en ${sid(g.loc)}`, g.loc, [g.owner]); }
+    }
+  }
+  // recherche
+  for (const g of og){
+    if (!(g.id in G.gangs) || g.order[0] !== "research") continue;
+    const it = g.order[1];
+    if (G.researched[g.owner].has(it) || !canResearch(G,g,it)) continue;
+    const nn = Math.floor(Math.max(0, stat(G,g,"res")) * P.research_mult);
+    const sc = bv(G, nn);
+    G.rprog[g.owner][it] = (G.rprog[g.owner][it]||0) + sc; giveXp(G, g, sc);
+    if (G.rprog[g.owner][it] >= ITEMS[it].rc){ G.researched[g.owner].add(it); giveXp(G, g, 3); ev(G,"research",`${pname(G,g.owner)} a terminé la recherche : ${it}`, g.loc, [g.owner]); }
+  }
+  // soin
+  for (const g of og) if (g.id in G.gangs && g.order[0]==="heal") g.force = Math.min(10, g.force + Math.max(0, stat(G,g,"hel")+1));
+  // pouvoir médic
+  if (G.hasPow) for (const m of gl(G)){
+    if (GANGS[m.kind].pow !== "med") continue;
+    const zone = new Set([m.loc, ...TOPO.adj[m.loc]]);
+    for (const x of gl(G)) if (x !== m && x.owner === m.owner && zone.has(x.loc) && x.force < 10) x.force = Math.min(10, x.force + 1);
+  }
+  // chaos
+  const ch = {};
+  for (const g of og) if (g.id in G.gangs && g.order[0]==="chaos" && !g.hide) (ch[g.loc] = ch[g.loc]||[]).push([g.owner, bv(G, chaosDice(G,g)), g]);
+  for (const g of og) if (g.id in G.gangs && g.order[0]==="snitch") G.sec[g.loc].snitch += P.snitch_malus;
+  for (const loc in ch){
+    const s = G.sec[loc], tot = ch[loc].reduce((a,x) => a+x[1], 0);
+    if (tot > tol(G,s)) crackdown(G, s);
+    else for (const [o,c,cg] of ch[loc]){
+      if (c > 0) giveXp(G, cg, 1);
+      const k = s.owner === o ? 1 : 0.5;
+      const cash = Math.floor(c * P.class_mult[s.cls] * k * P.chaos_cash_mult);
+      G.cash[o] += cash; G.stat.chaos_cash += cash;
+      if (o === G.human) ev(G,"chaos",`Chaos en ${sid(+loc)} : +${cash} (${tot}/${tol(G,s)} de tolérance)`, +loc, [o]);
+    }
+  }
+  for (const s of G.sec) if (s.snitch && s.cops===0 && s.owner!==null && tol(G,s) <= 0) crackdown(G, s);
+  for (const s of G.sec){ if (s.cops > 0){ policeHit(G,s); s.cops--; } if (s.bribe > 0) s.bribe = Math.max(0, s.bribe-1); }
+  // revenus
+  for (const s of G.sec) if (s.owner !== null) G.cash[s.owner] += P.sector_income + Math.floor(siteSum(G,s,"cas")*P.site_cash_mult);
+  if (G.hasPow) for (const g of gl(G)) if (GANGS[g.kind].pow === "rack" && G.sec[g.loc].owner === g.owner) G.cash[g.owner] += 2;
+  for (const s of G.sec) if (s.owner !== null) s.held = (s.held||0) + 1;
+  levelUps(G);
+  for (const g of gl(G)) g.isNew = false;
+  // faillite
+  for (let p=0;p<n;p++){
+    if (G.cash[p] < 0){
+      const mine = gl(G).filter(g => g.owner===p && g.kind!=="RIGHT HANDS");
+      if (mine.length){ const w = mine.reduce((a,b) => GANGS[b.kind].upk > GANGS[a.kind].upk ? b : a); delete G.gangs[w.id]; ev(G,"broke",`${pname(G,p)} ne peut plus payer : ${w.kind} déserte`, w.loc, [p]); }
+    }
+  }
+  for (const p of Object.keys(G.explored)) for (const g of gl(G)) if (g.owner === +p) G.explored[p].add(g.loc);
+  for (const s of G.sec) if (s.owner !== null) G.explored[s.owner].add(s.loc);
+  // élimination
+  for (let p=0;p<n;p++) if (G.alive[p] && !gl(G).some(g => g.owner===p)){
+    G.alive[p] = false;
+    for (const s of G.sec) if (s.owner===p) setOwner(G, s, null);
+    ev(G,"elim",`${pname(G,p)} EST ÉLIMINÉ`, G.hq[p], [p]);
+  }
+  G.hist.push({t:G.turn, sec:Array.from({length:n},(_,p)=>sectorCount(G,p)), cash:G.cash.slice(), gangs:Array.from({length:n},(_,p)=>gangCount(G,p))});
+  G.evHist.push(...G.events);
+  checkVictory(G);
+}
+
+// ======= VICTOIRE / SCORES =======
+function scores(G){
+  const sect = Array(G.n).fill(0), sup = Array(G.n).fill(0);
+  for (const s of G.sec) if (s.owner !== null){ sect[s.owner]++; sup[s.owner] += support(G,s); }
+  return {sect, cash: G.cash.slice(), sup};
+}
+function ranks(v, alive){ // 1 = meilleur ; éliminés derniers
+  return v.map((x,i) => 1 + v.filter((y,j) => (alive[j] && !alive[i]) || (alive[j]===alive[i] && y > x)).length);
+}
+function domRank(G){
+  const sc = scores(G), a = G.alive;
+  const r1 = ranks(sc.cash,a), r2 = ranks(sc.sect,a), r3 = ranks(sc.sup,a);
+  return r1.map((_,i) => r1[i]+r2[i]+r3[i]);
+}
+function winnerByScore(G){
+  const sc = scores(G); let key;
+  if (G.mode === "greed") key = sc.cash;
+  else if (G.mode === "accept") key = sc.sup;
+  else if (G.mode === "dom") key = domRank(G).map(x => -x*1000 + 0).map((x,i) => x + sc.sect[i]);
+  else key = sc.sect.map((x,i) => x*10000 + sc.cash[i]);
+  let best = -1, bs = -Infinity;
+  for (let p=0;p<G.n;p++) if (G.alive[p] && key[p] > bs){ bs = key[p]; best = p; }
+  return best;
+}
+function checkVictory(G){
+  if (G.over) return;
+  const alive = [...Array(G.n).keys()].filter(p => G.alive[p]);
+  const win = (p, why) => { G.over = {winner:p, why, turn:G.turn}; };
+  if (!G.alive[G.human]){ G.over = {winner:null, why:"Vous avez été éliminé.", turn:G.turn, lost:true}; return; }
+  if (G.free) return; // partie prolongée : seule la mort du joueur y met fin
+  if (alive.length === 1) return win(alive[0], "Dernier overlord debout.");
+  const m = G.mode;
+  if (m === "big40"){ for (const p of alive) if (sectorCount(G,p) >= 40) return win(p, "40 secteurs tenus."); }
+  if (m === "siege"){ for (const p of alive){ if (alive.every(q => q===p || G.sec[G.hq[q]].owner === p)) return win(p, "Tous les QG rivaux sont tenus."); } }
+  if (m === "elim"){ for (let p=0;p<G.n;p++){ if (G.alive[p] && !G.alive[G.target[p]]) return win(p, "La cible désignée est éliminée."); } }
+  if (m === "bigman"){ const ctr = TOPO.center; const o = G.sec[ctr[0]].owner; if (o !== null && ctr.every(c => G.sec[c].owner === o)) return win(o, "Le centre-ville est à vous."); }
+  if (MODES[m].timed && G.turn >= G.P.turns) return win(winnerByScore(G), "Fin du temps imparti.");
+  if (G.turn >= (G.P.cap||150)) return win(winnerByScore(G), "Limite de "+(G.P.cap||150)+" tours atteinte : classement.");
+}
+
+// ======= ACTIONS IMMÉDIATES (phase de commandement) =======
+function actSell(G, p, gid, it){
+  const g = G.gangs[gid]; if (!g || g.owner!==p || !g.items.includes(it)) return false;
+  g.items = g.items.filter(x => x!==it); G.cash[p] += Math.floor(ITEMS[it].cos/2); return true;
+}
+function actGive(G, p, from, to, it){
+  const a = G.gangs[from], b = G.gangs[to];
+  if (!a||!b||a.owner!==p||b.owner!==p||a.loc!==b.loc||!a.items.includes(it)||!canUse(b,it)) return false;
+  const keep = b.items.filter(x => slotOf(x) !== slotOf(it));
+  a.items = a.items.filter(x => x!==it); b.items = keep.concat([it]); return true;
+}
+function actEquip(G, p, gid, it){
+  const g = G.gangs[gid];
+  if (!g || g.owner!==p) return "Gang introuvable.";
+  if (!G.researched[p].has(it)) return "Objet non recherché.";
+  if (!canUse(g,it)) return "Niveau tech du gang insuffisant.";
+  if (g.items.includes(it)) return "Déjà équipé.";
+  const cost = itemCost(G,g,it);
+  if (G.cash[p] < cost) return "Pas assez de cash.";
+  const keep = g.items.filter(x => slotOf(x) !== slotOf(it));
+  G.cash[p] -= cost; g.items = keep.concat([it]); return null;
+}
+function actTerminate(G, p, gid){
+  const g = G.gangs[gid]; if (!g || g.owner!==p || g.kind==="RIGHT HANDS") return false;
+  delete G.gangs[gid]; return true;
+}
+
+if (typeof module !== "undefined") module.exports = {buildTopo, newGame, step, GANGS, ITEMS, SITES, scores, sectorCount, gangCount, MODES, gl};

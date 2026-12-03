@@ -1,0 +1,88 @@
+{
+  "catalog_version": "1.0.0",
+  "game": "Chaos Overlords — remake (Secteur 8)",
+  "pipeline_note": "Z-Image Turbo est un modèle distillé : le negative_prompt est fourni pour compatibilité et peut être ignoré si le guidance est à 0. Génération conseillée en 1024x1024 puis réduction nearest-neighbor vers la taille finale, quantification de palette, détourage par couleur clé si transparent_background est vrai.",
+  "styles": [
+    {
+      "style_id": "chaos_dark",
+      "kind": "base",
+      "description": "Dark retro cyberpunk pixel art, dystopian industrial atmosphere, limited color palette, crisp pixel clusters, high contrast, 1990s strategy game aesthetic",
+      "prompt_prefix": "Dark retro cyberpunk pixel art, dystopian industrial low-tech low-life atmosphere, limited color palette, crisp hard-edged pixel clusters, high contrast, 1990s strategy game aesthetic modernized, no 3D rendering, no photorealism, not cartoonish,",
+      "prompt_suffix": "No text, no letters, no watermark, no signature.",
+      "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, frame, border, UI elements, multiple subjects, cropped, bright pastel colors, high-key lighting, noise artifacts",
+      "default_palette": "chaos_dark"
+    },
+    {
+      "style_id": "chaos_dark_icon",
+      "kind": "icon",
+      "inherits": "chaos_dark",
+      "description": "Icônes 64x64 : sujet unique centré, silhouette lisible, contour sombre 1 px, ombrage à 3 tons plus un accent, fond uni pour détourage.",
+      "prompt_prefix": "Dark retro cyberpunk pixel art game icon, dystopian industrial atmosphere, limited color palette of at most 12 colors, crisp hard-edged pixel clusters, 1 pixel dark outline, three-tone shading with one accent highlight, strong contrast, 1990s strategy game inventory icon aesthetic,",
+      "prompt_suffix": "No text, no letters, no watermark, no cast shadow, no complex scene.",
+      "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, frame, border, UI elements, multiple subjects, cropped, bright pastel colors, high-key lighting, noise artifacts, scenery, background details, hands holding the object, character",
+      "default_palette": "chaos_dark",
+      "pipeline": {
+        "render_width": 1024,
+        "render_height": 1024,
+        "downscale": "nearest",
+        "quantize_colors": 12,
+        "dither": "none",
+        "background_removal": "chroma_key"
+      }
+    },
+    {
+      "style_id": "chaos_dark_portrait",
+      "kind": "portrait",
+      "inherits": "chaos_dark",
+      "description": "Portraits 128x128 : un seul personnage, buste de trois quarts, visage lisible, éclairage de contour ambre et cyan, fond sombre neutre.",
+      "prompt_prefix": "Dark retro cyberpunk pixel art character portrait, head and shoulders bust, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, hand-placed pixel shading without dithering, strong contrast, dramatic cyberpunk rim lighting with amber key light and cold cyan fill, 1990s strategy game character portrait aesthetic, gritty and serious tone,",
+      "prompt_suffix": "No text, no letters, no watermark, no frame, only one person.",
+      "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, frame, border, UI elements, multiple subjects, cropped, bright pastel colors, high-key lighting, noise artifacts, full body, two characters, group shot, smiling mascot, bright background, glamour retouching",
+      "default_palette": "chaos_dark",
+      "pipeline": {
+        "render_width": 1024,
+        "render_height": 1024,
+        "downscale": "nearest",
+        "quantize_colors": 16,
+        "dither": "none",
+        "background_removal": "none"
+      }
+    },
+    {
+      "style_id": "chaos_dark_building",
+      "kind": "building",
+      "inherits": "chaos_dark",
+      "description": "Bâtiments 128x128 : sprite isométrique 2:1 en vue trois quarts du dessus, silhouette reconnaissable, fenêtres éclairées ambre/cyan/vert maladif, fond uni pour détourage.",
+      "prompt_prefix": "Dark retro cyberpunk pixel art isometric building sprite, 2:1 pixel isometric three-quarter view from above, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, rain-streaked concrete and rusted metal, a few lit windows in amber or cyan, strong contrast, 1990s strategy game aesthetic,",
+      "prompt_suffix": "No text, no signage lettering, no people, no watermark.",
+      "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, frame, border, UI elements, multiple subjects, cropped, bright pastel colors, high-key lighting, noise artifacts, people, vehicles in motion, sky, horizon, landscape background, flat front elevation, fisheye",
+      "default_palette": "chaos_dark",
+      "pipeline": {
+        "render_width": 1024,
+        "render_height": 1024,
+        "downscale": "nearest",
+        "quantize_colors": 16,
+        "dither": "none",
+        "background_removal": "chroma_key"
+      }
+    },
+    {
+      "style_id": "chaos_dark_building_hero",
+      "kind": "building",
+      "inherits": "chaos_dark_building",
+      "description": "Bâtiments importants 256x256 : même rendu isométrique avec davantage de détails (QG, casino, hôpital, tours corporate, laboratoire, temple, arène, quartiers).",
+      "prompt_prefix": "Dark retro cyberpunk pixel art isometric landmark building sprite, 2:1 pixel isometric three-quarter view from above, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters with richer fine detail, rain-streaked concrete and rusted metal, lit windows in amber or cyan, strong contrast, 1990s strategy game aesthetic,",
+      "prompt_suffix": "No text, no signage lettering, no people, no watermark.",
+      "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, frame, border, UI elements, multiple subjects, cropped, bright pastel colors, high-key lighting, noise artifacts, people, vehicles in motion, sky, horizon, landscape background, flat front elevation, fisheye",
+      "default_palette": "chaos_dark",
+      "pipeline": {
+        "render_width": 1024,
+        "render_height": 1024,
+        "downscale": "nearest",
+        "quantize_colors": 16,
+        "dither": "none",
+        "background_removal": "chroma_key"
+      }
+    }
+  ]
+}

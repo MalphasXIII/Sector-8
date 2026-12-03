@@ -1,0 +1,4 @@
+assets/raw/*
+!assets/raw/.gitkeep
+.DS_Store
+__pycache__/
