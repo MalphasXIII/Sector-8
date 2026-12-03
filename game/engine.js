@@ -122,10 +122,10 @@ const OVERLORD_RULES = [
 ];
 const DISTRICTS = [
   {name:"Ironworks", art:"ironworks", color:"#bf805c", rule:"Équipement −15 %", equip:.85, sites:["FACTORY","WASTE INCINERATOR","PARKING LOT"]},
-  {name:"Golden Spire", art:"golden_spire", color:"#d0af64", rule:"Revenus +25 % · tolérance −3", income:1.25, tolerance:-3, sites:["CORPORATE TOWERS","OFFICES","CONDOS"]},
-  {name:"Neon Row", art:"neon_row", color:"#cc81bc", rule:"Influence +15 %", influence:1.15, sites:["CASINO","BAR/DANCE CLUB","ARENA"]},
+  {name:"Golden Spire", art:"golden_spire", color:"#d0af64", rule:"Revenus +15 % · tolérance −3", income:1.15, tolerance:-3, sites:["CORPORATE TOWERS","OFFICES","CONDOS"]},
+  {name:"Neon Row", art:"neon_row", color:"#cc81bc", rule:"Influence +10 %", influence:1.10, sites:["CASINO","BAR/DANCE CLUB","ARENA"]},
   {name:"The Underbelly", art:"underbelly", color:"#8eac8a", rule:"Recrutement −20 % · revenus −20 % · tolérance +3", hire:.80, income:.80, tolerance:3, sites:["BACK ALLEY NETWORK","HOUSING","CLINIC"]},
-  {name:"Nexus", art:"nexus", color:"#72bdcf", rule:"Recherche +25 % · soutien +1", research:1.25, support:1, sites:["RESEARCH LAB","SCIENCE CENTER"]},
+  {name:"Nexus", art:"nexus", color:"#72bdcf", rule:"Recherche +25 % · +1 dé de recherche · soutien +1", research:1.25, researchFlat:1, support:1, sites:["RESEARCH LAB","SCIENCE CENTER"]},
 ];
 const district = s => DISTRICTS[s?.district];
 const faction = (G,p) => OVERLORD_RULES[G.factions?.[p]];
@@ -151,8 +151,10 @@ function influenceDice(G,g){
 }
 function researchDice(G,g){
   const s = G.sec[g.loc];
-  return Math.round(Math.max(0,stat(G,g,"res")) * G.P.research_mult *
-    bonus(G,g.owner,s.owner === g.owner ? s : null,"research"));
+  const owned = s.owner === g.owner ? s : null;
+  const research = Math.max(0,stat(G,g,"res"));
+  return Math.round(research * G.P.research_mult * bonus(G,g.owner,owned,"research")) +
+    (research > 0 ? district(owned)?.researchFlat ?? 0 : 0);
 }
 function healAmount(G,g){
   return Math.max(0,stat(G,g,"hel")+1+(faction(G,g.owner)?.heal ?? 0));

@@ -36,10 +36,19 @@ function simulate(game,count,seed,modes){
     const starts = G.hq.map(loc => DISTRICTS[G.sec[loc].district].name);
     const usage = {gangTurns:{},equipmentTurns:{}};
     const districtTurns = [];
+    const firstTech = factions.map(()=>null);
+    const midTurn = Math.ceil(G.P.turns/2);
+    let midTech = null;
+    const initialTech = G.researched.map(items=>items.size);
     let police = 0;
     while (!G.over){
       step(G,null,AI);
       police += G.stat.crackdowns;
+      for (const event of G.events) if (event.kind === "research"){
+        const [p] = event.players;
+        firstTech[p] ??= G.turn;
+      }
+      if (G.turn === midTurn) midTech = G.researched.map((items,p)=>items.size-initialTech[p]);
       for (const g of gl(G)){
         usage.gangTurns[g.kind] = (usage.gangTurns[g.kind] || 0)+1;
         for (const item of g.items) usage.equipmentTurns[item] = (usage.equipmentTurns[item] || 0)+1;
@@ -50,7 +59,7 @@ function simulate(game,count,seed,modes){
     }
     const winner = G.over.winner;
     games.push({seed:G.seed,mode,map,turns:G.turn,reason:G.over.why,winner,hq:G.hq,starts,police,usage,
-      factions:factions.map(id=>OVERLORD_RULES[id].name),profiles:assigned,history:G.hist,districtTurns});
+      factions:factions.map(id=>OVERLORD_RULES[id].name),profiles:assigned,history:G.hist,districtTurns,firstTech,midTech});
   }
   return games;
 }

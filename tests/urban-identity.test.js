@@ -63,11 +63,12 @@ test("district rules compose with faction bonuses and settled expenses",()=>{
   assert.ok(Math.abs(G.cash[0]-(G.P.start_cash-cost-upkeep+income))<1e-8);
   s.district=1;
   assert.equal(E.tol(G,s),baseTol-3);
-  assert.equal(E.sectorIncome(G,s,0),Math.round(income/.8*1.25*100)/100);
+  assert.equal(E.sectorIncome(G,s,0),Math.round(income/.8*1.15*100)/100);
   s.district=2;
-  assert.equal(E.influenceDice(G,g),Math.round((g.force+G.P.inf_mult*E.stat(G,g,"inf"))*1.2));
+  assert.equal(E.influenceDice(G,g),Math.round((g.force+G.P.inf_mult*E.stat(G,g,"inf"))*1.10));
   s.district=4;
-  assert.equal(E.researchDice(G,g),Math.round(Math.max(0,E.stat(G,g,"res"))*G.P.research_mult*1.25));
+  const res = Math.max(0,E.stat(G,g,"res"));
+  assert.equal(E.researchDice(G,g),Math.round(res*G.P.research_mult*1.25)+Number(res>0));
   s.district=0;
   const item=Object.keys(E.ITEMS).find(it=>E.ITEMS[it].cos>=10);
   const discounted=E.itemCost(G,g,item);

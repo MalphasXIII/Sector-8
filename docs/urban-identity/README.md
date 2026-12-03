@@ -18,10 +18,10 @@ L’Overlord sélectionné occupe le siège du joueur. Les IA prennent les autre
 | District | Règles locales | Sites caractéristiques |
 | --- | --- | --- |
 | Ironworks | Équipement −15 % | Usine, incinérateur, parking |
-| Golden Spire | Revenu passif +25 %, tolérance −3 | Tours, bureaux, copropriétés |
-| Neon Row | Dés d’influence +15 % | Casino, club, arène |
+| Golden Spire | Revenu passif +15 %, tolérance −3 | Tours, bureaux, copropriétés |
+| Neon Row | Dés d’influence +10 % | Casino, club, arène |
 | The Underbelly | Recrutement −20 %, revenu passif −20 %, tolérance +3 | Ruelle, logement, clinique |
-| Nexus | Dés de recherche +25 %, soutien +1 | Laboratoire, centre scientifique |
+| Nexus | Dés de recherche +25 %, +1 dé de recherche, soutien +1 | Laboratoire, centre scientifique |
 
 Chaque secteur reçoit un site caractéristique. Deux sites caractéristiques actifs dans le même secteur ajoutent 1 ¤ au revenu de base avant les multiplicateurs. Les districts forment des zones contiguës sur le graphe de chaque carte. La classe sociale continue de définir le multiplicateur de Chaos et la tolérance de base.
 
@@ -91,3 +91,20 @@ Le nerf de Doc Rust seul donne une victoire de plus au total, avec 10 à 7 victo
 ```bash
 node tools/balance-lab.js --games 240 --seed 8000 --modes dom,greed,power,accept --out balance-240-final.json
 ```
+
+## Deuxième backtest des districts
+
+Deux séries appariées de 240 parties, graines 8000 à 8239, 60 parties par mode. Doc Rust reste à +10 % dans les deux séries. Nexus reçoit un dé supplémentaire après arrondi, pour un chercheur disposant d’une statistique de recherche positive dans un secteur contrôlé. Neon Row passe à +10 % d’influence et Golden Spire à +15 % de revenus.
+
+| Indicateur | Avant | Après |
+| --- | ---: | ---: |
+| Victoires de Doc Rust | 37/240 | 41/240 |
+| Victoires avec QG à Nexus | 20/211 | 18/211 |
+| Victoires avec QG à Neon Row | 59/257 | 51/257 |
+| Victoires avec QG à Golden Spire | 76/330 | 84/330 |
+| Première technologie avec QG à Nexus, tour moyen parmi les joueurs ayant débloqué une technologie | 15,59 (199/211) | 13,77 (196/211) |
+| Technologies débloquées à mi-partie avec QG à Nexus, moyenne | 5,37 | 6,05 |
+
+Le profil technologique de Nexus se renforce, tandis que son taux de victoire reste faible. L’écart entre le meilleur et le moins bon district de départ passe de 13,55 à 16,92 points. Les trois modifications sont testées ensemble.
+
+[Données agrégées du deuxième backtest](balance-districts-240.json)
