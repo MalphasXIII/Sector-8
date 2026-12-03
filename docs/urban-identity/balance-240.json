@@ -1,0 +1,1485 @@
+{
+  "gamesPerVariant": 240,
+  "seed": 8000,
+  "modes": [
+    "dom",
+    "greed",
+    "power",
+    "accept"
+  ],
+  "variants": {
+    "baseline": {
+      "summary": {
+        "games": 240,
+        "averageTurns": 52,
+        "averagePolice": 7.2125,
+        "factions": {
+          "You": {
+            "wins": 44,
+            "entries": 240,
+            "rate": 0.18333333333333332
+          },
+          "Mother Cinder": {
+            "wins": 40,
+            "entries": 240,
+            "rate": 0.16666666666666666
+          },
+          "Pastor Sodium": {
+            "wins": 44,
+            "entries": 240,
+            "rate": 0.18333333333333332
+          },
+          "Doc Rust": {
+            "wins": 37,
+            "entries": 240,
+            "rate": 0.15416666666666667
+          },
+          "Saint Vat": {
+            "wins": 39,
+            "entries": 240,
+            "rate": 0.1625
+          },
+          "Vantablack": {
+            "wins": 36,
+            "entries": 240,
+            "rate": 0.15
+          }
+        },
+        "profiles": {
+          "greedy": {
+            "wins": 35,
+            "entries": 206,
+            "rate": 0.16990291262135923
+          },
+          "raider": {
+            "wins": 29,
+            "entries": 206,
+            "rate": 0.1407766990291262
+          },
+          "economist": {
+            "wins": 41,
+            "entries": 206,
+            "rate": 0.19902912621359223
+          },
+          "scientist": {
+            "wins": 16,
+            "entries": 205,
+            "rate": 0.07804878048780488
+          },
+          "stealth": {
+            "wins": 26,
+            "entries": 206,
+            "rate": 0.1262135922330097
+          },
+          "balanced": {
+            "wins": 36,
+            "entries": 205,
+            "rate": 0.17560975609756097
+          },
+          "turtle": {
+            "wins": 57,
+            "entries": 206,
+            "rate": 0.2766990291262136
+          }
+        },
+        "startDistrict": {
+          "Nexus": {
+            "wins": 23,
+            "entries": 211,
+            "rate": 0.10900473933649289
+          },
+          "Neon Row": {
+            "wins": 57,
+            "entries": 257,
+            "rate": 0.22178988326848248
+          },
+          "The Underbelly": {
+            "wins": 38,
+            "entries": 235,
+            "rate": 0.16170212765957448
+          },
+          "Ironworks": {
+            "wins": 58,
+            "entries": 407,
+            "rate": 0.14250614250614252
+          },
+          "Golden Spire": {
+            "wins": 64,
+            "entries": 330,
+            "rate": 0.19393939393939394
+          }
+        },
+        "startSector": {
+          "0": {
+            "wins": 2,
+            "entries": 40,
+            "rate": 0.05
+          },
+          "1": {
+            "wins": 2,
+            "entries": 27,
+            "rate": 0.07407407407407407
+          },
+          "2": {
+            "wins": 2,
+            "entries": 32,
+            "rate": 0.0625
+          },
+          "3": {
+            "wins": 1,
+            "entries": 34,
+            "rate": 0.029411764705882353
+          },
+          "4": {
+            "wins": 1,
+            "entries": 28,
+            "rate": 0.03571428571428571
+          },
+          "5": {
+            "wins": 2,
+            "entries": 20,
+            "rate": 0.1
+          },
+          "6": {
+            "wins": 4,
+            "entries": 29,
+            "rate": 0.13793103448275862
+          },
+          "7": {
+            "wins": 4,
+            "entries": 37,
+            "rate": 0.10810810810810811
+          },
+          "8": {
+            "wins": 0,
+            "entries": 24,
+            "rate": 0
+          },
+          "9": {
+            "wins": 0,
+            "entries": 21,
+            "rate": 0
+          },
+          "10": {
+            "wins": 1,
+            "entries": 15,
+            "rate": 0.06666666666666667
+          },
+          "11": {
+            "wins": 1,
+            "entries": 20,
+            "rate": 0.05
+          },
+          "12": {
+            "wins": 0,
+            "entries": 16,
+            "rate": 0
+          },
+          "13": {
+            "wins": 2,
+            "entries": 15,
+            "rate": 0.13333333333333333
+          },
+          "14": {
+            "wins": 4,
+            "entries": 24,
+            "rate": 0.16666666666666666
+          },
+          "15": {
+            "wins": 5,
+            "entries": 28,
+            "rate": 0.17857142857142858
+          },
+          "16": {
+            "wins": 1,
+            "entries": 25,
+            "rate": 0.04
+          },
+          "17": {
+            "wins": 2,
+            "entries": 25,
+            "rate": 0.08
+          },
+          "18": {
+            "wins": 0,
+            "entries": 11,
+            "rate": 0
+          },
+          "19": {
+            "wins": 1,
+            "entries": 18,
+            "rate": 0.05555555555555555
+          },
+          "20": {
+            "wins": 1,
+            "entries": 16,
+            "rate": 0.0625
+          },
+          "21": {
+            "wins": 2,
+            "entries": 13,
+            "rate": 0.15384615384615385
+          },
+          "22": {
+            "wins": 2,
+            "entries": 24,
+            "rate": 0.08333333333333333
+          },
+          "23": {
+            "wins": 4,
+            "entries": 25,
+            "rate": 0.16
+          },
+          "24": {
+            "wins": 1,
+            "entries": 23,
+            "rate": 0.043478260869565216
+          },
+          "25": {
+            "wins": 1,
+            "entries": 13,
+            "rate": 0.07692307692307693
+          },
+          "26": {
+            "wins": 0,
+            "entries": 17,
+            "rate": 0
+          },
+          "27": {
+            "wins": 1,
+            "entries": 24,
+            "rate": 0.041666666666666664
+          },
+          "28": {
+            "wins": 0,
+            "entries": 17,
+            "rate": 0
+          },
+          "29": {
+            "wins": 0,
+            "entries": 11,
+            "rate": 0
+          },
+          "30": {
+            "wins": 6,
+            "entries": 22,
+            "rate": 0.2727272727272727
+          },
+          "31": {
+            "wins": 6,
+            "entries": 35,
+            "rate": 0.17142857142857143
+          },
+          "32": {
+            "wins": 3,
+            "entries": 29,
+            "rate": 0.10344827586206896
+          },
+          "33": {
+            "wins": 2,
+            "entries": 24,
+            "rate": 0.08333333333333333
+          },
+          "34": {
+            "wins": 0,
+            "entries": 13,
+            "rate": 0
+          },
+          "35": {
+            "wins": 0,
+            "entries": 19,
+            "rate": 0
+          },
+          "36": {
+            "wins": 4,
+            "entries": 22,
+            "rate": 0.18181818181818182
+          },
+          "37": {
+            "wins": 1,
+            "entries": 16,
+            "rate": 0.0625
+          },
+          "38": {
+            "wins": 2,
+            "entries": 27,
+            "rate": 0.07407407407407407
+          },
+          "39": {
+            "wins": 5,
+            "entries": 32,
+            "rate": 0.15625
+          },
+          "40": {
+            "wins": 5,
+            "entries": 21,
+            "rate": 0.23809523809523808
+          },
+          "41": {
+            "wins": 7,
+            "entries": 18,
+            "rate": 0.3888888888888889
+          },
+          "42": {
+            "wins": 1,
+            "entries": 15,
+            "rate": 0.06666666666666667
+          },
+          "43": {
+            "wins": 0,
+            "entries": 16,
+            "rate": 0
+          },
+          "44": {
+            "wins": 2,
+            "entries": 19,
+            "rate": 0.10526315789473684
+          },
+          "45": {
+            "wins": 3,
+            "entries": 19,
+            "rate": 0.15789473684210525
+          },
+          "46": {
+            "wins": 4,
+            "entries": 13,
+            "rate": 0.3076923076923077
+          },
+          "47": {
+            "wins": 13,
+            "entries": 24,
+            "rate": 0.5416666666666666
+          },
+          "48": {
+            "wins": 8,
+            "entries": 29,
+            "rate": 0.27586206896551724
+          },
+          "49": {
+            "wins": 8,
+            "entries": 22,
+            "rate": 0.36363636363636365
+          },
+          "50": {
+            "wins": 6,
+            "entries": 20,
+            "rate": 0.3
+          },
+          "51": {
+            "wins": 3,
+            "entries": 16,
+            "rate": 0.1875
+          },
+          "52": {
+            "wins": 7,
+            "entries": 17,
+            "rate": 0.4117647058823529
+          },
+          "53": {
+            "wins": 2,
+            "entries": 8,
+            "rate": 0.25
+          },
+          "54": {
+            "wins": 6,
+            "entries": 20,
+            "rate": 0.3
+          },
+          "55": {
+            "wins": 8,
+            "entries": 34,
+            "rate": 0.23529411764705882
+          },
+          "56": {
+            "wins": 13,
+            "entries": 40,
+            "rate": 0.325
+          },
+          "57": {
+            "wins": 1,
+            "entries": 21,
+            "rate": 0.047619047619047616
+          },
+          "58": {
+            "wins": 15,
+            "entries": 26,
+            "rate": 0.5769230769230769
+          },
+          "59": {
+            "wins": 6,
+            "entries": 21,
+            "rate": 0.2857142857142857
+          },
+          "60": {
+            "wins": 10,
+            "entries": 25,
+            "rate": 0.4
+          },
+          "61": {
+            "wins": 9,
+            "entries": 24,
+            "rate": 0.375
+          },
+          "62": {
+            "wins": 12,
+            "entries": 33,
+            "rate": 0.36363636363636365
+          },
+          "63": {
+            "wins": 15,
+            "entries": 28,
+            "rate": 0.5357142857142857
+          }
+        },
+        "seat": {
+          "0": {
+            "wins": 37,
+            "entries": 240,
+            "rate": 0.15416666666666667
+          },
+          "1": {
+            "wins": 45,
+            "entries": 240,
+            "rate": 0.1875
+          },
+          "2": {
+            "wins": 34,
+            "entries": 240,
+            "rate": 0.14166666666666666
+          },
+          "3": {
+            "wins": 49,
+            "entries": 240,
+            "rate": 0.20416666666666666
+          },
+          "4": {
+            "wins": 42,
+            "entries": 240,
+            "rate": 0.175
+          },
+          "5": {
+            "wins": 33,
+            "entries": 240,
+            "rate": 0.1375
+          }
+        }
+      },
+      "byMode": {
+        "dom": 60,
+        "greed": 60,
+        "power": 60,
+        "accept": 60
+      },
+      "docByMode": {
+        "dom": 10,
+        "greed": 10,
+        "power": 7,
+        "accept": 10
+      },
+      "holdings": {
+        "Ironworks": {
+          "ownedAtEnd": 4496,
+          "heldByWinnerAtEnd": 1420
+        },
+        "Golden Spire": {
+          "ownedAtEnd": 3129,
+          "heldByWinnerAtEnd": 1108
+        },
+        "Neon Row": {
+          "ownedAtEnd": 2545,
+          "heldByWinnerAtEnd": 965
+        },
+        "The Underbelly": {
+          "ownedAtEnd": 2363,
+          "heldByWinnerAtEnd": 615
+        },
+        "Nexus": {
+          "ownedAtEnd": 2519,
+          "heldByWinnerAtEnd": 802
+        }
+      }
+    },
+    "doc": {
+      "summary": {
+        "games": 240,
+        "averageTurns": 52,
+        "averagePolice": 7.4875,
+        "factions": {
+          "You": {
+            "wins": 44,
+            "entries": 240,
+            "rate": 0.18333333333333332
+          },
+          "Mother Cinder": {
+            "wins": 36,
+            "entries": 240,
+            "rate": 0.15
+          },
+          "Pastor Sodium": {
+            "wins": 47,
+            "entries": 240,
+            "rate": 0.19583333333333333
+          },
+          "Doc Rust": {
+            "wins": 38,
+            "entries": 240,
+            "rate": 0.15833333333333333
+          },
+          "Saint Vat": {
+            "wins": 40,
+            "entries": 240,
+            "rate": 0.16666666666666666
+          },
+          "Vantablack": {
+            "wins": 35,
+            "entries": 240,
+            "rate": 0.14583333333333334
+          }
+        },
+        "profiles": {
+          "greedy": {
+            "wins": 30,
+            "entries": 206,
+            "rate": 0.14563106796116504
+          },
+          "raider": {
+            "wins": 31,
+            "entries": 206,
+            "rate": 0.15048543689320387
+          },
+          "economist": {
+            "wins": 42,
+            "entries": 206,
+            "rate": 0.20388349514563106
+          },
+          "scientist": {
+            "wins": 16,
+            "entries": 205,
+            "rate": 0.07804878048780488
+          },
+          "stealth": {
+            "wins": 28,
+            "entries": 206,
+            "rate": 0.13592233009708737
+          },
+          "balanced": {
+            "wins": 31,
+            "entries": 205,
+            "rate": 0.15121951219512195
+          },
+          "turtle": {
+            "wins": 62,
+            "entries": 206,
+            "rate": 0.30097087378640774
+          }
+        },
+        "startDistrict": {
+          "Nexus": {
+            "wins": 19,
+            "entries": 211,
+            "rate": 0.09004739336492891
+          },
+          "Neon Row": {
+            "wins": 50,
+            "entries": 257,
+            "rate": 0.19455252918287938
+          },
+          "The Underbelly": {
+            "wins": 38,
+            "entries": 235,
+            "rate": 0.16170212765957448
+          },
+          "Ironworks": {
+            "wins": 68,
+            "entries": 407,
+            "rate": 0.16707616707616707
+          },
+          "Golden Spire": {
+            "wins": 65,
+            "entries": 330,
+            "rate": 0.19696969696969696
+          }
+        },
+        "startSector": {
+          "0": {
+            "wins": 3,
+            "entries": 40,
+            "rate": 0.075
+          },
+          "1": {
+            "wins": 3,
+            "entries": 27,
+            "rate": 0.1111111111111111
+          },
+          "2": {
+            "wins": 2,
+            "entries": 32,
+            "rate": 0.0625
+          },
+          "3": {
+            "wins": 0,
+            "entries": 34,
+            "rate": 0
+          },
+          "4": {
+            "wins": 0,
+            "entries": 28,
+            "rate": 0
+          },
+          "5": {
+            "wins": 2,
+            "entries": 20,
+            "rate": 0.1
+          },
+          "6": {
+            "wins": 1,
+            "entries": 29,
+            "rate": 0.034482758620689655
+          },
+          "7": {
+            "wins": 7,
+            "entries": 37,
+            "rate": 0.1891891891891892
+          },
+          "8": {
+            "wins": 0,
+            "entries": 24,
+            "rate": 0
+          },
+          "9": {
+            "wins": 1,
+            "entries": 21,
+            "rate": 0.047619047619047616
+          },
+          "10": {
+            "wins": 1,
+            "entries": 15,
+            "rate": 0.06666666666666667
+          },
+          "11": {
+            "wins": 1,
+            "entries": 20,
+            "rate": 0.05
+          },
+          "12": {
+            "wins": 0,
+            "entries": 16,
+            "rate": 0
+          },
+          "13": {
+            "wins": 2,
+            "entries": 15,
+            "rate": 0.13333333333333333
+          },
+          "14": {
+            "wins": 4,
+            "entries": 24,
+            "rate": 0.16666666666666666
+          },
+          "15": {
+            "wins": 6,
+            "entries": 28,
+            "rate": 0.21428571428571427
+          },
+          "16": {
+            "wins": 2,
+            "entries": 25,
+            "rate": 0.08
+          },
+          "17": {
+            "wins": 2,
+            "entries": 25,
+            "rate": 0.08
+          },
+          "18": {
+            "wins": 0,
+            "entries": 11,
+            "rate": 0
+          },
+          "19": {
+            "wins": 1,
+            "entries": 18,
+            "rate": 0.05555555555555555
+          },
+          "20": {
+            "wins": 2,
+            "entries": 16,
+            "rate": 0.125
+          },
+          "21": {
+            "wins": 3,
+            "entries": 13,
+            "rate": 0.23076923076923078
+          },
+          "22": {
+            "wins": 2,
+            "entries": 24,
+            "rate": 0.08333333333333333
+          },
+          "23": {
+            "wins": 1,
+            "entries": 25,
+            "rate": 0.04
+          },
+          "24": {
+            "wins": 1,
+            "entries": 23,
+            "rate": 0.043478260869565216
+          },
+          "25": {
+            "wins": 0,
+            "entries": 13,
+            "rate": 0
+          },
+          "26": {
+            "wins": 1,
+            "entries": 17,
+            "rate": 0.058823529411764705
+          },
+          "27": {
+            "wins": 0,
+            "entries": 24,
+            "rate": 0
+          },
+          "28": {
+            "wins": 0,
+            "entries": 17,
+            "rate": 0
+          },
+          "29": {
+            "wins": 0,
+            "entries": 11,
+            "rate": 0
+          },
+          "30": {
+            "wins": 3,
+            "entries": 22,
+            "rate": 0.13636363636363635
+          },
+          "31": {
+            "wins": 4,
+            "entries": 35,
+            "rate": 0.11428571428571428
+          },
+          "32": {
+            "wins": 0,
+            "entries": 29,
+            "rate": 0
+          },
+          "33": {
+            "wins": 1,
+            "entries": 24,
+            "rate": 0.041666666666666664
+          },
+          "34": {
+            "wins": 1,
+            "entries": 13,
+            "rate": 0.07692307692307693
+          },
+          "35": {
+            "wins": 0,
+            "entries": 19,
+            "rate": 0
+          },
+          "36": {
+            "wins": 3,
+            "entries": 22,
+            "rate": 0.13636363636363635
+          },
+          "37": {
+            "wins": 1,
+            "entries": 16,
+            "rate": 0.0625
+          },
+          "38": {
+            "wins": 5,
+            "entries": 27,
+            "rate": 0.18518518518518517
+          },
+          "39": {
+            "wins": 8,
+            "entries": 32,
+            "rate": 0.25
+          },
+          "40": {
+            "wins": 5,
+            "entries": 21,
+            "rate": 0.23809523809523808
+          },
+          "41": {
+            "wins": 6,
+            "entries": 18,
+            "rate": 0.3333333333333333
+          },
+          "42": {
+            "wins": 1,
+            "entries": 15,
+            "rate": 0.06666666666666667
+          },
+          "43": {
+            "wins": 0,
+            "entries": 16,
+            "rate": 0
+          },
+          "44": {
+            "wins": 1,
+            "entries": 19,
+            "rate": 0.05263157894736842
+          },
+          "45": {
+            "wins": 5,
+            "entries": 19,
+            "rate": 0.2631578947368421
+          },
+          "46": {
+            "wins": 2,
+            "entries": 13,
+            "rate": 0.15384615384615385
+          },
+          "47": {
+            "wins": 11,
+            "entries": 24,
+            "rate": 0.4583333333333333
+          },
+          "48": {
+            "wins": 8,
+            "entries": 29,
+            "rate": 0.27586206896551724
+          },
+          "49": {
+            "wins": 10,
+            "entries": 22,
+            "rate": 0.45454545454545453
+          },
+          "50": {
+            "wins": 8,
+            "entries": 20,
+            "rate": 0.4
+          },
+          "51": {
+            "wins": 3,
+            "entries": 16,
+            "rate": 0.1875
+          },
+          "52": {
+            "wins": 7,
+            "entries": 17,
+            "rate": 0.4117647058823529
+          },
+          "53": {
+            "wins": 3,
+            "entries": 8,
+            "rate": 0.375
+          },
+          "54": {
+            "wins": 5,
+            "entries": 20,
+            "rate": 0.25
+          },
+          "55": {
+            "wins": 13,
+            "entries": 34,
+            "rate": 0.38235294117647056
+          },
+          "56": {
+            "wins": 16,
+            "entries": 40,
+            "rate": 0.4
+          },
+          "57": {
+            "wins": 4,
+            "entries": 21,
+            "rate": 0.19047619047619047
+          },
+          "58": {
+            "wins": 13,
+            "entries": 26,
+            "rate": 0.5
+          },
+          "59": {
+            "wins": 5,
+            "entries": 21,
+            "rate": 0.23809523809523808
+          },
+          "60": {
+            "wins": 9,
+            "entries": 25,
+            "rate": 0.36
+          },
+          "61": {
+            "wins": 8,
+            "entries": 24,
+            "rate": 0.3333333333333333
+          },
+          "62": {
+            "wins": 13,
+            "entries": 33,
+            "rate": 0.3939393939393939
+          },
+          "63": {
+            "wins": 10,
+            "entries": 28,
+            "rate": 0.35714285714285715
+          }
+        },
+        "seat": {
+          "0": {
+            "wins": 30,
+            "entries": 240,
+            "rate": 0.125
+          },
+          "1": {
+            "wins": 45,
+            "entries": 240,
+            "rate": 0.1875
+          },
+          "2": {
+            "wins": 41,
+            "entries": 240,
+            "rate": 0.17083333333333334
+          },
+          "3": {
+            "wins": 48,
+            "entries": 240,
+            "rate": 0.2
+          },
+          "4": {
+            "wins": 48,
+            "entries": 240,
+            "rate": 0.2
+          },
+          "5": {
+            "wins": 28,
+            "entries": 240,
+            "rate": 0.11666666666666667
+          }
+        }
+      },
+      "byMode": {
+        "dom": 60,
+        "greed": 60,
+        "power": 60,
+        "accept": 60
+      },
+      "docByMode": {
+        "dom": 12,
+        "greed": 9,
+        "power": 10,
+        "accept": 7
+      },
+      "holdings": {
+        "Ironworks": {
+          "ownedAtEnd": 4502,
+          "heldByWinnerAtEnd": 1427
+        },
+        "Golden Spire": {
+          "ownedAtEnd": 3105,
+          "heldByWinnerAtEnd": 1102
+        },
+        "Neon Row": {
+          "ownedAtEnd": 2551,
+          "heldByWinnerAtEnd": 841
+        },
+        "The Underbelly": {
+          "ownedAtEnd": 2360,
+          "heldByWinnerAtEnd": 651
+        },
+        "Nexus": {
+          "ownedAtEnd": 2524,
+          "heldByWinnerAtEnd": 770
+        }
+      }
+    },
+    "final": {
+      "summary": {
+        "games": 240,
+        "averageTurns": 52,
+        "averagePolice": 7.2875,
+        "factions": {
+          "You": {
+            "wins": 39,
+            "entries": 240,
+            "rate": 0.1625
+          },
+          "Mother Cinder": {
+            "wins": 42,
+            "entries": 240,
+            "rate": 0.175
+          },
+          "Pastor Sodium": {
+            "wins": 43,
+            "entries": 240,
+            "rate": 0.17916666666666667
+          },
+          "Doc Rust": {
+            "wins": 37,
+            "entries": 240,
+            "rate": 0.15416666666666667
+          },
+          "Saint Vat": {
+            "wins": 47,
+            "entries": 240,
+            "rate": 0.19583333333333333
+          },
+          "Vantablack": {
+            "wins": 32,
+            "entries": 240,
+            "rate": 0.13333333333333333
+          }
+        },
+        "profiles": {
+          "greedy": {
+            "wins": 30,
+            "entries": 206,
+            "rate": 0.14563106796116504
+          },
+          "raider": {
+            "wins": 29,
+            "entries": 206,
+            "rate": 0.1407766990291262
+          },
+          "economist": {
+            "wins": 42,
+            "entries": 206,
+            "rate": 0.20388349514563106
+          },
+          "scientist": {
+            "wins": 11,
+            "entries": 205,
+            "rate": 0.05365853658536585
+          },
+          "stealth": {
+            "wins": 33,
+            "entries": 206,
+            "rate": 0.16019417475728157
+          },
+          "balanced": {
+            "wins": 44,
+            "entries": 205,
+            "rate": 0.2146341463414634
+          },
+          "turtle": {
+            "wins": 51,
+            "entries": 206,
+            "rate": 0.24757281553398058
+          }
+        },
+        "startDistrict": {
+          "Nexus": {
+            "wins": 20,
+            "entries": 211,
+            "rate": 0.0947867298578199
+          },
+          "Neon Row": {
+            "wins": 59,
+            "entries": 257,
+            "rate": 0.22957198443579765
+          },
+          "The Underbelly": {
+            "wins": 31,
+            "entries": 235,
+            "rate": 0.13191489361702127
+          },
+          "Ironworks": {
+            "wins": 54,
+            "entries": 407,
+            "rate": 0.13267813267813267
+          },
+          "Golden Spire": {
+            "wins": 76,
+            "entries": 330,
+            "rate": 0.23030303030303031
+          }
+        },
+        "startSector": {
+          "0": {
+            "wins": 2,
+            "entries": 40,
+            "rate": 0.05
+          },
+          "1": {
+            "wins": 1,
+            "entries": 27,
+            "rate": 0.037037037037037035
+          },
+          "2": {
+            "wins": 2,
+            "entries": 32,
+            "rate": 0.0625
+          },
+          "3": {
+            "wins": 0,
+            "entries": 34,
+            "rate": 0
+          },
+          "4": {
+            "wins": 1,
+            "entries": 28,
+            "rate": 0.03571428571428571
+          },
+          "5": {
+            "wins": 1,
+            "entries": 20,
+            "rate": 0.05
+          },
+          "6": {
+            "wins": 4,
+            "entries": 29,
+            "rate": 0.13793103448275862
+          },
+          "7": {
+            "wins": 8,
+            "entries": 37,
+            "rate": 0.21621621621621623
+          },
+          "8": {
+            "wins": 0,
+            "entries": 24,
+            "rate": 0
+          },
+          "9": {
+            "wins": 2,
+            "entries": 21,
+            "rate": 0.09523809523809523
+          },
+          "10": {
+            "wins": 0,
+            "entries": 15,
+            "rate": 0
+          },
+          "11": {
+            "wins": 1,
+            "entries": 20,
+            "rate": 0.05
+          },
+          "12": {
+            "wins": 0,
+            "entries": 16,
+            "rate": 0
+          },
+          "13": {
+            "wins": 1,
+            "entries": 15,
+            "rate": 0.06666666666666667
+          },
+          "14": {
+            "wins": 5,
+            "entries": 24,
+            "rate": 0.20833333333333334
+          },
+          "15": {
+            "wins": 8,
+            "entries": 28,
+            "rate": 0.2857142857142857
+          },
+          "16": {
+            "wins": 1,
+            "entries": 25,
+            "rate": 0.04
+          },
+          "17": {
+            "wins": 0,
+            "entries": 25,
+            "rate": 0
+          },
+          "18": {
+            "wins": 1,
+            "entries": 11,
+            "rate": 0.09090909090909091
+          },
+          "19": {
+            "wins": 1,
+            "entries": 18,
+            "rate": 0.05555555555555555
+          },
+          "20": {
+            "wins": 0,
+            "entries": 16,
+            "rate": 0
+          },
+          "21": {
+            "wins": 0,
+            "entries": 13,
+            "rate": 0
+          },
+          "22": {
+            "wins": 4,
+            "entries": 24,
+            "rate": 0.16666666666666666
+          },
+          "23": {
+            "wins": 4,
+            "entries": 25,
+            "rate": 0.16
+          },
+          "24": {
+            "wins": 1,
+            "entries": 23,
+            "rate": 0.043478260869565216
+          },
+          "25": {
+            "wins": 1,
+            "entries": 13,
+            "rate": 0.07692307692307693
+          },
+          "26": {
+            "wins": 0,
+            "entries": 17,
+            "rate": 0
+          },
+          "27": {
+            "wins": 0,
+            "entries": 24,
+            "rate": 0
+          },
+          "28": {
+            "wins": 0,
+            "entries": 17,
+            "rate": 0
+          },
+          "29": {
+            "wins": 0,
+            "entries": 11,
+            "rate": 0
+          },
+          "30": {
+            "wins": 3,
+            "entries": 22,
+            "rate": 0.13636363636363635
+          },
+          "31": {
+            "wins": 3,
+            "entries": 35,
+            "rate": 0.08571428571428572
+          },
+          "32": {
+            "wins": 3,
+            "entries": 29,
+            "rate": 0.10344827586206896
+          },
+          "33": {
+            "wins": 2,
+            "entries": 24,
+            "rate": 0.08333333333333333
+          },
+          "34": {
+            "wins": 0,
+            "entries": 13,
+            "rate": 0
+          },
+          "35": {
+            "wins": 0,
+            "entries": 19,
+            "rate": 0
+          },
+          "36": {
+            "wins": 2,
+            "entries": 22,
+            "rate": 0.09090909090909091
+          },
+          "37": {
+            "wins": 1,
+            "entries": 16,
+            "rate": 0.0625
+          },
+          "38": {
+            "wins": 4,
+            "entries": 27,
+            "rate": 0.14814814814814814
+          },
+          "39": {
+            "wins": 7,
+            "entries": 32,
+            "rate": 0.21875
+          },
+          "40": {
+            "wins": 10,
+            "entries": 21,
+            "rate": 0.47619047619047616
+          },
+          "41": {
+            "wins": 7,
+            "entries": 18,
+            "rate": 0.3888888888888889
+          },
+          "42": {
+            "wins": 1,
+            "entries": 15,
+            "rate": 0.06666666666666667
+          },
+          "43": {
+            "wins": 1,
+            "entries": 16,
+            "rate": 0.0625
+          },
+          "44": {
+            "wins": 2,
+            "entries": 19,
+            "rate": 0.10526315789473684
+          },
+          "45": {
+            "wins": 6,
+            "entries": 19,
+            "rate": 0.3157894736842105
+          },
+          "46": {
+            "wins": 3,
+            "entries": 13,
+            "rate": 0.23076923076923078
+          },
+          "47": {
+            "wins": 10,
+            "entries": 24,
+            "rate": 0.4166666666666667
+          },
+          "48": {
+            "wins": 8,
+            "entries": 29,
+            "rate": 0.27586206896551724
+          },
+          "49": {
+            "wins": 7,
+            "entries": 22,
+            "rate": 0.3181818181818182
+          },
+          "50": {
+            "wins": 6,
+            "entries": 20,
+            "rate": 0.3
+          },
+          "51": {
+            "wins": 2,
+            "entries": 16,
+            "rate": 0.125
+          },
+          "52": {
+            "wins": 4,
+            "entries": 17,
+            "rate": 0.23529411764705882
+          },
+          "53": {
+            "wins": 2,
+            "entries": 8,
+            "rate": 0.25
+          },
+          "54": {
+            "wins": 9,
+            "entries": 20,
+            "rate": 0.45
+          },
+          "55": {
+            "wins": 12,
+            "entries": 34,
+            "rate": 0.35294117647058826
+          },
+          "56": {
+            "wins": 11,
+            "entries": 40,
+            "rate": 0.275
+          },
+          "57": {
+            "wins": 4,
+            "entries": 21,
+            "rate": 0.19047619047619047
+          },
+          "58": {
+            "wins": 10,
+            "entries": 26,
+            "rate": 0.38461538461538464
+          },
+          "59": {
+            "wins": 5,
+            "entries": 21,
+            "rate": 0.23809523809523808
+          },
+          "60": {
+            "wins": 7,
+            "entries": 25,
+            "rate": 0.28
+          },
+          "61": {
+            "wins": 11,
+            "entries": 24,
+            "rate": 0.4583333333333333
+          },
+          "62": {
+            "wins": 14,
+            "entries": 33,
+            "rate": 0.42424242424242425
+          },
+          "63": {
+            "wins": 14,
+            "entries": 28,
+            "rate": 0.5
+          }
+        },
+        "seat": {
+          "0": {
+            "wins": 31,
+            "entries": 240,
+            "rate": 0.12916666666666668
+          },
+          "1": {
+            "wins": 42,
+            "entries": 240,
+            "rate": 0.175
+          },
+          "2": {
+            "wins": 42,
+            "entries": 240,
+            "rate": 0.175
+          },
+          "3": {
+            "wins": 50,
+            "entries": 240,
+            "rate": 0.20833333333333334
+          },
+          "4": {
+            "wins": 46,
+            "entries": 240,
+            "rate": 0.19166666666666668
+          },
+          "5": {
+            "wins": 29,
+            "entries": 240,
+            "rate": 0.12083333333333333
+          }
+        }
+      },
+      "byMode": {
+        "dom": 60,
+        "greed": 60,
+        "power": 60,
+        "accept": 60
+      },
+      "docByMode": {
+        "dom": 9,
+        "greed": 8,
+        "power": 10,
+        "accept": 10
+      },
+      "holdings": {
+        "Ironworks": {
+          "ownedAtEnd": 4537,
+          "heldByWinnerAtEnd": 1369
+        },
+        "Golden Spire": {
+          "ownedAtEnd": 3142,
+          "heldByWinnerAtEnd": 1230
+        },
+        "Neon Row": {
+          "ownedAtEnd": 2542,
+          "heldByWinnerAtEnd": 895
+        },
+        "The Underbelly": {
+          "ownedAtEnd": 2358,
+          "heldByWinnerAtEnd": 619
+        },
+        "Nexus": {
+          "ownedAtEnd": 2524,
+          "heldByWinnerAtEnd": 859
+        }
+      }
+    }
+  }
+}

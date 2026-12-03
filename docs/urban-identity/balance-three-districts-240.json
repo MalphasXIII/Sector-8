@@ -1,0 +1,161 @@
+{
+  "gamesPerVariant": 240,
+  "seeds": [
+    8000,
+    8239
+  ],
+  "before": {
+    "startDistrict": {
+      "Nexus": {
+        "wins": 23,
+        "entries": 211,
+        "rate": 0.10900473933649289
+      },
+      "Neon Row": {
+        "wins": 52,
+        "entries": 257,
+        "rate": 0.20233463035019456
+      },
+      "The Underbelly": {
+        "wins": 41,
+        "entries": 235,
+        "rate": 0.17446808510638298
+      },
+      "Ironworks": {
+        "wins": 45,
+        "entries": 407,
+        "rate": 0.11056511056511056
+      },
+      "Golden Spire": {
+        "wins": 79,
+        "entries": 330,
+        "rate": 0.23939393939393938
+      }
+    },
+    "gapPoints": 13.038920005744647
+  },
+  "after": {
+    "startDistrict": {
+      "Nexus": {
+        "wins": 26,
+        "entries": 211,
+        "rate": 0.12322274881516587
+      },
+      "Neon Row": {
+        "wins": 52,
+        "entries": 257,
+        "rate": 0.20233463035019456
+      },
+      "The Underbelly": {
+        "wins": 36,
+        "entries": 235,
+        "rate": 0.15319148936170213
+      },
+      "Ironworks": {
+        "wins": 53,
+        "entries": 407,
+        "rate": 0.13022113022113022
+      },
+      "Golden Spire": {
+        "wins": 73,
+        "entries": 330,
+        "rate": 0.22121212121212122
+      }
+    },
+    "gapPoints": 9.798937239695535
+  },
+  "byMode": {
+    "dom": {
+      "entries": {
+        "Nexus": 45,
+        "Neon Row": 61,
+        "The Underbelly": 68,
+        "Ironworks": 111,
+        "Golden Spire": 75
+      },
+      "before": {
+        "Golden Spire": 21,
+        "Ironworks": 9,
+        "Neon Row": 13,
+        "Nexus": 8,
+        "The Underbelly": 9
+      },
+      "after": {
+        "Golden Spire": 21,
+        "Ironworks": 16,
+        "Neon Row": 11,
+        "The Underbelly": 5,
+        "Nexus": 7
+      }
+    },
+    "greed": {
+      "entries": {
+        "The Underbelly": 60,
+        "Ironworks": 102,
+        "Golden Spire": 77,
+        "Nexus": 60,
+        "Neon Row": 61
+      },
+      "before": {
+        "The Underbelly": 11,
+        "Golden Spire": 11,
+        "Neon Row": 17,
+        "Nexus": 5,
+        "Ironworks": 16
+      },
+      "after": {
+        "The Underbelly": 13,
+        "Golden Spire": 10,
+        "Neon Row": 17,
+        "Nexus": 5,
+        "Ironworks": 15
+      }
+    },
+    "power": {
+      "entries": {
+        "Ironworks": 93,
+        "The Underbelly": 55,
+        "Golden Spire": 91,
+        "Neon Row": 68,
+        "Nexus": 53
+      },
+      "before": {
+        "Golden Spire": 21,
+        "The Underbelly": 13,
+        "Nexus": 6,
+        "Neon Row": 11,
+        "Ironworks": 9
+      },
+      "after": {
+        "The Underbelly": 12,
+        "Neon Row": 12,
+        "Nexus": 10,
+        "Golden Spire": 14,
+        "Ironworks": 12
+      }
+    },
+    "accept": {
+      "entries": {
+        "The Underbelly": 52,
+        "Neon Row": 67,
+        "Nexus": 53,
+        "Ironworks": 101,
+        "Golden Spire": 87
+      },
+      "before": {
+        "Nexus": 4,
+        "Golden Spire": 26,
+        "The Underbelly": 8,
+        "Neon Row": 11,
+        "Ironworks": 11
+      },
+      "after": {
+        "Nexus": 4,
+        "Ironworks": 10,
+        "Golden Spire": 28,
+        "Neon Row": 12,
+        "The Underbelly": 6
+      }
+    }
+  }
+}

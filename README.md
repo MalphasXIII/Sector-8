@@ -18,3 +18,7 @@ Sortie dans `assets/final/`. Options : `--only <texte>`, `--category icon|portra
 
 Si `game/assets.js` est absent, le jeu se construit quand même et garde ses visuels d'origine (glyphes, identicônes).
 Les images sont associées aux éléments du jeu par leur nom (ex. gang `LAB MEAT` → `portrait_gang_lab_meat`).
+
+## Urban Identity
+
+[Déroulé des règles, captures, compilation et résultats de Balance Lab](docs/urban-identity/README.md).

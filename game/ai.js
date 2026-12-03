@@ -19,17 +19,19 @@ const AI = {
     const mine = gl(G).filter(g => g.owner === p);
     const mysec = G.sec.filter(s => s.owner === p);
     const orders = {}, res = {};
-    const upk = mine.reduce((a,g) => a + GANGS[g.kind].upk, 0);
-    const flow = Math.max(0, upk - mysec.length);
+    const flow = Math.max(0, upkeepOf(G,p) - incomeOf(G,p));
+    let spend = G.cash[p] - upkeepOf(G,p) - flow;
     const scores = G.queue[p].map(k => AI.gangScore(pf, k, G.turn));
-    let best = 0; for (let i=1;i<3;i++) if (scores[i] > scores[best]) best = i;
-    const k = G.queue[p][best], hir = GANGS[k].hir;
-    if (mysec.length && scores[best] > 0.3 && G.cash[p] - hir >= 2*flow && mine.length < P.max_gangs){
-      const cand = mysec.filter(s => s.sites.some((n,i) => SITES[n].hel >= 3 && s.active[i]) && countOwner(G,s.loc,p) < P.max_per_sector);
-      const pool = (cand.length ? cand : mysec).filter(s => countOwner(G,s.loc,p) < P.max_per_sector);
-      if (pool.length) res.hire = [best, pick(G, pool).loc];
-    } else {
-      let worst = 0; for (let i=1;i<3;i++) if (scores[i] < scores[worst]) worst = i;
+    const pool = mysec.filter(s => countOwner(G,s.loc,p) < P.max_per_sector);
+    let quality = 0.3;
+    if (mine.length < P.max_gangs) for (const s of pool) for (const [i,k] of G.queue[p].entries()){
+      const cost = hireCost(G,p,k,s.loc);
+      const value = scores[i] + (GANGS[k].hir-cost)/14 + siteSum(G,s,"hel")*.12;
+      if (value > quality && spend >= cost){ quality = value; res.hire = [i,s.loc]; }
+    }
+    if (res.hire) spend -= hireCost(G,p,G.queue[p][res.hire[0]],res.hire[1]);
+    else {
+      const worst = scores.indexOf(Math.min(...scores));
       if (scores[worst] < 0) res.dismiss = worst;
     }
     const budget = {};
@@ -39,7 +41,7 @@ const AI = {
     const cand = mine.filter(g => !g.isNew && g.force >= 6).sort((a,b) => (b.force+2*stat(G,b,"ctr")) - (a.force+2*stat(G,a,"ctr")));
     const kk = Math.max(mine.length >= 3 ? 1 : 0, Math.floor(cand.length * pf.spread * 0.5));
     const explorers = new Set(cand.slice(0,kk).map(g => g.id));
-    const rcap = 1 + Math.floor(mine.length * pf.research * 0.3);
+    const rcap = 1 + Math.floor(mine.length * pf.research * (faction(G,p)?.research ?? 1) * 0.3);
     for (const g of mine){
       if (g.isNew) continue;
       if (noise && G.r() < noise){ orders[g.id] = ["hide"]; continue; }
@@ -55,15 +57,15 @@ const AI = {
           if (v > bvv){ bt = e; bvv = v; }
         }
         if (bvv >= pf.aggr*aggrMul && g.force >= 4) o = ["attack", bt.id];
-        else if (g.force < 5 && s.owner === p && stat(G,g,"hel") >= 2) o = ["heal"];
+        else if (g.force < 5 && s.owner === p && healAmount(G,g) >= 3) o = ["heal"];
         else if (bvv < 0.5){
           const near = mysec.filter(t => t.loc !== loc && cheb(loc,t.loc) <= 2);
           if (near.length){ const t = near.reduce((a,b) => cheb(loc,b.loc) < cheb(loc,a.loc) ? b : a); o = ["move", AI.stepToward(loc,t.loc)]; }
           else o = ["hide"];
         }
       }
-      if (!o && g.force <= 5 && (stat(G,g,"hel") >= 2 || g.force <= 3)){
-        if (s.owner === p && stat(G,g,"hel") >= 1) o = ["heal"];
+      if (!o && g.force <= 5 && (healAmount(G,g) >= 3 || g.force <= 3)){
+        if (s.owner === p && healAmount(G,g) >= 2) o = ["heal"];
         else {
           const hs = mysec.filter(t => t.sites.some((n,i) => SITES[n].hel >= 3 && t.active[i]));
           if (hs.length){ const t = hs.reduce((a,b) => cheb(loc,b.loc) < cheb(loc,a.loc) ? b : a); o = t.loc !== loc ? ["move", AI.stepToward(loc,t.loc)] : ["heal"]; }
@@ -77,16 +79,22 @@ const AI = {
         if ((infc[loc]||0) < 2){
           let bi = null, bvv = 0;
           for (let i=0;i<3;i++){ if (s.active[i]) continue; const n = s.sites[i];
-            let v = (pf.sites[n]||0) + SITES[n].cas + SITES[n].sup*0.5 - Math.max(0, SITES[n].resist - s.prog[i])*0.35;
+            const supportWeight = G.mode === "accept" ? 1.5 : .5;
+            const cashWeight = G.mode === "greed" ? 1.6 : 1;
+            const local = district(s)?.sites;
+            const synergy = local && local.includes(n) && !districtSynergy(s) &&
+              s.sites.some((site,j)=>s.active[j] && local.includes(site)) ? 2 : 0;
+            const v = synergy + (pf.sites[n]||0) + SITES[n].cas*cashWeight + SITES[n].sup*supportWeight -
+              Math.max(0,SITES[n].resist-s.prog[i]) * 3 / Math.max(1,influenceDice(G,g));
             if (v > bvv){ bi = i; bvv = v; } }
           if (bi !== null && bvv > 0.5){ infc[loc] = (infc[loc]||0)+1; o = ["influence", bi]; }
         }
-        if (!o && stat(G,g,"res") > 0 && (resc[loc]||0) < 3 && rtot < rcap && G.r() < pf.research+0.2){
+        if (!o && researchDice(G,g) > 0 && (resc[loc]||0) < 3 && rtot < rcap && G.r() < pf.research * bonus(G,p,s,"research") + 0.2){
           const it = AI.pickResearch(G,g,p);
           if (it){ resc[loc] = (resc[loc]||0)+1; rtot++; o = ["research", it]; }
         }
         if (!o){ const ex = chaosDice(G,g)/3; if (ex > 0.8 && budget[loc] >= ex*1.15){ budget[loc] -= ex*1.15; o = ["chaos"]; } }
-        if (!o && G.r() < pf.equip){ const it = AI.pickEquip(G,g,p,pf); if (it) o = ["equip", it]; }
+        if (!o && G.r() < pf.equip){ const it = AI.pickEquip(G,g,p,pf,spend); if (it){ spend -= itemCost(G,g,it); o = ["equip", it]; } }
       } else if (!o){
         if (s.cops === 0) o = ["control"];
         else { const t = AI.pickTarget(G,g,p,pf); o = t != null ? ["move", AI.stepToward(loc,t)] : ["hide"]; }
@@ -124,13 +132,21 @@ const AI = {
     for (const s of G.sec){
       if (s.owner === p || s.cops > 0) continue;
       const d = cheb(g.loc, s.loc); if (d > 6) continue;
-      const val = s.sites.reduce((a,n) => a + (pf.sites[n] != null ? pf.sites[n] : 1), 0)/4;
+      const known = G.explored[p].has(s.loc) || s.loc === g.loc;
+      const dct = district(s);
+      let val = dct ? (G.P.sector_income * ((dct.income ?? 1)-1)) * (G.mode === "greed" ? 4 : 2) +
+        (1-(dct.hire ?? 1))*3 + (1-(dct.equip ?? 1))*pf.equip*3 +
+        ((dct.research ?? 1)-1)*pf.research*4 + (dct.tolerance ?? 0)*.15 : 0;
+      if (known) val += s.sites.reduce((a,n) => a+(pf.sites[n] ?? 1),0)/4;
+      if (G.mode === "bigman" && TOPO.center.includes(s.loc)) val += 4;
+      if (G.mode === "siege" && G.hq.includes(s.loc)) val += 4;
+      if (G.mode === "elim" && s.owner !== null && s.owner === G.target[p]) val += 2;
       let v;
       if (s.owner === null) v = val + 3 - 1.4*d;
       else {
-        const en = here(G,s.loc).filter(e => e.owner !== p);
+        const en = known ? here(G,s.loc).filter(e => e.owner !== p && visible(G,e,p)) : [];
         const estr = en.reduce((a,e) => a+e.force, 0)/10;
-        const act = s.active.filter(Boolean).length;
+        const act = known ? s.active.filter(Boolean).length : 0;
         v = val + 2.5*hunt + 0.5*act*hunt - 1.4*d - 1.0*estr/(0.3+hunt);
       }
       if (v > bvv){ best = s.loc; bvv = v; }
@@ -149,13 +165,11 @@ const AI = {
     }
     return best;
   },
-  pickEquip(G,g,p,pf){
-    const s = G.sec[g.loc], disc = s.owner === p ? siteSum(G,s,"ed") : 0;
-    const have = new Set(g.items.map(slotOf));
-    let best = null, bvv = 0; const spend = G.cash[p] - 6;
+  pickEquip(G,g,p,pf,spend){
+    let best = null, bvv = 0;
     for (const it of G.researched[p]){
       const d = ITEMS[it]; if (!canUse(g,it)) continue;
-      const cost = Math.floor(d.cos*(100-disc)/100);
+      const cost = itemCost(G,g,it);
       if (cost > spend || cost <= 0) continue;
       const cur = g.items.filter(x => slotOf(x) === slotOf(it));
       const curv = cur.length ? AI.itemValue(g,cur[0],pf) : 0;

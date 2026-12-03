@@ -36,6 +36,8 @@ def load_catalog():
         if "manifest" in f:
             continue
         for a in json.load(open(f, encoding="utf-8"))["assets"]:
+            if a["generation"].get("model") == "procedural":
+                continue
             o, p = a["output"], a["output"]["postprocess"]
             items.append(dict(id=a["id"], cat=a["category"], path=o["path"], w=o["width"], h=o["height"],
                               transparent=o["transparent_background"], colors=p.get("quantize_colors") or 16,

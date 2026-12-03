@@ -2,7 +2,7 @@
   "catalog_version": "1.0.0",
   "game": "Sector 8",
   "pipeline_note": "Z-Image Turbo est un modèle distillé : le negative_prompt est fourni pour compatibilité et peut être ignoré si le guidance est à 0. Génération conseillée en 1024x1024 puis réduction nearest-neighbor vers la taille finale, quantification de palette, détourage par couleur clé si transparent_background est vrai.",
-  "count": 155,
+  "count": 160,
   "assets": [
     {
       "id": "item_acid_blade",
@@ -5925,6 +5925,126 @@
         "priority": "high",
         "status": "pending",
         "existing_alternative": "bordure colorée OC[]"
+      }
+    },
+    {
+      "id": "district_ironworks",
+      "name": "Ironworks",
+      "category": "icon",
+      "subcategory": "district",
+      "description": "Emblème pixel art du district Ironworks.",
+      "generation": {
+        "model": "procedural",
+        "style_id": "chaos_dark_icon",
+        "source": "tools/district_emblems.py"
+      },
+      "output": {
+        "width": 64,
+        "height": 64,
+        "transparent_background": true,
+        "palette": "chaos_dark_industrial",
+        "path": "icon/district/district_ironworks.png",
+        "format": "png"
+      },
+      "metadata": {
+        "status": "ready",
+        "priority": "high"
+      }
+    },
+    {
+      "id": "district_golden_spire",
+      "name": "Golden Spire",
+      "category": "icon",
+      "subcategory": "district",
+      "description": "Emblème pixel art du district Golden Spire.",
+      "generation": {
+        "model": "procedural",
+        "style_id": "chaos_dark_icon",
+        "source": "tools/district_emblems.py"
+      },
+      "output": {
+        "width": 64,
+        "height": 64,
+        "transparent_background": true,
+        "palette": "chaos_dark",
+        "path": "icon/district/district_golden_spire.png",
+        "format": "png"
+      },
+      "metadata": {
+        "status": "ready",
+        "priority": "high"
+      }
+    },
+    {
+      "id": "district_neon_row",
+      "name": "Neon Row",
+      "category": "icon",
+      "subcategory": "district",
+      "description": "Emblème pixel art du district Neon Row.",
+      "generation": {
+        "model": "procedural",
+        "style_id": "chaos_dark_icon",
+        "source": "tools/district_emblems.py"
+      },
+      "output": {
+        "width": 64,
+        "height": 64,
+        "transparent_background": true,
+        "palette": "chaos_dark_neon",
+        "path": "icon/district/district_neon_row.png",
+        "format": "png"
+      },
+      "metadata": {
+        "status": "ready",
+        "priority": "high"
+      }
+    },
+    {
+      "id": "district_underbelly",
+      "name": "The Underbelly",
+      "category": "icon",
+      "subcategory": "district",
+      "description": "Emblème pixel art du district The Underbelly.",
+      "generation": {
+        "model": "procedural",
+        "style_id": "chaos_dark_icon",
+        "source": "tools/district_emblems.py"
+      },
+      "output": {
+        "width": 64,
+        "height": 64,
+        "transparent_background": true,
+        "palette": "chaos_dark_industrial",
+        "path": "icon/district/district_underbelly.png",
+        "format": "png"
+      },
+      "metadata": {
+        "status": "ready",
+        "priority": "high"
+      }
+    },
+    {
+      "id": "district_nexus",
+      "name": "Nexus",
+      "category": "icon",
+      "subcategory": "district",
+      "description": "Emblème pixel art du district Nexus.",
+      "generation": {
+        "model": "procedural",
+        "style_id": "chaos_dark_icon",
+        "source": "tools/district_emblems.py"
+      },
+      "output": {
+        "width": 64,
+        "height": 64,
+        "transparent_background": true,
+        "palette": "chaos_dark_clinical",
+        "path": "icon/district/district_nexus.png",
+        "format": "png"
+      },
+      "metadata": {
+        "status": "ready",
+        "priority": "high"
       }
     }
   ]
