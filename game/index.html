@@ -170,8 +170,7 @@ h3{font-size:16px;letter-spacing:.10em}
 .setup-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
 .setup-actions .hot{padding-inline:22px}
 .tabs{display:grid;gap:4px;margin-bottom:10px;padding-bottom:7px}
-.tab-group{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
-.secondary-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tab-group{display:flex;flex-wrap:wrap;gap:4px}
 .tabs button{display:flex;align-items:center;justify-content:center;gap:4px;background:#1a2226;border-color:#344650;color:var(--txt);padding-inline:3px;font-size:15px;letter-spacing:0;text-transform:none}
 .tabs button.on{background:#30302a;border-color:var(--gold);color:var(--ph)}
 .secondary-tabs button{min-height:27px;background:transparent;color:var(--dim);font-size:13px}
@@ -180,18 +179,20 @@ h3{font-size:16px;letter-spacing:.10em}
 .deck-heading h3{margin:0;padding:0;border:0;color:var(--ph)}
 .deck-heading button{min-height:26px;font-size:13px}
 .q{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.qc{width:100%;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;text-align:left;min-height:57px}
+.recruitment>.q{display:flex;flex-wrap:wrap;align-items:flex-start}
+.qc{width:fit-content;max-width:100%;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;text-align:left;min-height:57px}
 .recruit-info{display:flex;flex-direction:column;gap:2px;min-width:0}
 .recruit-info strong{font:600 17px/1 "Barlow Condensed","Arial Narrow",sans-serif;overflow-wrap:anywhere}
-.recruit-info .dim{font-size:12px}
+.recruit-info .dim,.recruit-upkeep{font-size:12px}
+.recruit-upkeep b{color:var(--gold);white-space:nowrap}
 .recruit-details{font-size:13px;margin-top:4px}
 .recruit-details summary{cursor:pointer;color:var(--dim)}
 .turn-controls{border-left:1px solid var(--line);padding-left:12px}
 .turn-tools,.turn-confirm{display:flex;gap:4px;flex-wrap:wrap}
-.turn-tools button{font-size:13px;flex:1}
+.turn-tools button{font-size:13px}
 .turn-confirm{margin-top:5px}
-.turn-confirm .hot{flex:1;font-size:16px}
-.order-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(126px,1fr));gap:5px;margin:6px 0}
+.turn-confirm .hot{font-size:16px}
+.order-actions{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
 .order-actions button{text-align:left}
 .order-actions button.on{box-shadow:inset 3px 0 var(--amb)}
 .modal h2,.modal .title{border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:8px}
@@ -204,7 +205,7 @@ h3{font-size:16px;letter-spacing:.10em}
 .command-strip .hot{margin-left:auto}
 .command-status{margin-inline:4px auto;font-size:13px}
 .recruit-tools{display:flex;gap:5px;flex-wrap:wrap}
-@media(max-width:570px){.command-strip{flex-wrap:wrap}.command-strip .hot{margin-left:0;flex:1}.command-status{margin-left:auto}}
+@media(max-width:570px){.command-strip{flex-wrap:wrap}.command-strip .hot{margin-left:0}.command-status{margin-left:auto}}
 </style>
 </head>
 <body>
@@ -529,7 +530,11 @@ function itemCost(G, g, it){
 function chaosDice(G, g){ return Math.max(0, g.force + G.P.chaos_base + G.P.chaos_cha * stat(G,g,"cha")); }
 function sectorCount(G,p){ let n=0; for (const s of G.sec) if (s.owner===p) n++; return n; }
 function gangCount(G,p){ return gl(G).filter(g=>g.owner===p).length; }
-function upkeepOf(G,p){ return gl(G).filter(g=>g.owner===p).reduce((a,g)=>{const u=GANGS[g.kind].upk; return a + (u>0 ? u*G.P.upkeep_mult : u);},0); }
+function gangUpkeep(G,kind){
+  const base = GANGS[kind].upk;
+  return base > 0 ? base*G.P.upkeep_mult : base;
+}
+function upkeepOf(G,p){ return gl(G).filter(g=>g.owner===p).reduce((sum,g)=>sum+gangUpkeep(G,g.kind),0); }
 function incomeOf(G,p){ let v=0; for (const s of G.sec) if (s.owner===p) v += sectorIncome(G,s,p); return v; }
 
 function giveXp(G, g, n){ if (g && n > 0) g.xp = (g.xp||0) + n; }
@@ -623,7 +628,7 @@ function step(G, human, AI){
     } else if (Number.isInteger(od.dismiss) && od.dismiss >= 0 && od.dismiss < G.queue[pi].length) G.queue[pi][od.dismiss] = drawGang(G);
   }
   // entretien
-  for (const g of gl(G)){ const u = GANGS[g.kind].upk; G.cash[g.owner] -= u > 0 ? u*P.upkeep_mult : u; }
+  for (const g of gl(G)) G.cash[g.owner] -= gangUpkeep(G,g.kind);
   for (const g of gl(G)) g.hide = false;
   for (const s of G.sec) s.snitch = 0;
   const gl0 = gl(G).filter(g => !g.isNew);
@@ -1693,7 +1698,8 @@ function botHTML(){
     const attack = g.com+Math.max(g.str+g.fig,g.mar);
     return `<button type="button" class="qc ${sel?"sel":""}" onclick="pickHire(${i})" aria-pressed="${!!sel}">
       ${face(k,OC[p],46)}<span class="recruit-info"><strong>${esc(nm(k))}</strong>
-      <span class="dim">Atq. ${attack} · Déf. ${g.def} · Tech. ${g.tec} · Ent. ${g.upk}</span>
+      <span class="dim">Atq. ${attack} · Déf. ${g.def} · Tech. ${g.tec}</span>
+      <span class="recruit-upkeep">Entretien · <b>${fmt(gangUpkeep(G,k))} ¤/tour</b></span>
       ${sel?`<span class="amb">Prévu en ${sid(loc)}</span>`:""}</span><b class="${afford?"amb":"red"}">¤${cost}</b></button>`;
   }).join("");
   return `<div class="panel command-deck">

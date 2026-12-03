@@ -309,7 +309,11 @@ function itemCost(G, g, it){
 function chaosDice(G, g){ return Math.max(0, g.force + G.P.chaos_base + G.P.chaos_cha * stat(G,g,"cha")); }
 function sectorCount(G,p){ let n=0; for (const s of G.sec) if (s.owner===p) n++; return n; }
 function gangCount(G,p){ return gl(G).filter(g=>g.owner===p).length; }
-function upkeepOf(G,p){ return gl(G).filter(g=>g.owner===p).reduce((a,g)=>{const u=GANGS[g.kind].upk; return a + (u>0 ? u*G.P.upkeep_mult : u);},0); }
+function gangUpkeep(G,kind){
+  const base = GANGS[kind].upk;
+  return base > 0 ? base*G.P.upkeep_mult : base;
+}
+function upkeepOf(G,p){ return gl(G).filter(g=>g.owner===p).reduce((sum,g)=>sum+gangUpkeep(G,g.kind),0); }
 function incomeOf(G,p){ let v=0; for (const s of G.sec) if (s.owner===p) v += sectorIncome(G,s,p); return v; }
 
 function giveXp(G, g, n){ if (g && n > 0) g.xp = (g.xp||0) + n; }
@@ -403,7 +407,7 @@ function step(G, human, AI){
     } else if (Number.isInteger(od.dismiss) && od.dismiss >= 0 && od.dismiss < G.queue[pi].length) G.queue[pi][od.dismiss] = drawGang(G);
   }
   // entretien
-  for (const g of gl(G)){ const u = GANGS[g.kind].upk; G.cash[g.owner] -= u > 0 ? u*P.upkeep_mult : u; }
+  for (const g of gl(G)) G.cash[g.owner] -= gangUpkeep(G,g.kind);
   for (const g of gl(G)) g.hide = false;
   for (const s of G.sec) s.snitch = 0;
   const gl0 = gl(G).filter(g => !g.isNew);
