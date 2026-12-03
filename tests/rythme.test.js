@@ -1,0 +1,43 @@
+const {test} = require("node:test");
+const assert = require("node:assert/strict");
+const {loadGame} = require("../tools/balance-lab");
+const E = loadGame();
+const mk = () => E.newGame({seed:7,human:0,factions:[0,1,2,3,4,5],profiles:Array(6).fill("balanced"),mode:"dom",map:"cairo"});
+const own = (G,p) => E.gl(G).filter(g => g.owner===p);
+
+test("une armure à mouvement 3 atteint une case à 3 pas, une unité normale non", () => {
+  const G = mk(); const g = own(G,0)[0]; g.isNew = false;
+  const far = G.sec.find(s => E.buildTopo(G.map).dist[g.loc][s.loc] === 3).loc;
+  g.items = ["BATTLE SUIT"]; E.step(G,{gangs:{[g.id]:["move",far]}},E.AI);
+  assert.equal(G.gangs[g.id].loc, far);
+  const H = mk(); const h = own(H,0)[0]; h.isNew = false; const f2 = H.sec.find(s => E.buildTopo(H.map).dist[h.loc][s.loc] === 3).loc;
+  E.step(H,{gangs:{[h.id]:["move",f2]}},E.AI);
+  assert.equal(H.gangs[h.id].loc, h.loc);
+});
+
+test("un joueur sans secteur est éliminé même avec des unités", () => {
+  const G = mk();
+  for (const s of G.sec) if (s.owner === 1) { s.owner = null; s.cops = 3; }
+  E.step(G,null,E.AI);
+  assert.equal(G.alive[1], false);
+  assert.equal(own(G,1).length, 0);
+});
+
+test("seuil de blessure : paramètre exposé et amplificateurs marqués", () => {
+  assert.equal(E.ITEMS["BATTLE SUIT"].mov, 3);
+  assert.ok(E.ITEMS["EMPATHIC ENHANCER"].dbl && E.ITEMS["BODY STABILIZER"].dbl);
+  assert.equal(mk().P.wound_death, 0.5);
+});
+
+test("double attaque : deux jets, une seule riposte ; blessure sous 50 % = mort", () => {
+  const G = mk(); const a = own(G,0)[0], t = own(G,1)[0];
+  a.isNew = false; t.isNew = false; t.loc = a.loc; t.hide = false;
+  a.items = ["BODY STABILIZER"]; a.force = 10; t.force = 9;
+  E.step(G,{gangs:{[a.id]:["attack",t.id]}},E.AI);
+  const recs = G.combats.filter(c => c.att === a.id && c.tgt === t.id);
+  assert.equal(recs.length, 2);
+  assert.equal(recs.filter(c => c.second).length, 1);
+  assert.ok(G.combats.filter(c => c.retal).length <= 1);
+  const T = G.gangs[t.id];
+  if (T) assert.ok(T.force >= 5 || recs.every(c => c.dmg === 0));
+});

@@ -475,7 +475,7 @@ function nextIdle(){
 
 function mapSVG(){
   const [W,Hh] = TOPO.size, tg = new Set();
-  if (UI.move && UI.gsel && G.gangs[UI.gsel]) for (const n of TOPO.adj[G.gangs[UI.gsel].loc]) tg.add(n);
+  if (UI.move && UI.gsel && G.gangs[UI.gsel]) for (let n=0;n<TOPO.adj.length;n++) if (n!==G.gangs[UI.gsel].loc && cheb(G.gangs[UI.gsel].loc,n) <= moveRange(G.gangs[UI.gsel])) tg.add(n);
   const order = [...Array(64).keys()].sort((a,b) => (UI.sel===a)-(UI.sel===b) || tg.has(a)-tg.has(b));
   let h = `<div class="mapw"><svg class="cairo" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="xMidYMid meet"><defs><pattern id="cop" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="10" fill="rgba(216,96,76,.28)"/></pattern></defs>`;
   for (const loc of order){
@@ -504,7 +504,7 @@ function mapHTML(){
   if (TOPO.kind === "cairo") return mapSVG();
   let h = `<div class="mapw"><div class="grid"><div class="hd"></div>${[...COLS].map(c=>`<div class="hd">${c}</div>`).join("")}`;
   const tg = new Set();
-  if (UI.move && UI.gsel && G.gangs[UI.gsel]) for (const n of TOPO.adj[G.gangs[UI.gsel].loc]) tg.add(n);
+  if (UI.move && UI.gsel && G.gangs[UI.gsel]) for (let n=0;n<TOPO.adj.length;n++) if (n!==G.gangs[UI.gsel].loc && cheb(G.gangs[UI.gsel].loc,n) <= moveRange(G.gangs[UI.gsel])) tg.add(n);
   for (let r=0;r<8;r++){
     h += `<div class="hd">${r+1}</div>`;
     for (let c=0;c<8;c++){
@@ -526,7 +526,7 @@ function mapHTML(){
 function clickCell(loc){
   if (UI.move && UI.gsel){
     const g = G.gangs[UI.gsel];
-    if (g && cheb(g.loc, loc) === 1){ UI.note = ""; setOrder(g.id, ["move", loc]); return; }
+    if (g && loc !== g.loc && cheb(g.loc, loc) <= moveRange(g)){ UI.note = ""; setOrder(g.id, ["move", loc]); return; }
     UI.move = false; UI.note = ""; UI.gpop = null;
   }
   if (UI.hq !== null){ // recrutement : choisir le secteur
@@ -705,6 +705,7 @@ function sectorHTML(){
   h += `<h3>Sites</h3><table><tr><th>Site</th><th>Résist.</th><th>Effets</th><th></th></tr>` + s.sites.map((n,i)=>{
     const d = SITES[n]; const eff = [];
     for (const st of Object.keys(STAT_LONG)) if (d[st]) eff.push(`${STAT_FR[st]} ${d[st]>0?"+":""}${d[st]}`);
+    if (d.mov) eff.push(`Mouvement ${d.mov} cases`); if (d.dbl) eff.push("Double attaque");
     if (d.sup) eff.push(`Soutien ${d.sup>0?"+":""}${d.sup}`); if (d.tol) eff.push(`Tolérance ${d.tol>0?"+":""}${d.tol}`);
     if (d.cas) eff.push(`Cash ${d.cas>0?"+":""}${d.cas}`); if (d.ed) eff.push(`Équip. −${d.ed}%`); if (d.tl) eff.push(`Labo niv. ${d.tl}`);
     const stt = s.active[i] ? `<span class="ph">contrôlé</span>` : (s.owner===p ? `${s.prog[i]}/${d.resist}` : `<span class="dim">${d.resist||"—"}</span>`);
@@ -991,7 +992,7 @@ function treeSVG(){
 function treeDetail(){
   const it = UI.treeSel; if (!it || !ITEMS[it]) return '<div class="dim" style="margin-top:6px">Cliquez un objet pour voir ses détails.</div>';
   const d = ITEMS[it], st = itemState(it), p = me();
-  const eff = Object.keys(STAT_LONG).filter(k => d[k]).map(k => `${STAT_LONG[k]} ${d[k]>0?"+":""}${d[k]}`).join(" · ");
+  const eff = Object.keys(STAT_LONG).filter(k => d[k]).map(k => `${STAT_LONG[k]} ${d[k]>0?"+":""}${d[k]}`).concat(d.mov ? ["Mouvement : "+d.mov+" cases par tour"] : [], d.dbl ? ["Double attaque (une seule riposte)"] : []).join(" · ");
   const cands = myGangs().filter(g => !g.isNew && stat(G,g,"res")>0 && canResearch(G,g,it));
   const who = st==="done" ? "" : cands.map(g => { const o = UI.pend.gangs[g.id], here = o && o[0]==="research" && o[1]===it; const busy = o && !here;
     return `<div class="row" style="justify-content:space-between;margin-top:3px"><span><b>${esc(nm(g.kind))}</b> <span class="dim">${sid(g.loc)} · N${g.lvl||1} · Rech ${researchDice(G,g)} dés${busy?" · ordre : "+esc(orderLabel(o)):""}</span></span><button class="${here?"on":"hot"}" ${here?"disabled":""} title="Assigne ce squad à la recherche de ${esc(it)} pour ce tour" onclick="assignResearch(${g.id},'${it.replace(/'/g,"\\'")}')">${here?"✔ assigné":busy?"Remplacer l'ordre":"Assigner"}</button></div>`; }).join("");
@@ -1064,7 +1065,7 @@ function combatCard(c){
   const ca = OC[c.attOwner], ct = OC[c.tgtOwner];
   const arme = c.w ? esc(c.w) : "mains nues";
   return `<div class="cb ${c.retal?"ret":""}">
-   <div class="row" style="justify-content:space-between"><div>${c.retal?(ic("status_retaliation",20)||"↩")+" <span class='amb'>Riposte</span> · ":""}<b style="color:${ca}">${esc(nm(c.attName))}</b> <span class="dim">N${c.lvA||1} · ${esc(G.names[c.attOwner])} · ${sid(c.loc)}</span> → <b style="color:${ct}">${esc(nm(c.tgtName))}</b> <span class="dim">(${esc(G.names[c.tgtOwner])})</span></div>
+   <div class="row" style="justify-content:space-between"><div>${c.retal?(ic("status_retaliation",20)||"↩")+" <span class='amb'>Riposte</span> · ":""}${c.second?"<span class='amb'>2e attaque</span> · ":""}<b style="color:${ca}">${esc(nm(c.attName))}</b> <span class="dim">N${c.lvA||1} · ${esc(G.names[c.attOwner])} · ${sid(c.loc)}</span> → <b style="color:${ct}">${esc(nm(c.tgtName))}</b> <span class="dim">(${esc(G.names[c.tgtOwner])})</span></div>
    <div class="mono">${c.dmg>0?`<b class="red">−${c.dmg} Force</b>`:'<span class="dim">aucun dégât</span>'}${c.killed?` <b class="red ib">${ic("status_destroyed",22)||"☠"} détruit</b>`:""}</div></div>
    <div class="mono dim" style="font-size:12px;margin:3px 0">Attaque ${c.atk} (${arme}) + Force ${c.force} − Défense adverse ${c.df} = <b>${c.dice} dés</b> · 1 chance sur 3 par dé · attendu ≈ ${(c.dice/3).toFixed(1)} · obtenu <b class="${c.dmg>=c.dice/3?"red":""}">${c.dmg}</b></div>
    <div>${diceHTML(c.dice, c.dmg)} <span class="mono dim" style="font-size:12px">Force de la cible : ${c.tf0} → ${c.tf1}</span></div></div>`;

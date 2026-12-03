@@ -60,7 +60,7 @@ const AI = {
         else if (g.force < 5 && s.owner === p && healAmount(G,g) >= 3) o = ["heal"];
         else if (bvv < 0.5){
           const near = mysec.filter(t => t.loc !== loc && cheb(loc,t.loc) <= 2);
-          if (near.length){ const t = near.reduce((a,b) => cheb(loc,b.loc) < cheb(loc,a.loc) ? b : a); o = ["move", AI.stepToward(loc,t.loc)]; }
+          if (near.length){ const t = near.reduce((a,b) => cheb(loc,b.loc) < cheb(loc,a.loc) ? b : a); o = ["move", AI.stepToward(loc,t.loc,moveRange(g))]; }
           else o = ["hide"];
         }
       }
@@ -68,12 +68,12 @@ const AI = {
         if (s.owner === p && healAmount(G,g) >= 2) o = ["heal"];
         else {
           const hs = mysec.filter(t => t.sites.some((n,i) => SITES[n].hel >= 3 && t.active[i]));
-          if (hs.length){ const t = hs.reduce((a,b) => cheb(loc,b.loc) < cheb(loc,a.loc) ? b : a); o = t.loc !== loc ? ["move", AI.stepToward(loc,t.loc)] : ["heal"]; }
+          if (hs.length){ const t = hs.reduce((a,b) => cheb(loc,b.loc) < cheb(loc,a.loc) ? b : a); o = t.loc !== loc ? ["move", AI.stepToward(loc,t.loc,moveRange(g))] : ["heal"]; }
         }
       }
       if (!o && explorers.has(g.id)){
         if (s.owner !== p && s.cops === 0) o = ["control"];
-        else { const t = AI.pickTarget(G,g,p,pf); if (t != null && t !== loc) o = ["move", AI.stepToward(loc,t)]; }
+        else { const t = AI.pickTarget(G,g,p,pf); if (t != null && t !== loc) o = ["move", AI.stepToward(loc,t,moveRange(g))]; }
       }
       if (!o && s.owner === p){
         if ((infc[loc]||0) < 2){
@@ -97,10 +97,10 @@ const AI = {
         if (!o && G.r() < pf.equip){ const it = AI.pickEquip(G,g,p,pf,spend); if (it){ spend -= itemCost(G,g,it); o = ["equip", it]; } }
       } else if (!o){
         if (s.cops === 0) o = ["control"];
-        else { const t = AI.pickTarget(G,g,p,pf); o = t != null ? ["move", AI.stepToward(loc,t)] : ["hide"]; }
+        else { const t = AI.pickTarget(G,g,p,pf); o = t != null ? ["move", AI.stepToward(loc,t,moveRange(g))] : ["hide"]; }
       }
       if (!o){
-        if (G.r() < pf.spread || allies.length > 3){ const t = AI.pickTarget(G,g,p,pf); if (t != null && t !== loc) o = ["move", AI.stepToward(loc,t)]; }
+        if (G.r() < pf.spread || allies.length > 3){ const t = AI.pickTarget(G,g,p,pf); if (t != null && t !== loc) o = ["move", AI.stepToward(loc,t,moveRange(g))]; }
         if (!o){
           const ex = chaosDice(G,g)/3;
           if (s.owner === p && ex > 0.5 && (budget[loc]||0) >= ex){ o = ["chaos"]; budget[loc] -= ex; }
@@ -126,9 +126,11 @@ const AI = {
     const raw = wf*fight/4 + we*eco/2.5 + wc*ctr/2 + wr*res/2 + ws*stl/4 + wh*g.hel/3;
     return raw - (g.hir + 8*g.upk)/14;
   },
-  stepToward(a,b){ if (a===b) return a; let best=a, bd=1e9; for (const n of TOPO.adj[a]) if (TOPO.dist[n][b] < bd){ bd = TOPO.dist[n][b]; best = n; } return best; },
+  stepToward(a,b,r){ r = r||1; if (a===b) return a; let best=a, bd=TOPO.dist[a][b]; for (let n=0;n<TOPO.adj.length;n++) if (TOPO.dist[a][n] <= r && TOPO.dist[n][b] < bd){ bd = TOPO.dist[n][b]; best = n; } return best; },
+  stepToward1(a,b){ if (a===b) return a; let best=a, bd=1e9; for (const n of TOPO.adj[a]) if (TOPO.dist[n][b] < bd){ bd = TOPO.dist[n][b]; best = n; } return best; },
   pickTarget(G,g,p,pf){
-    let best = null, bvv = -1e9; const hunt = pf.hunt != null ? pf.hunt : 0.2;
+    let best = null, bvv = -1e9; let hunt = pf.hunt != null ? pf.hunt : 0.2;
+    if (sectorCount(G,p) >= G.P.snowball_sec) hunt = Math.max(hunt, 0.7); // emballement : le dominant écrase ses voisins
     for (const s of G.sec){
       if (s.owner === p || s.cops > 0) continue;
       const d = cheb(g.loc, s.loc); if (d > 6) continue;
@@ -147,7 +149,8 @@ const AI = {
         const en = known ? here(G,s.loc).filter(e => e.owner !== p && visible(G,e,p)) : [];
         const estr = en.reduce((a,e) => a+e.force, 0)/10;
         const act = known ? s.active.filter(Boolean).length : 0;
-        v = val + 2.5*hunt + 0.5*act*hunt - 1.4*d - 1.0*estr/(0.3+hunt);
+        const left = sectorCount(G,s.owner), fin = G.alive[s.owner] && left <= 3 ? (4 - left)*1.5 : 0; // achever un rival : plus de case = éliminé
+        v = val + 2.5*hunt + 0.5*act*hunt - 1.4*d - 1.0*estr/(0.3+hunt) + fin;
       }
       if (v > bvv){ best = s.loc; bvv = v; }
     }

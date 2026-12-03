@@ -122,3 +122,4 @@ test("equipment charges the quoted stacked price and district synergy requires t
   delete s.district;
   assert.equal(withSynergy,E.sectorIncome(G,s,0)+1);
 });
+

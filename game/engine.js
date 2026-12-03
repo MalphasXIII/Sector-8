@@ -26,6 +26,7 @@ const CLASS_NAMES = ["Haut-quartier","Quartier aisé","Banlieue moyenne","Quarti
 const CLASS_CODES = ["UP","UM","MI","LM","LO"];
 const COLS = "ABCDEFGH";
 const P0 = {
+  wound_death: 0.5, snowball_sec: 14,
   p: 1/3, start_cash: 20, turns: 52,
   chaos_base: 3, chaos_cha: 2,
   class_w: [0.10,0.20,0.40,0.20,0.10],
@@ -272,6 +273,8 @@ function atkInfo(G, g){
   if (ran){ const sk = stat(G,g,"ran"), c = com - cm; if (c+sk > best.val) best = {val:c+sk, w:ran, sk, com:c, lab:"Tir"}; }
   return best;
 }
+function moveRange(g){ let m = 1; for (const it of g.items) m = Math.max(m, ITEMS[it].mov||1); return m; }
+function dblAtk(g){ return g.items.some(it => ITEMS[it].dbl); }
 function weapon(g){ return g.items.find(it => ITEMS[it].typ <= 2); }
 function atk(G, g){ return atkInfo(G,g).val; }
 function tol(G, s){ return G.P.class_tol[s.cls] + (district(s)?.tolerance ?? 0) + siteSum(G,s,"tol") + s.bribe - s.snitch; }
@@ -424,7 +427,7 @@ function step(G, human, AI){
     }
   }
   for (const g of og){
-    if (g.order[0] === "move" && TOPO.adj[g.loc].includes(g.order[1])) g.loc = g.order[1];
+    if (g.order[0] === "move" && Number.isInteger(g.order[1]) && g.order[1] >= 0 && g.order[1] < TOPO.adj.length && g.order[1] !== g.loc && TOPO.dist[g.loc][g.order[1]] <= moveRange(g)) g.loc = g.order[1];
     else if (g.order[0] === "hide") g.hide = true;
   }
   // combats
@@ -439,6 +442,7 @@ function step(G, human, AI){
     }
     const ai = atkInfo(G,a), df = stat(G,t,"def"), nn = Math.max(0, ai.val + a.force - df);
     pend.push([t.id, bv(G,nn), a.id, nn, {atk:ai.val, w:ai.w, df, retal:false}]);
+    if (dblAtk(a)) pend.push([t.id, bv(G,nn), a.id, nn, {atk:ai.val, w:ai.w, df, retal:false, second:true}]);
   }
   const retal = new Set();
   for (const [tid,d,aid] of pend.slice()){
@@ -457,11 +461,11 @@ function step(G, human, AI){
     dmg[tid] = (dmg[tid]||0) + d;
     if (d > 0 && G.gangs[aid]){ hitter[tid] = G.gangs[aid].owner; (hitters[tid] = hitters[tid]||new Set()).add(G.gangs[aid].owner); }
     const A = G.gangs[aid], T = G.gangs[tid];
-    if (A && T){ const rec = {loc:A.loc, att:aid, tgt:tid, attName:A.kind, tgtName:T.kind, attOwner:A.owner, tgtOwner:T.owner, dice:nn, dmg:d, atk:info.atk, w:info.w, force:A.force, df:info.df, retal:info.retal, tf0:f0[tid], lvA:A.lvl||1}; G.combats.push(rec); crec.push(rec); giveXp(G, A, d); }
+    if (A && T){ const rec = {loc:A.loc, att:aid, tgt:tid, attName:A.kind, tgtName:T.kind, attOwner:A.owner, tgtOwner:T.owner, dice:nn, dmg:d, atk:info.atk, w:info.w, force:A.force, df:info.df, retal:info.retal, second:!!info.second, tf0:f0[tid], lvA:A.lvl||1}; G.combats.push(rec); crec.push(rec); giveXp(G, A, d); }
   }
   for (const gid in dmg){ const g = G.gangs[gid]; if (g) g.force -= dmg[gid]; }
   for (const rec of crec){ const T = G.gangs[rec.tgt]; rec.tf1 = T ? Math.max(0, T.force) : 0; }
-  for (const gid of Object.keys(G.gangs).filter(i => G.gangs[i].force <= 0)){
+  for (const gid of Object.keys(G.gangs).filter(i => G.gangs[i].force <= 0 || (i in dmg && dmg[i] > 0 && G.gangs[i].force < P.wound_death*10))){
     const g = G.gangs[gid];
     if (gid in hitter && P.loot_frac > 0){ const l = Math.floor(GANGS[g.kind].hir*P.loot_frac); G.cash[hitter[gid]] += l; }
     for (const rec of crec) if (rec.tgt === +gid) rec.killed = true;
@@ -551,8 +555,9 @@ function step(G, human, AI){
   for (const p of Object.keys(G.explored)) for (const g of gl(G)) if (g.owner === +p) G.explored[p].add(g.loc);
   for (const s of G.sec) if (s.owner !== null) G.explored[s.owner].add(s.loc);
   // élimination
-  for (let p=0;p<n;p++) if (G.alive[p] && !gl(G).some(g => g.owner===p)){
+  for (let p=0;p<n;p++) if (G.alive[p] && (!gl(G).some(g => g.owner===p) || sectorCount(G,p) === 0)){
     G.alive[p] = false;
+    for (const g of gl(G)) if (g.owner===p) delete G.gangs[g.id];
     for (const s of G.sec) if (s.owner===p) setOwner(G, s, null);
     ev(G,"elim",`${pname(G,p)} EST ÉLIMINÉ`, G.hq[p], [p]);
   }
