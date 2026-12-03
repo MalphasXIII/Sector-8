@@ -435,13 +435,18 @@ function step(G, human, AI){
   }
   // combats
   const attacks = og.filter(g => g.order[0]==="attack" && g.id in G.gangs).map(g => [g, G.gangs[g.order[1]]]);
-  const valid = attacks.filter(([a,t]) => t && t.loc === a.loc && t.owner !== a.owner);
   const pend = [];
-  for (const [a,t] of valid){
+  for (const [a,t] of attacks){
+    const record = (reason, targetVisible = true) => G.combats.push({
+      loc:a.loc, att:a.id, tgt:t?.id, attName:a.kind, tgtName:targetVisible ? t?.kind : null,
+      attOwner:a.owner, tgtOwner:t?.owner, reason,
+    });
+    if (!t || t.owner === a.owner){ record("unavailable"); continue; }
+    if (t.loc !== a.loc){ record("moved", false); continue; }
     G.stat.attacks++;
     if (t.hide){
       const hp = Math.min(0.85, Math.max(0.15, 0.5 + 0.05*(stlEff(G,t) - bestDet(G,a.loc,a.owner))));
-      if (G.r() < hp){ ev(G,"miss",`${a.kind} (${pname(G,a.owner)}) ne trouve pas ${t.kind} (${pname(G,t.owner)}) en ${sid(a.loc)}`, a.loc, [a.owner,t.owner]); continue; }
+      if (G.r() < hp){ record("hidden"); continue; }
     }
     const ai = atkInfo(G,a), df = stat(G,t,"def"), nn = Math.max(0, ai.val + a.force - df);
     pend.push([t.id, bv(G,nn), a.id, nn, {atk:ai.val, w:ai.w, df, retal:false}]);

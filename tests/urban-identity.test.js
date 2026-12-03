@@ -131,3 +131,27 @@ test("Nexus adds one support point to the score of its controller",()=>{
   s.district=E.DISTRICTS.findIndex(d=>d.name==="Nexus");
   assert.equal(E.scores(G).sup[0],before+1);
 });
+
+test("the turn accounts for all 20 attack orders even if only four can roll",()=>{
+  const G=fresh({players:2,map:"square"}), loc=27, away=28;
+  const kind=E.gl(G)[0].kind;
+  const gangs={}, rivalOrders={};
+  G.r=()=>0;
+  for(let i=0;i<20;i++){
+    E.addGang(G,0,kind,loc,10);
+    const attacker=E.gl(G).at(-1);
+    attacker.isNew=false;
+    E.addGang(G,1,kind,loc,10);
+    const target=E.gl(G).at(-1);
+    target.isNew=false;
+    gangs[attacker.id]=["attack",i===19 ? -1 : target.id];
+    rivalOrders[target.id]=i<4 ? ["heal"] : i<16 ? ["move",away] : ["hide"];
+  }
+  E.step(G,{gangs},{decide:()=>({gangs:rivalOrders})});
+  const attacks=G.combats.filter(c=>c.attOwner===0&&!c.retal);
+  assert.equal(attacks.length,20);
+  assert.equal(attacks.filter(c=>!c.reason).length,4);
+  assert.equal(attacks.filter(c=>c.reason==="moved").length,12);
+  assert.equal(attacks.filter(c=>c.reason==="hidden").length,3);
+  assert.equal(attacks.filter(c=>c.reason==="unavailable").length,1);
+});
