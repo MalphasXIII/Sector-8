@@ -121,11 +121,11 @@ const OVERLORD_RULES = [
   {name:"Vantablack", art:"vantablack", title:"Furtivité", rule:"Furtivité +2 · influence −15 %", story:"Ses patrouilles empruntent les tunnels condamnés de la ville.", stealth:2, influence:.85},
 ];
 const DISTRICTS = [
-  {name:"Ironworks", art:"ironworks", color:"#bf805c", rule:"Équipement −15 %", equip:.85, sites:["FACTORY","WASTE INCINERATOR","PARKING LOT"]},
+  {name:"Ironworks", art:"ironworks", color:"#bf805c", rule:"Équipement −20 %", equip:.80, sites:["FACTORY","WASTE INCINERATOR","PARKING LOT"]},
   {name:"Golden Spire", art:"golden_spire", color:"#d0af64", rule:"Revenus +5 % · tolérance −3", income:1.05, tolerance:-3, sites:["CORPORATE TOWERS","OFFICES","CONDOS"]},
   {name:"Neon Row", art:"neon_row", color:"#cc81bc", rule:"Influence +10 %", influence:1.10, sites:["CASINO","BAR/DANCE CLUB","ARENA"]},
-  {name:"The Underbelly", art:"underbelly", color:"#8eac8a", rule:"Recrutement −20 % · revenus −20 % · tolérance +3", hire:.80, income:.80, tolerance:3, sites:["BACK ALLEY NETWORK","HOUSING","CLINIC"]},
-  {name:"Nexus", art:"nexus", color:"#72bdcf", rule:"Recherche +25 % · +1 dé de recherche · soutien +1", research:1.25, researchFlat:1, support:1, sites:["RESEARCH LAB","SCIENCE CENTER"]},
+  {name:"The Underbelly", art:"underbelly", color:"#8eac8a", rule:"Recrutement −20 % · revenus −15 % · tolérance +3", hire:.80, income:.85, tolerance:3, sites:["BACK ALLEY NETWORK","HOUSING","CLINIC"]},
+  {name:"Nexus", art:"nexus", color:"#72bdcf", rule:"Recherche +25 % · +1 dé de recherche · soutien +1 · revenus +5 %", research:1.25, researchFlat:1, support:1, income:1.05, sites:["RESEARCH LAB","SCIENCE CENTER"]},
 ];
 const district = s => DISTRICTS[s?.district];
 const faction = (G,p) => OVERLORD_RULES[G.factions?.[p]];

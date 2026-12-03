@@ -17,11 +17,11 @@ L’Overlord sélectionné occupe le siège du joueur. Les IA prennent les autre
 
 | District | Règles locales | Sites caractéristiques |
 | --- | --- | --- |
-| Ironworks | Équipement −15 % | Usine, incinérateur, parking |
+| Ironworks | Équipement −20 % | Usine, incinérateur, parking |
 | Golden Spire | Revenu passif +5 %, tolérance −3 | Tours, bureaux, copropriétés |
 | Neon Row | Dés d’influence +10 % | Casino, club, arène |
-| The Underbelly | Recrutement −20 %, revenu passif −20 %, tolérance +3 | Ruelle, logement, clinique |
-| Nexus | Dés de recherche +25 %, +1 dé de recherche, soutien +1 | Laboratoire, centre scientifique |
+| The Underbelly | Recrutement −20 %, revenu passif −15 %, tolérance +3 | Ruelle, logement, clinique |
+| Nexus | Dés de recherche +25 %, +1 dé de recherche, soutien +1, revenus +5 % | Laboratoire, centre scientifique |
 
 Chaque secteur reçoit un site caractéristique. Deux sites caractéristiques actifs dans le même secteur ajoutent 1 ¤ au revenu de base avant les multiplicateurs. Les districts forment des zones contiguës sur le graphe de chaque carte. La classe sociale continue de définir le multiplicateur de Chaos et la tolérance de base.
 
@@ -116,3 +116,11 @@ Les 240 graines 8000 à 8239 ont été rejouées avec Golden Spire à +5 % au li
 Golden Spire passe de 84/330 victoires (25,45 %) à 79/330 (23,94 %) et reste le meilleur quartier de départ. L’écart entre le meilleur et le moins bon quartier passe de 16,92 à 13,04 points. Sur les paires de parties, Golden Spire perd 28 victoires et en gagne 23.
 
 [Résultats agrégés du test Golden Spire](balance-golden-spire-240.json)
+
+## Renfort des trois quartiers les moins performants
+
+Les 240 graines 8000 à 8239 ont été rejouées avec un bonus de revenus de +5 % à Nexus, une remise d’équipement de 20 % à Ironworks (15 % auparavant) et une pénalité de revenus de 15 % à The Underbelly (20 % auparavant). La référence est la version où Golden Spire rapporte +5 %.
+
+L’écart entre le meilleur et le moins bon quartier de départ passe de 13,04 à 9,80 points. Nexus passe de 23 à 26 victoires sur 211 départs, Ironworks de 45 à 53 sur 407 et The Underbelly de 41 à 36 sur 235. Les trois modifications sont testées ensemble.
+
+[Résultats agrégés par quartier et par mode](balance-three-districts-240.json)
