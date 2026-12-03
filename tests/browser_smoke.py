@@ -19,11 +19,23 @@ with sync_playwright() as pw:
             page.screenshot(path="/tmp/sector-setup.png")
         page.locator(f'input[name=overlord][value="{faction}"]').check()
         page.select_option("#s_map","square" if faction % 2 else "cairo")
-        page.get_by_role("button", name="LANCER", exact=True).click()
+        page.get_by_role("button", name="Lancer la partie", exact=True).click()
         assert page.evaluate("G.factions[0]") == faction
         assert page.locator(".district-key span").count() == 5
         assert page.locator("#side .district").count() == 1
         assert page.evaluate("DISTRICTS.every(d=>SPR['district_'+d.art])")
+        assert page.evaluate("document.fonts.ready.then(() => document.fonts.check('600 18px Barlow'))")
+        compact_height = page.locator(".mapw").bounding_box()["height"]
+        page.locator('#bot button[aria-expanded="false"]').click()
+        assert page.locator(".qc").count() == 3
+        assert page.locator(".mapw").bounding_box()["height"] < compact_height
+        if faction == 0:
+            page.locator(".recruit-details summary").click()
+            assert page.locator(".recruit-details .sg").first.is_visible()
+            page.screenshot(path="/tmp/sector-deck.png")
+        page.get_by_role("button", name="Réduire").click()
+        assert page.locator(".qc").count() == 0
+        assert abs(page.locator(".mapw").bounding_box()["height"]-compact_height) < 1
         if faction in (0,1):
             page.screenshot(path=f"/tmp/sector-map-{faction}.png")
         for tab in ["gangs","arsenal","tree","rank","log"]:
@@ -52,5 +64,12 @@ with sync_playwright() as pw:
     assert "VOUS RÉGNEZ SUR LES RUINES" in page.locator("#modal").inner_text()
     page.evaluate("G.over=null; G.alive[0]=false; checkVictory(G); render()")
     assert "VOUS ÊTES MORT" in page.locator("#modal").inner_text()
+    page.set_viewport_size({"width":390,"height":844})
+    page.goto(url)
+    page.get_by_role("button",name="Lancer la partie",exact=True).click()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator('#bot button[aria-expanded="false"]').click()
+    assert page.locator(".qc").count() == 3
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors, errors
     print("Chromium hors ligne : six factions, deux cartes, onglets, tours et sauvegardes modernes et anciennes OK")

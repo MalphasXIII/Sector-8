@@ -4,7 +4,18 @@ cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 python3 - <<'P'
 t=open('ui.html').read()
 d=open('data.min.json').read()
+import base64
 import json
+from pathlib import Path
+
+faces = [("Barlow","barlow",400),("Barlow","barlow",600),
+         ("Barlow Condensed","barlow-condensed",600)]
+fonts = []
+for family, filename, weight in faces:
+    encoded = base64.b64encode(Path(f'fonts/{filename}-{weight}.woff2').read_bytes()).decode()
+    fonts.append(f'@font-face{{font-family:"{family}";font-weight:{weight};font-display:swap;'
+                 f'src:url(data:font/woff2;base64,{encoded}) format("woff2")}}')
+t = t.replace('/*FONTS*/','\n'.join(fonts))
 D=json.loads(d)
 N=json.load(open('names.json'))
 D['gangs']={N[k]:v for k,v in D['gangs'].items()}

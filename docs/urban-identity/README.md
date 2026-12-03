@@ -67,3 +67,9 @@ La campagne de 48 parties couvre deux cartes, quatre modes chronométrés et les
 | Vantablack | 9 | 18,75 % |
 
 Golden Spire affiche 18 victoires sur 73 départs, contre 4 sur 39 pour Nexus. L’avantage observé peut tenir au mode de victoire, au profil IA, aux sites ou à la position. La campagne utilise des parties chronométrées et aucun test d’équilibrage humain n’a été réalisé. Les modes à objectif immédiat sont couverts par des tests ciblés du moteur.
+
+## Interface de commandement
+
+Les polices Barlow et Barlow Condensed sont embarquées dans le HTML. La barre inférieure démarre repliée. Le recrutement s’ouvre depuis la barre, avec les statistiques détaillées dans un volet. Le prochain gang inactif et la fin du tour restent accessibles en mode compact.
+
+[Barre repliée](barre-repliee.png) · [Barre déployée](barre-deployee.png)
