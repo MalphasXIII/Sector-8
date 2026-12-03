@@ -132,7 +132,7 @@ test("Nexus adds one support point to the score of its controller",()=>{
   assert.equal(E.scores(G).sup[0],before+1);
 });
 
-test("the turn accounts for all 20 attack orders even if only four can roll",()=>{
+test("attacks resolve before movement and account for all 20 orders",()=>{
   const G=fresh({players:2,map:"square"}), loc=27, away=28;
   const kind=E.gl(G)[0].kind;
   const gangs={}, rivalOrders={};
@@ -150,8 +150,21 @@ test("the turn accounts for all 20 attack orders even if only four can roll",()=
   E.step(G,{gangs},{decide:()=>({gangs:rivalOrders})});
   const attacks=G.combats.filter(c=>c.attOwner===0&&!c.retal);
   assert.equal(attacks.length,20);
-  assert.equal(attacks.filter(c=>!c.reason).length,4);
-  assert.equal(attacks.filter(c=>c.reason==="moved").length,12);
+  assert.equal(attacks.filter(c=>!c.reason).length,16);
+  assert.equal(E.gl(G).filter(g=>g.loc===away).length,0);
   assert.equal(attacks.filter(c=>c.reason==="hidden").length,3);
   assert.equal(attacks.filter(c=>c.reason==="unavailable").length,1);
+});
+
+
+test("a surviving target moves only after combat at its original sector",()=>{
+  const G=fresh({players:2,map:"square"});
+  const [a,t]=E.gl(G);
+  a.loc=t.loc=27;
+  G.r=()=>.99;
+  E.step(G,{gangs:{[a.id]:["attack",t.id]}},{decide:()=>({gangs:{[t.id]:["move",28]}})});
+  const attack=G.combats.find(c=>c.att===a.id);
+  assert.equal(attack.reason,undefined);
+  assert.equal(attack.loc,27);
+  assert.equal(t.loc,28);
 });

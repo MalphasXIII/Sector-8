@@ -429,10 +429,7 @@ function step(G, human, AI){
       }
     }
   }
-  for (const g of og){
-    if (g.order[0] === "move" && TOPO.adj[g.loc].includes(g.order[1])) g.loc = g.order[1];
-    else if (g.order[0] === "hide") g.hide = true;
-  }
+  for (const g of og) if (g.order[0] === "hide") g.hide = true;
   // combats
   const attacks = og.filter(g => g.order[0]==="attack" && g.id in G.gangs).map(g => [g, G.gangs[g.order[1]]]);
   const pend = [];
@@ -442,7 +439,7 @@ function step(G, human, AI){
       attOwner:a.owner, tgtOwner:t?.owner, reason,
     });
     if (!t || t.owner === a.owner){ record("unavailable"); continue; }
-    if (t.loc !== a.loc){ record("moved", false); continue; }
+    if (t.loc !== a.loc){ record("outOfSector", false); continue; }
     G.stat.attacks++;
     if (t.hide){
       const hp = Math.min(0.85, Math.max(0.15, 0.5 + 0.05*(stlEff(G,t) - bestDet(G,a.loc,a.owner))));
@@ -478,6 +475,10 @@ function step(G, human, AI){
     for (const rec of crec) if (rec.tgt === +gid) rec.killed = true;
     for (const [tid,d,aid] of pend) if (tid === +gid && d > 0) giveXp(G, G.gangs[aid], 2);
     G.stat.kills++; killGang(G, +gid, "au combat", hitters[gid] ? [...hitters[gid]] : []);
+  }
+  // Les squads survivants se déplacent après les attaques et les ripostes.
+  for (const g of og){
+    if (g.id in G.gangs && g.order[0] === "move" && TOPO.adj[g.loc].includes(g.order[1])) g.loc = g.order[1];
   }
   // contrôle
   const byloc = {};

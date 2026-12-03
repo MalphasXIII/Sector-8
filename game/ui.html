@@ -1089,7 +1089,7 @@ function diceHTML(n, k){ n = Math.min(n, 40); const hit = ic("status_dice_hit",2
 function combatCard(c){
   const ca = OC[c.attOwner], ct = OC[c.tgtOwner];
   if (c.reason){
-    const reason = {unavailable:"Cible indisponible", moved:"La cible a quitté le secteur", hidden:"La cible s’est dissimulée"}[c.reason];
+    const reason = {unavailable:"Cible indisponible", outOfSector:"La cible est hors du secteur", hidden:"La cible s’est dissimulée"}[c.reason];
     return `<div class="cb"><b style="color:${ca}">${esc(nm(c.attName))}</b> · ${sid(c.loc)}
       ${c.tgtName?` → <b style="color:${ct}">${esc(nm(c.tgtName))}</b>`:""}
       <div class="dim">Attaque non résolue · ${reason}</div></div>`;
