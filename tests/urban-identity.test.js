@@ -106,3 +106,19 @@ test("headless simulation is reproducible",()=>{
   const quick = {...E,newGame:opt=>game({...opt,turns:4})};
   assert.deepEqual(simulate(quick,2,8100,["dom"]),simulate(quick,2,8100,["dom"]));
 });
+
+test("equipment charges the quoted stacked price and district synergy requires two active sites",()=>{
+  const G=fresh({faction:1}), g=E.gl(G)[0], s=G.sec[g.loc];
+  s.district=0;
+  s.sites[1]="FACTORY";
+  s.sites[2]="WASTE INCINERATOR";
+  const it = [...G.researched[0]].find(it=>E.ITEMS[it].tec<=E.GANGS[g.kind].tec && E.ITEMS[it].cos>0);
+  const price = E.itemCost(G,g,it), cash = G.cash[0];
+  assert.equal(E.actEquip(G,0,g.id,it),null);
+  assert.equal(G.cash[0],cash-price);
+  s.active[1]=true;
+  s.active[2]=true;
+  const withSynergy=E.sectorIncome(G,s,0);
+  delete s.district;
+  assert.equal(withSynergy,E.sectorIncome(G,s,0)+1);
+});

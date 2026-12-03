@@ -1,3 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 python3 - <<'P'
 t=open('ui.html').read()
 d=open('data.min.json').read()
