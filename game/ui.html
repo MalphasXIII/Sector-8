@@ -196,7 +196,7 @@ h3{font-size:16px;letter-spacing:.10em}
 .tabs{display:grid;gap:4px;margin-bottom:10px;padding-bottom:7px}
 .tab-group{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 .secondary-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
-.ev.k-dip{color:#b6a6d6}.dbad{color:var(--red)}.dgood{color:#93b886}.dgrid{display:grid;grid-template-columns:74px repeat(6,1fr);gap:1px;font-size:11px;margin:4px 0}.dgrid div{padding:2px;text-align:center;background:#12110f}.dgrid .h{color:var(--dim)}.dpanel{border:1px solid var(--line);padding:5px;margin:5px 0}.dpanel input,.dpanel select{max-width:110px}
+.evscene{display:block;width:100%;max-width:420px;image-rendering:pixelated;border:1px solid var(--line);margin:6px 0;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}.ev .sp,.dpanel .sp,.order-actions button .sp{vertical-align:-5px;margin-right:3px}.order-actions button .sp{margin-top:-2px}.ev.k-dip{color:#b6a6d6}.dbad{color:var(--red)}.dgood{color:#93b886}.dgrid{display:grid;grid-template-columns:74px repeat(6,1fr);gap:1px;font-size:11px;margin:4px 0}.dgrid div{padding:2px;text-align:center;background:#12110f}.dgrid .h{color:var(--dim)}.dpanel{border:1px solid var(--line);padding:5px;margin:5px 0}.dpanel input,.dpanel select{max-width:110px}
 .tabs button{display:flex;align-items:center;justify-content:center;gap:4px;background:#1a2226;border-color:#344650;color:var(--txt);padding-inline:3px;font-size:15px;letter-spacing:0;text-transform:none}
 .tabs button.on{background:#30302a;border-color:var(--gold);color:var(--ph)}
 .secondary-tabs button{min-height:27px;background:transparent;color:var(--dim);font-size:13px}
@@ -363,6 +363,8 @@ if (HAS_ART){
   document.head.insertAdjacentHTML("beforeend","<style>"+Object.keys(ATLAS).map(n=>`.a-${n}{background-image:url(${ATLAS[n]})}`).join("")+"</style>");
   if (typeof IMG !== "undefined"){ let c = ""; if (IMG.skyline) c += `body{background:linear-gradient(rgba(10,10,10,.86),rgba(10,10,10,.93)),url(${IMG.skyline}) center bottom/cover no-repeat #0b0b0c;image-rendering:auto}`;
     if (IMG.btnp) c += `button.hot{border:3px solid transparent;border-image:url(${IMG.btnp}) 8 fill/3px stretch;background:none;image-rendering:pixelated;color:#f3dfae}`;
+    if (IMG.cursor_default) c += `body{cursor:url(${IMG.cursor_default}) 2 2,auto}button,select,summary,label,.t,.cell,.chev,.tab{cursor:url(${IMG.cursor_select||IMG.cursor_default}) 9 2,pointer}body.cmove,body.cmove .t,body.cmove .cell{cursor:url(${IMG.cursor_move||IMG.cursor_default}) 16 16,crosshair}body.catk,body.catk .t,body.catk .cell{cursor:url(${IMG.cursor_attack||IMG.cursor_default}) 16 16,crosshair}input,textarea{cursor:text}`;
+    if (IMG.favicon) document.head.insertAdjacentHTML("beforeend",`<link rel="icon" type="image/png" href="${IMG.favicon}">`);
     if (c) document.head.appendChild(Object.assign(document.createElement("style"),{textContent:c})); }
   document.body.insertAdjacentHTML("beforeend",`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${Object.keys(ATLAS).map(n=>`<image id="atl-${n}" href="${ATLAS[n]}" width="${ATLAS_SZ[n][0]}" height="${ATLAS_SZ[n][1]}" style="image-rendering:pixelated"/>`).join("")}</defs></svg>`);
 }
@@ -718,11 +720,12 @@ function render(){
   $("app").className = "hud side-"+sideMode();
   $("app").innerHTML = sideToggle() + topHTML() + `<div id="map">${mapHTML()}</div><div id="side">${sideHTML()}</div><div id="bot">${botHTML()}</div>`;
   renderModal();
+  document.body.classList.toggle("cmove", !!(UI.move && G && !UI.setup));
   autoTips($("app")); autoTips($("modal"));
 }
 function renderSetup(){
   $("app").className = "";
-  $("app").innerHTML = `<div class="panel setup">
+  $("app").innerHTML = `<div class="panel setup" ${typeof IMG!=="undefined"&&IMG.splash_setup_bg?`style="background:linear-gradient(rgba(10,10,10,.82),rgba(10,10,10,.9)),url(${IMG.splash_setup_bg}) center/cover no-repeat;image-rendering:auto"`:""}>
   ${typeof IMG!=="undefined"&&IMG.title?`<img class="splash hero" alt="" src="${IMG.title}">`:""}<div class="title flick">SECTOR 8</div>
   <div class="amb" style="margin:2px 0 10px">La ville a éteint ses lumières, pas ses dettes.</div>
   <fieldset class="roster"><legend>Choisir un Overlord</legend>
@@ -773,7 +776,7 @@ function topHTML(){
   const f = cashForecast(); const net = f.inc - f.upk;
   const mode = MODES[G.mode];
   const left = G.free ? "partie libre" : mode.timed ? `${Math.max(0,G.P.turns-G.turn)} tours restants` : `limite ${G.P.cap||150}`;
-  return `<div id="top"><div class="info"><span class="hb"><button onclick="toggleFS()" title="${esc(TIP.fs)}">${ic("action_fullscreen",14)||"⛶"}</button><button onclick="exportSave()" title="Exporter la partie en cours (fichier JSON)">⭳</button></span><span class="dim">${mode.name.toUpperCase()} · TOUR ${G.turn+1} · ${left}</span>
+  return `<div id="top"><div class="info"><span class="hb"><button onclick="toggleFS()" title="${esc(TIP.fs)}">${ic("icon_hud_fullscreen",20)||ic("action_fullscreen",14)||"⛶"}</button><button onclick="exportSave()" title="Exporter la partie en cours (fichier JSON)">${ic("icon_hud_export",20)||"⭳"}</button></span><span class="dim">${mode.name.toUpperCase()} · TOUR ${G.turn+1} · ${left}</span>
    <span class="cashl"><big class="ib">${ic("res_cash",18)||"¤"} ${fmt(G.cash[me()])}</big> <span class="${net>=0?"ph":"red"}">${net>=0?"+":""}${fmt(net)}/t</span></span>
    <span class="dim">revenus ${fmt(f.inc)} − entretien ${fmt(f.upk)}${f.hire+f.eq+f.br?` · engagé −${f.hire+f.eq+f.br}`:""}</span>
    ${UI.note?`<span class="amb note">${esc(UI.note)}</span>`:""}</div>${leftColHTML(chips)}${tipHTML()}</div>`;
@@ -837,6 +840,8 @@ function mapSVG(){
     const toks = "";
     const hiddenMk = myG.some(g => g.order && g.order[0]==="hide") ? svgIc("marker_hidden_ghost", cx+20, cy-4, 20) : "";
     const awayMk = gl(G).some(g => g.owner===me() && g.away && g.opLoc===loc) ? svgIc("marker_away_case", cx+20, cy+16, 20) : "";
+    const hasO = n => myG.some(g => { const o = UI.pend.gangs[g.id] || g.order; return o && o[0]===n; });
+    const ordMk = (hasO("chaos") ? svgIc("marker_chaos_fire", cx-46, cy-12, 20) : "") + (hasO("attack") ? svgIc("marker_attack_mark", cx+22, cy-24, 20) : "") + (hasO("influence") ? svgIc("marker_influence_ring", cx-8, cy-50, 20, .85) : "") + (mine && en ? svgIc("marker_contested", cx-30, cy-48, 20) : "") + (pm ? svgIc("marker_move_arrow", cx+22, cy+20, 20) : "");
     const copMk = s.cops ? svgIc("marker_police", cx-44, cy+8, 22) : "";
     const ring = sel ? svgIc("marker_select_ring", cx-30, cy-34, 60, .65) : "";
     const hq = isHq && !hqIc ? " ⌂" : "";
@@ -844,7 +849,7 @@ function mapSVG(){
       ${k && HAS_ART && SPR["terrain_"+TERR[s.cls]] ? `<polygon points="${P}" fill="url(#tr_${TERR[s.cls]})" opacity=".62" pointer-events="none"/>` : ""}
       <polygon class="b" vector-effect="non-scaling-stroke" points="${P}" fill="${fill}" stroke="${sel?"#d9b25a":tgt?"#e2a24a":stroke}" stroke-width="${sel?3:tgt?2.5:own?2:1.1}" ${tgt?'stroke-dasharray="6 4"':""} stroke-linejoin="round"/>
       ${s.cops?`<polygon vector-effect="non-scaling-stroke" points="${P}" fill="url(#cop)" pointer-events="none"/>`:""}
-      <text x="${cx}" y="${cy-16}" text-anchor="middle" style="font-size:calc(11px*var(--z,1))" fill="${s.owner!==null?col:"#8a8578"}" opacity="${k?1:.6}">${sid(loc)}${hq}</text>${hqIc}${flagIc}${toks}${hiddenMk}${awayMk}${copMk}${ring}
+      <text x="${cx}" y="${cy-16}" text-anchor="middle" style="font-size:calc(11px*var(--z,1))" fill="${s.owner!==null?col:"#8a8578"}" opacity="${k?1:.6}">${sid(loc)}${hq}</text>${hqIc}${flagIc}${toks}${hiddenMk}${awayMk}${copMk}${ordMk}${ring}
       <text x="${cx}" y="${cy-4}" text-anchor="middle" style="font-size:calc(9.5px*var(--z,1))" fill="#7d786d">${k?CLASS_CODES[s.cls]:"??"}</text>${sites}
       ${mine?svgIc("token_"+tokenOf(myG[0]), cx-(en?42:28), cy+22, 20):""}<text x="${cx+(mine?(en?12:10):0)}" y="${cy+38}" text-anchor="middle" font-weight="600" style="font-size:calc(19px*var(--z,1));font-family:'Barlow Condensed',sans-serif;paint-order:stroke;stroke:#050505;stroke-width:calc(3.5px*var(--z,1));stroke-linejoin:round">${mine?`<tspan fill="#fff4d6" dx="${en?0:0}">×${mine}</tspan>`:""}${en?`<tspan fill="#ff7a62" dx="${mine?10:0}">▣${en}</tspan>`:""}${s.cops?`<tspan fill="#ff7a62" dx="6">✖${s.cops}</tspan>`:""}${pm?`<tspan fill="#e2a24a" dx="6">▸</tspan>`:""}</text></g>`;
   }
@@ -1252,14 +1257,14 @@ function dipHTML(){
   h += `<h3>Rivaux</h3>`;
   for (const q of A) if (q!==p){
     const r = d.rel[p][q], dead = !G.alive[q];
-    h += `<div class="dpanel" style="${dead?"opacity:.4":""}"><div class="row" style="justify-content:space-between"><span><b style="color:${OC[q]}">${esc(G.names[q])}</b> <span class="${r==="war"?"dbad":r==="ally"?"dgood":"dim"}">${dead?"éliminé":REL_FR[r]}</span>${d.master[q]===p?" · votre franchisé":d.master[p]===q?" · votre franchiseur":""}</span><span class="dim">${sectorCount(G,q)} sect. · affinité ${d.compat[q][p].toFixed(1)} · street cred ${streetCred(G,q).toFixed(1)} · puissance ${overlordPower(G,q)}${hasCbUI(p,q)?" · <span class='dgood'>grief</span>":""}</span></div>`;
-    if (!dead) h += `<div class="order-actions" style="margin-top:3px">` + [["peace","Paix",r==="war"],["ally","Pacte",r==="peace"],["vassal","Passer sous franchise",r==="peace"||r==="war"],["demandvassal","Imposer une franchise",r!=="ally"&&r!=="vassal"],["war","Guerre",r!=="war"]].filter(x=>x[2]).map(x => `<button onclick="dipDo('${x[0]==="war"?"war":"p"}',${q},'${x[0]}')">${x[1]}</button>`).join("") + (d.master[q]===p?`<button onclick="dipDo('p',${q},'integrate')">Fusion-acquisition</button>`:"") + `</div>`;
+    h += `<div class="dpanel" style="${dead?"opacity:.4":""}"><div class="row" style="justify-content:space-between"><span><b style="color:${OC[q]}">${esc(G.names[q])}</b> <span class="${r==="war"?"dbad":r==="ally"?"dgood":"dim"}">${dead?"éliminé":REL_FR[r]}</span>${d.master[q]===p?" · votre franchisé":d.master[p]===q?" · votre franchiseur":""}</span><span class="dim">${sectorCount(G,q)} sect. · ${ic(d.compat[q][p]>=0?"icon_compat_good":"icon_compat_bad",20,"","Affinité")}affinité ${d.compat[q][p].toFixed(1)} · ${ic("icon_street_cred",20)}street cred ${streetCred(G,q).toFixed(1)} · ${ic("icon_military_power",20)}puissance ${overlordPower(G,q)}${hasCbUI(p,q)?" · <span class='dgood'>grief</span>":""}</span></div>`;
+    if (!dead) h += `<div class="order-actions" style="margin-top:3px">` + [["peace","Paix",r==="war"],["ally","Pacte",r==="peace"],["vassal","Passer sous franchise",r==="peace"||r==="war"],["demandvassal","Imposer une franchise",r!=="ally"&&r!=="vassal"],["war","Guerre",r!=="war"]].filter(x=>x[2]).map(x => `<button onclick="dipDo('${x[0]==="war"?"war":"p"}',${q},'${x[0]}')">${ic({peace:"icon_dip_treaty",ally:"icon_dip_joint",vassal:"icon_rel_vassal",demandvassal:"icon_dip_tribute",war:"icon_dip_casus_belli"}[x[0]],20)}${x[1]}</button>`).join("") + (d.master[q]===p?`<button onclick="dipDo('p',${q},'integrate')">Fusion-acquisition</button>`:"") + `</div>`;
     h += `</div>`;
   }
   h += `<h3>Négocier</h3><div class="dpanel"><div class="row">Avec <select id="dn_q">${A.filter(q=>q!==p&&G.alive[q]).map(q=>`<option value="${q}">${esc(G.names[q])}</option>`).join("")}</select>
     <select id="dn_k"><option value="tribute">Offrir un taxe de protection</option><option value="extort">Exiger un taxe de protection</option><option value="sell">Céder un secteur</option><option value="buy">Acheter un secteur</option><option value="joint">Contrat conjoint contre…</option></select></div>
     <div class="row" style="margin-top:3px">Montant <input id="dn_a" type="number" min="1" value="3"> ¤ · Durée <input id="dn_t" type="number" min="1" value="8"> tours<br>Secteur <input id="dn_l" placeholder="ex. D5" size="4"> · Cible <select id="dn_g">${A.filter(q=>q!==p).map(q=>`<option value="${q}">${esc(G.names[q])}</option>`).join("")}</select></div>
-    <p><button class="hot" onclick="dipNegotiate()">Proposer</button> <span id="dn_msg" class="amb">${esc(UI.dmsg||"")}</span></p></div>`;
+    <p><button class="hot" onclick="dipNegotiate()">${ic("icon_dip_offer_expiry",20)}Proposer</button> <span id="dn_msg" class="amb">${esc(UI.dmsg||"")}</span></p></div>`;
   h += contractHTML(p, A);
   const dos = d.dossiers[p];
   h += `<h3>Dossiers noirs (${dos.length})</h3>` + (dos.length ? dos.map(e => { const f = d.facts.find(x => x.id === e.fid); if (!f) return ""; const sus = suspects(G,p,e);
@@ -1704,7 +1709,7 @@ function renderModal(){
   if (G && !UI.setup && !G.over && !UI.report && UI.gpop){ m.innerHTML = gangPopupHTML(); return; }
   if (G && !UI.setup && G.over){
     const w = G.over.winner, win = w === me();
-    m.innerHTML = `<div class="modal"><div>${typeof IMG!=="undefined"&&IMG.victory&&!G.over.lost?`<img class="splash" alt="" src="${IMG.victory}">`:""}<div class="title" style="font-size:20px">${G.over.lost?"VOUS ÊTES MORT":win?"VOUS RÉGNEZ SUR LES RUINES":"UN AUTRE RÈGNE"}</div>
+    m.innerHTML = `<div class="modal"><div>${typeof IMG!=="undefined"?(G.over.lost?(IMG.splash_defeat?`<img class="splash" alt="" src="${IMG.splash_defeat}">`:""):(IMG["splash_win_"+G.mode]||IMG.victory)?`<img class="splash" alt="" src="${IMG["splash_win_"+G.mode]||IMG.victory}">`:""):""}<div class="title" style="font-size:20px">${G.over.lost?"VOUS ÊTES MORT":win?"VOUS RÉGNEZ SUR LES RUINES":"UN AUTRE RÈGNE"}</div>
       <p>${esc(G.over.why)} ${w!=null&&!win?`Vainqueur : <b style="color:${OC[w]}">${esc(G.names[w])}</b>.`:""} (tour ${G.over.turn})</p>
       ${rankHTML()}${UI.report?`<h3>Dernier tour</h3>${UI.report.evs.map(e=>`<div class="ev k-${e.kind}">${esc(e.text)}</div>`).join("")}`:""}
       <p>${G.over.lost?"":`<button class="hot" onclick="keepPlaying()" title="La victoire est actée, la partie continue sans limite de tours. Seule votre élimination y met fin.">Continuer à jouer</button> `}<button class="${G.over.lost?"hot":""}" onclick="UI.setup=true;G=null;UI.report=null;render()">Nouvelle partie</button></p></div></div>`;
@@ -1723,11 +1728,23 @@ function combatCard(c){
    <div class="mono dim" style="font-size:12px;margin:3px 0">Attaque ${c.atk} (${arme}) + Force ${c.force} − Défense adverse ${c.df} = <b>${c.dice} dés</b> · 1 chance sur 3 par dé · attendu ≈ ${(c.dice/3).toFixed(1)} · obtenu <b class="${c.dmg>=c.dice/3?"red":""}">${c.dmg}</b></div>
    <div>${diceHTML(c.dice, c.dmg)} <span class="mono dim" style="font-size:12px">Force de la cible : ${c.tf0} → ${c.tf1}</span></div></div>`;
 }
+const EV_IC = {kill:"icon_ev_kill", elim:"icon_ev_elim", bribe:"icon_ev_bribe", police:"icon_ev_raid", lost:"icon_ev_kill", crack:"icon_ev_crit"};
+function evScene(r){
+  if (typeof IMG === "undefined") return "";
+  const T = r.evs.map(e => e.kind+" "+e.text).join("\n"), pick = [
+    [/elim|Flatline.*identifi/i.test(T) && r.evs.some(e=>e.kind==="elim"), "ev_elim_overlord"],
+    [/trahi|trahison/i.test(T), "ev_betrayal"], [/coalition/i.test(T), "ev_coalition"],
+    [/Datajack|purge/i.test(T), "ev_datajack"], [/dossier.*(divulgu|fuit|leak)|divulgu/i.test(T), "ev_dossier_leak"],
+    [/sabot/i.test(T), "ev_sabotage"], [/éliminé par un contrat|discret/i.test(T), "ev_flatline_hidden"], [/est identifié|repéré/i.test(T), "ev_flatline_seen"],
+    [r.evs.some(e=>e.kind==="police"), "ev_raid"], [r.evs.some(e=>e.kind==="capture"), "ev_capture"],
+    [/pacte|traité|paix signée|franchise/i.test(T), "ev_treaty"], [/taxe de protection|tribut/i.test(T), "ev_tribute"]].find(x => x[0]);
+  const k = pick ? pick[1] : (r.combats.length ? "ev_combat" : ""); return k && IMG[k] ? `<img class="evscene" alt="" src="${IMG[k]}">` : "";
+}
 function reportHTML(r){
   const cs = r.combats.length ? `<h3>Combats (${r.combats.length})</h3>${r.combats.map(combatCard).join("")}` : "";
   const lv = r.evs.filter(e => e.kind==="level");
   return `<div class="modal"><div><h2>Rapport — tour ${r.turn}</h2><div class="dim">Variation de cash : ${r.cash>=0?"+":""}${fmt(r.cash)}</div>
-  <h3>Événements</h3>${r.evs.map(e=>`<div class="ev k-${e.kind}">${esc(e.text)}</div>`).join("")||'<div class="dim">Calme plat.</div>'}${cs}
+  ${evScene(r)}<h3>Événements</h3>${r.evs.map(e=>`<div class="ev k-${e.kind}">${EV_IC[e.kind]?ic(EV_IC[e.kind],20)+" ":""}${esc(e.text)}</div>`).join("")||'<div class="dim">Calme plat.</div>'}${cs}
   <p><button class="hot" onclick="closeReport()">OK</button></p></div></div>`;
 }
 window.addEventListener("keydown", e => {

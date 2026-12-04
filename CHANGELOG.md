@@ -2,6 +2,7 @@
 
 ## Décembre 2026
 
+- Vague 2 des assets (134) intégrée : icônes de diplomatie, d'événements, de jauges et d'interface ; marqueurs d'ordres sur la carte ; vignettes du rapport de tour ; illustration de victoire par mode et écran de défaite ; fond de création ; curseurs contextuels ; favicon. Chrome 9-slice, cadres de niveau, anneaux et bordures de faction, états de site et effets sont dans l'atlas mais pas encore utilisés.
 - Plafond de recrutement : un gang par secteur contrôlé. Sur 150 parties IA, plus aucun profil ne dépasse 17 % de victoires (Turtle passait de 31 % à 15 %).
 - Corruption à coût croissant selon les pots-de-vin déjà versés dans le secteur.
 - Annulation des ordres de prise de contrôle quand le secteur change de main ou que la guerre prend fin.

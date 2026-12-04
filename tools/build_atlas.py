@@ -29,6 +29,10 @@ for name, (cat, cell) in GROUPS.items():
 js = "const ATLAS=" + json.dumps(atl, separators=(",", ":")) + ";\nconst ATLAS_SZ=" + json.dumps(asz, separators=(",", ":")) + ";\nconst SPR=" + json.dumps(spr, separators=(",", ":")) + ";\n"
 IMGS = {"skyline": "map/terrain/map_backdrop_skyline", "title": "scene/splash/splash_title_hero", "victory": "scene/splash/splash_victory_generic",
         "btn": "ui/chrome/ui_btn_idle", "btnh": "ui/chrome/ui_btn_hover", "btnp": "ui/chrome/ui_btn_primary", "logo": "ui/chrome/ui_logo_mark"}
+for sub in ("scene/event", "scene/victory", "scene/splash", "ui/cursor"):   # vague 2 : une entrée par fichier, clé = nom du fichier
+    for f in sorted(glob.glob(os.path.join(FINAL, sub, "*.png"))):
+        IMGS.setdefault(os.path.basename(f)[:-4], sub + "/" + os.path.basename(f)[:-4])
+IMGS["favicon"] = "ui/chrome/favicon"
 img = {}
 for k, rel in IMGS.items():
     q = os.path.join(FINAL, rel + ".png")
