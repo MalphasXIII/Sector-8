@@ -1316,7 +1316,7 @@ function treeSummaryHTML(){
 // ----- conseils
 function advise(){
   const p = me(), rs = G.rs; let od;
-  try { od = AI.decide(G, p); } finally { G.rs = rs; }
+  try { od = AI.decide(G, p, {noDip:true}); } finally { G.rs = rs; }
   const gangs = {};
   const hostile = o => { // jamais conseiller une agression contre une faction avec laquelle on n'est pas en guerre
     if (!o || !G.dip) return false;

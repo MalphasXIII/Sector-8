@@ -11,7 +11,7 @@ const PROFILES = {
 };
 
 const AI = {
-  decide(G, p){
+  decide(G, p, opt){
     let pf = PROFILES[(G.prof && G.prof[p]) || "balanced"];
     const diff = G.diff;
     const noise = [0.35, 0.15, 0, 0][diff] || 0;
@@ -20,7 +20,7 @@ const AI = {
     const mine = gl(G).filter(g => g.owner === p);
     const mysec = G.sec.filter(s => s.owner === p);
     const orders = {}, res = {};
-    if (G.dip) DIPAI.diplo(G,p);
+    if (G.dip && !(opt && opt.noDip)) DIPAI.diplo(G,p); // noDip : simple simulation d'ordres (conseils), sans actes diplomatiques
     const flow = Math.max(0, upkeepOf(G,p) - incomeOf(G,p));
     let spend = G.cash[p] - upkeepOf(G,p) - flow;
     const scores = G.queue[p].map(k => AI.gangScore(pf, k, G.turn));
