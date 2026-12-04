@@ -5,7 +5,7 @@ ROOT = os.path.dirname(os.path.dirname(__file__)); OUT = os.path.join(ROOT, "dat
 KEY = "#ff00ff"
 FACT = [("gold","You","Polyvalence"),("blue","Mother Cinder","Industrie"),("red","Pastor Sodium","Influence"),
         ("green","Doc Rust","Technologie"),("violet","Saint Vat","Récupération"),("orange","Vantablack","Furtivité")]
-NEG = ("photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, "
+NEG = ("caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, "
        "text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts")
 PAL_HINT = "#0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8"
 # style_id -> (préfixe, suffixe, négatif additionnel, rendu, détourage)
@@ -27,7 +27,7 @@ ST = {
  "chaos_dark_fx": ("Dark retro cyberpunk pixel art visual effect sprite, single frame, crisp hard-edged pixel clusters, limited color palette of at most 12 colors, strong contrast, glowing core fading to dark,",
     "Composition: one effect, centered, symmetrical, readable on a dark background.", ", character, scenery", (1024,1024), True),
 }
-LOCK = ("Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, "
+LOCK = ("All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens, no signage with writing. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, "
         "amber key light from the upper left with cold cyan fill light, 1 pixel near-black (#0b0b0c) outline on foreground shapes, hand-placed pixel shading without dithering, "
         "mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, no gradients, no glow blur, "
         "chunky pixel clusters of consistent size, 1990s strategy game aesthetic modernized.")
@@ -62,11 +62,11 @@ add("map","terrain","terrain_fog_remembered","Brouillard — vu puis perdu","Sec
 add("map","terrain","terrain_rain_overlay","Pluie (surcouche)","Surcouche animable de pluie sur toute la carte.","diagonal rain streaks over pure black, thin cyan-grey lines of varied length, very sparse","chaos_dark_texture",256,256,"low","ambiance carte",extra={"tiling":"seamless","blend":"screen, 15 % opacité"})
 add("map","terrain","terrain_smog_overlay","Smog (surcouche)","Brume basse animable.","soft layered smog banks in dark amber-grey over pure black, pixel clusters, drifting wisps","chaos_dark_texture",256,256,"low","ambiance carte",extra={"tiling":"seamless","blend":"screen, 12 % opacité"})
 add("map","terrain","map_backdrop_skyline","Fond de carte — skyline","Décor derrière la carte (remplace le noir uni).","distant megacity skyline silhouettes at night seen through smog, thousands of tiny lit windows, vast dark foreground, a few red aircraft warning lights","chaos_dark_scene",480,270,"high","fond du cadre carte")
-add("map","terrain","map_backdrop_grid","Fond de carte — grille de données","Fond alternatif plus sobre.","dark holographic city blueprint grid with faint cyan contour lines and tiny amber coordinates marks, almost black","chaos_dark_texture",256,256,"low","fond du cadre carte",extra={"tiling":"seamless"})
+add("map","terrain","map_backdrop_grid","Fond de carte — grille de données","Fond alternatif plus sobre.","dark holographic city blueprint grid with faint cyan contour lines and tiny amber tick marks, almost black","chaos_dark_texture",256,256,"low","fond du cadre carte",extra={"tiling":"seamless"})
 for fid, who, role in FACT:
     pal = "faction_"+fid
     add("map","faction","hq_marker_"+fid,"QG — "+who,"Marqueur de QG de %s sur la carte (⌂ actuel, trop petit)."%who,"a fortified gang headquarters tower with a large flag of the faction color (%s), searchlight, sandbags, armed silhouettes"%fid,"chaos_dark_marker",64,64,"high","G.hq[p]",palette=pal)
-    add("map","faction","flag_"+fid,"Drapeau de territoire — "+who,"Drapeau planté dans les secteurs contrôlés (remplace le simple contour coloré).","a torn gang banner on a rusted pole planted in rubble, cloth in the faction color (%s), simple emblem shape without lettering"%fid,"chaos_dark_marker",32,32,"high","owner du secteur",palette=pal)
+    add("map","faction","flag_"+fid,"Drapeau de territoire — "+who,"Drapeau planté dans les secteurs contrôlés (remplace le simple contour coloré).","a torn plain cloth pennant on a rusted pole planted in rubble, cloth in the faction color (%s), one abstract geometric shape, no symbols"%fid,"chaos_dark_marker",32,32,"high","owner du secteur",palette=pal)
     add("map","faction","token_ring_"+fid,"Anneau de jeton — "+who,"Disque de base des squads (couleur d'overlord).","a flat circular token base disc, riveted metal rim in the faction color (%s), dark center, top-down 3/4 view"%fid,"chaos_dark_marker",32,32,"medium","couleur OC",palette=pal)
     add("map","faction","border_"+fid,"Bordure de territoire — "+who,"Motif de liseré de frontière (tuilable sur les arêtes) pour les secteurs de %s."%who,"a horizontal strip of glowing dashed border light in the faction color (%s) over dark asphalt, repeating pattern"%fid,"chaos_dark_texture",128,16,"medium","frontières",palette=pal,extra={"tiling":"horizontal"})
 TOK = [("melee","Bagarreur","a brawler in a heavy jacket with a metal pipe"),("ranged","Tireur","a gunman in a long coat aiming a pistol"),
@@ -90,12 +90,12 @@ for k, n, v in [("controlled","Site contrôlé","a lit window-style small neon b
                 ("pending","Site en cours d'influence","a half filled circular progress gauge of amber pixels around a small tower"),
                 ("brownout","Brownout actif","a dead transformer with a dark cracked glow and blue arcs of electricity, dim"),
                 ("ruined","Secteur dévasté","a collapsed building with twisted rebar and smoke, charred"),
-                ("sold","Secteur cédé","a rusty sold sign nailed to a barricade, torn tape"),
+                ("sold","Secteur cédé","a rusted blank metal plate nailed to a barricade with torn hazard tape"),
                 ("tribute","Tribut perçu","a stack of glowing credit chips guarded by a thug silhouette")]:
     add("map","state","state_"+k,"Surcouche — "+n,"Surcouche d'état posée sur un site : "+n.lower()+".",v,"chaos_dark_marker",32,32,"medium","états de site")
 add("map","chrome","map_frame_corner","Cadre de carte — coin","Coin ornemental du cadre de la carte (à miroir ×4).","dark riveted steel corner bracket with a small cyan status LED, scratches","chaos_dark_ui_frame",64,64,"medium","cadre carte")
 add("map","chrome","map_frame_edge","Cadre de carte — bord","Bord répétable du cadre de la carte.","a thin horizontal strip of dark steel trim with rivets and tiny amber ticks like a ruler","chaos_dark_ui_frame",128,16,"medium","cadre carte",extra={"tiling":"horizontal"})
-add("map","chrome","compass_rose","Rose de coordonnées","Repère décoratif (A–H / 1–8) dans un coin de la carte.","an industrial compass dial made of gears and cross hair lines, no letters","chaos_dark_marker",96,96,"low","carte")
+add("map","chrome","compass_rose","Rose de coordonnées","Repère décoratif (A–H / 1–8) dans un coin de la carte.","an industrial compass made of gears and cross hair lines with only tick marks","chaos_dark_marker",96,96,"low","carte")
 
 # ======================= UI : chrome =======================
 for k, n, v, w, h in [("panel","Panneau principal","large dark steel panel frame with a scratched amber trim line and riveted corners",96,96),
@@ -112,7 +112,7 @@ for k, n, v, w, h in [("panel","Panneau principal","large dark steel panel frame
     ("btn_disabled","Bouton — inactif","wide button frame, grey-black, no glow, crossed hatch texture",64,32),
     ("btn_primary","Bouton principal (Terminer le tour)","wide gold button frame, amber metal with brass trim and a faint glow, chunky",96,40),
     ("btn_danger","Bouton danger","wide button frame, dark with red warning stripes on the sides",64,32),
-    ("input","Champ de saisie","text input frame, dark recessed, thin cyan caret line area",64,32),
+    ("input","Champ de saisie","empty input field frame, dark recessed, thin cyan vertical caret line",64,32),
     ("select","Liste déroulante","dropdown frame with a small arrow notch on the right, dark steel",64,32),
     ("slider_track","Curseur — rail","a thin horizontal slider rail with notches, dark",128,16),
     ("slider_thumb","Curseur — poignée","a small chunky slider knob, brass with amber center",24,24),
@@ -131,24 +131,24 @@ for t in range(0, 11):
     add("ui","tier","ui_tier_frame_%d"%t,"Cadre de niveau tech %d"%t,"Bordure d'objet / gang selon le niveau tech %d (0–10) : plus c'est haut, plus c'est riche."%t,"an item slot frame, %s"%("plain scratched grey metal" if t<3 else "brass trimmed metal with small studs" if t<6 else "amber glowing alloy with etched circuits" if t<9 else "cyan and violet glowing chrome with energy veins"),"chaos_dark_ui_frame",64,64,"medium" if t in (0,5,10) else "low","tec 0–10 (arsenal, recrutement, popups)")
 for k, n, v in [("default","Curseur normal","a thin sharp pointer arrow, white with a dark outline, tiny cyan glint"),("select","Curseur sélection","a pointing hand-shaped pixel cursor in amber with dark outline"),
     ("attack","Curseur attaque","a red crosshair cursor with outline"),("move","Curseur déplacement","a cyan four-way arrow cursor"),
-    ("op","Curseur black op","a violet cursor with a tiny mask glyph, glitching edges"),("contract","Curseur contrat","an amber cursor with a tiny crosshair and a document corner")]:
+    ("op","Curseur black op","a violet cursor with a tiny mask glyph, glitching edges"),("contract","Curseur contrat","an amber cursor with a tiny crosshair and a folded corner")]:
     add("ui","cursor","cursor_"+k,n,"Curseur de souris : "+n.lower()+".",v,"chaos_dark_icon",32,32,"low","curseurs CSS")
-add("ui","chrome","ui_logo_mark","Emblème du jeu (sans texte)","Emblème « Sector 8 » pour l'écran-titre et l'onglet du navigateur (le lettrage reste en police).","an octagonal emblem with a glowing number eight made only of abstract light bars, hexagonal city sectors behind it, no letters","chaos_dark_marker",128,128,"high","écran-titre")
-add("ui","chrome","favicon","Favicon","Icône d'onglet navigateur / application.","a bold simple symbol: a glowing amber octagon with a dark eight shaped slit, very simple, readable at 16 px","chaos_dark_icon",64,64,"medium","<link rel=icon>")
+add("ui","chrome","ui_logo_mark","Emblème du jeu (sans texte)","Emblème « Sector 8 » pour l'écran-titre et l'onglet du navigateur (le lettrage reste en police).","an octagonal emblem containing an abstract figure-eight loop made only of glowing light bars, hexagonal city sectors behind it","chaos_dark_marker",128,128,"high","écran-titre")
+add("ui","chrome","favicon","Favicon","Icône d'onglet navigateur / application.","a bold simple symbol: a glowing amber octagon with a dark twisted-loop slit, very simple, readable at 16 px","chaos_dark_icon",64,64,"medium","<link rel=icon>")
 
 # ======================= ICÔNES nouvelles features =======================
 IC = [
- ("tab","tab_backchannels","Onglet Back-channels","a closed hand-held burner phone with a green glowing screen and a signal glitch"),
+ ("tab","tab_backchannels","Onglet Back-channels","a closed hand-held burner phone with a green glowing screen showing only abstract pulses"),
  ("rel","rel_peace","Relation — Paix","two clasped hands made of rusted metal with a small white flag shape"),
  ("rel","rel_war","Relation — Guerre","two crossed combat knives over a red flash"),
  ("rel","rel_ally","Relation — Pacte","two interlocking gears, one amber and one cyan, with a spark"),
  ("rel","rel_vassal","Relation — Franchise","a small crown on a leash chain held by a large metal fist"),
  ("rel","rel_integrate","Relation — Fusion-acquisition","two gang emblems merging into one with a flash"),
  ("rel","rel_hegemon","Hégémon","a heavy iron crown with red warning lights circled by small orbiting skulls"),
- ("dip","dip_treaty","Proposition / accord","a sealed paper contract with a wax stamp and a glowing seal"),
+ ("dip","dip_treaty","Proposition / accord","a rolled scroll sealed with a round wax seal and a glowing ring"),
  ("dip","dip_tribute","Taxe de protection (offrir)","a hand passing a thick envelope of credit chips under a table"),
  ("dip","dip_extort","Taxe de protection (exiger)","a baseball bat resting on a briefcase of credit chips, menacing"),
- ("dip","dip_sell","Céder un secteur","a hexagonal city sector tile being handed over with a price tag"),
+ ("dip","dip_sell","Céder un secteur","a hexagonal city sector tile being handed over with a small hanging coin"),
  ("dip","dip_buy","Acheter un secteur","a hexagonal city sector tile with a bag of credit chips attached"),
  ("dip","dip_joint","Contrat conjoint","two hands each holding the same crosshair target"),
  ("dip","dip_betrayal","Trahison","a knife in the back of a handshake, drop of red light"),
@@ -164,8 +164,8 @@ IC = [
  ("op","op_unrest","Coup de force","a raised fist inside a smashed-glass ring, flame"),
  ("op","op_datajack","Datajack","a neural cable plug jacking into a cartridge with flowing green data"),
  ("op","op_flatline","Flatline","a flat heartbeat line across a dark crosshair, cold cyan"),
- ("op","op_contract","Contrat Flatline","a black business card with a crosshair stamp and a small clock"),
- ("op","op_prep_clock","Préparation du contrat","a wall clock with exposed gears and a red countdown arc"),
+ ("op","op_contract","Contrat Flatline","a black blank card with a crosshair mark and a small hourglass"),
+ ("op","op_prep_clock","Préparation du contrat","a round gear mechanism with a red countdown arc and a single hand"),
  ("op","op_agent_away","Agent hors carte","a dark silhouette walking away through a doorway of light"),
  ("op","op_return_hq","Retour au QG","a dark silhouette returning through a tower gate, small arrow"),
  ("op","op_ice","ICE (contre-espionnage)","a frost-blue hexagonal firewall shield with a scanning beam"),
@@ -174,16 +174,16 @@ IC = [
  ("op","op_res_seen","Résultat : réussi mais repéré","a successful check hidden behind a flashing red eye"),
  ("op","op_res_fail","Résultat : raté","a broken lockpick snapped in a keyhole"),
  ("op","op_res_captured","Résultat : agent capturé","a handcuffed silhouette behind interrogation light"),
- ("op","op_res_burned","Résultat : agent grillé","a burning ID badge turning to ash, evidence dropping"),
+ ("op","op_res_burned","Résultat : agent grillé","a burning blank plastic ID tag turning to ash, evidence dropping"),
  ("dossier","dossier_fragment","Dossier — indice","a torn scrap of paper with a blurred fingerprint, grey"),
  ("dossier","dossier_corr","Dossier — faisceau","a corkboard of three photos linked by red string, amber"),
  ("dossier","dossier_proof","Dossier — preuve","a sealed evidence bag with a glowing data chip, green"),
  ("dossier","dossier_leak","Leak","a cracked pipe spraying glowing documents"),
  ("dossier","dossier_shakedown","Shakedown","a folder clamped in a vice with a coin falling"),
- ("dossier","dossier_resale","Revendre","a folder passing through a dark hand with a price tag"),
+ ("dossier","dossier_resale","Revendre","a blank folder passing through a dark hand with a small hanging coin"),
  ("dossier","dossier_share","Canal sûr","a folder inside an encrypted padlocked tube"),
  ("dossier","dossier_purge","Purge","a folder dropping into a furnace, embers"),
- ("status","status_under_contract","Sous contrat","a small padlocked briefcase with a clock badge"),
+ ("status","status_under_contract","Sous contrat","a small padlocked briefcase with a small hourglass"),
  ("status","status_vassal","Franchisé","a small leash tag attached to a gang emblem"),
  ("status","status_flagged","Cible de grief","a red target ring floating over a gang emblem"),
  ("status","status_warning_spotted","Vous pensez avoir été repéré","a surveillance camera eye with a red pulse"),
@@ -202,8 +202,8 @@ for sub, aid, n, v in IC:
 # ======================= ÉCRANS / VIGNETTES =======================
 SC = [("title_hero","Écran-titre","a lone overlord silhouette on a rooftop overlooking a vast rain-soaked megacity of hexagonal districts, red and amber lights below"),
       ("setup_bg","Fond de création de partie","a dark empty war room with a glowing hexagonal city map table and six empty chairs, cyan light"),
-      ("pause_menu","Fond du menu","a back-alley wall covered in torn gang posters and graffiti marks without letters, neon glow"),
-      ("defeat","Écran de défaite","an empty burned out throne room with ash and a cracked monitor, cold light"),
+      ("pause_menu","Fond du menu","a back-alley wall covered in torn blank paper scraps and abstract spray-paint swirls, neon glow"),
+      ("defeat","Écran de défaite","an empty burned out throne room with ash and a cracked dark glass panel, cold light"),
       ("victory_generic","Écran de victoire","an overlord silhouette crowned by a halo of city lights standing over a kneeling city, dawn smog")]
 for k, n, v in SC:
     add("scene","splash","splash_"+k,n,"Écran plein cadre : "+n.lower()+".",v,"chaos_dark_scene",480,270,"high" if k in("title_hero","victory_generic") else "medium","écrans")
@@ -219,7 +219,7 @@ for k, n, v in [("capture","Prise de secteur","a squad of silhouettes raising a 
     ("flatline_hidden","Flatline discret","a lone silhouette lowering a silenced pistol on a rooftop, target tower far below"),("flatline_seen","Flatline repéré","a silhouette caught by a searchlight on a rooftop, alarm flare"),
     ("treaty","Pacte conclu","two overlord silhouettes shaking hands over a table, cyan light"),("betrayal","Trahison","a handshake turning into a knife strike in a dim room"),
     ("tribute","Racket","a thug collecting envelopes from shopkeepers at shuttered shops"),("coalition","Coalition","five silhouettes pointing at a giant looming tower"),
-    ("elim_overlord","Overlord éliminé","a collapsing headquarters tower in flames, silhouettes fleeing"),("dossier_leak","Dossier révélé","documents and photos raining over a crowded plaza, screens showing a face silhouette")]:
+    ("elim_overlord","Overlord éliminé","a collapsing headquarters tower in flames, silhouettes fleeing"),("dossier_leak","Dossier révélé","blank paper sheets and dark photo squares raining over a crowded plaza, glowing panels showing a faceless silhouette")]:
     add("scene","event","ev_"+k,"Événement — "+n,"Vignette du rapport de tour / journal : "+n.lower()+".",v,"chaos_dark_vignette",256,144,"medium" if k in("capture","combat","treaty","betrayal","flatline_hidden") else "low","rapport de tour")
 for k, n, v in [("explosion","Explosion","a pixel explosion burst, white-hot core, orange smoke ring"),("muzzle","Tir","a pixel muzzle flash with spark rays"),
     ("capture_pulse","Pulsation de capture","a ring of amber light spreading outward"),("coins","Pluie de cash","a burst of glowing credit chips flying upward"),
