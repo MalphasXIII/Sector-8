@@ -34,7 +34,7 @@ function simulate(game,count,seed,modes){
     const map = i%2 ? "square" : "cairo";
     const factions = Array.from({length:6},(_,p)=>(p+Math.floor(i/2))%6);
     const assigned = factions.map((_,p)=>profiles[(p+Math.floor(i/12)+i%2*3+i*2)%profiles.length]);
-    const G = newGame({seed:seed+i,human:-1,factions,profiles:assigned,mode,map});
+    const G = newGame({seed:seed+i,human:-1,factions,profiles:assigned,mode,map,params:process.env.BAL_PARAMS?JSON.parse(process.env.BAL_PARAMS):{}});
     const starts = G.hq.map(loc => DISTRICTS[G.sec[loc].district].name);
     const usage = {gangTurns:{},equipmentTurns:{}};
     const districtTurns = [];
@@ -51,7 +51,7 @@ function simulate(game,count,seed,modes){
       districtTurns.push(ownership);
     }
     const winner = G.over.winner;
-    games.push({seed:G.seed,mode,map,turns:G.turn,reason:G.over.why,winner,hq:G.hq,starts,police,usage,
+    games.push({seed:G.seed,mode,map,turns:G.turn,reason:G.over.why,winner,hq:G.hq,starts,police,usage,dip:Object.assign({},G.dip.stat,{allies:G.dip.rel.flat().filter(x=>x==='ally').length/2,vassals:G.dip.rel.flat().filter(x=>x==='vassal').length/2,dossiersHeld:G.dip.dossiers.reduce((a,l)=>a+l.length,0),alive:G.alive.filter(Boolean).length}),
       factions:factions.map(id=>OVERLORD_RULES[id].name),profiles:assigned,history:G.hist,districtTurns});
   }
   return games;

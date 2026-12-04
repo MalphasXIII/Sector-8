@@ -248,7 +248,7 @@ const DIPAI = {
       }
     }
     // déclaration de guerre
-    if (warList(G,p).length < P.war_max && G.r() < 0.12*pf.aggr*(G.turn > 12 ? 1.5 : 0.6)){
+    if (warList(G,p).length < P.war_max && G.r() < 0.12*pf.aggr*(G.turn > 12 ? 1.5 : 0.6)*P.war_rate){
       let best = null, bs = 2.0;
       for (const q of A){
         const r = d.rel[p][q]; if (r === "war" || r === "vassal") continue;
@@ -256,6 +256,7 @@ const DIPAI = {
         let s = (hasCb(G,p,q) ? 2.2 : 0) - d.compat[p][q]*0.35 + Math.min(c,4)*0.35 + (me+1)/(sec(q)+1)*0.4 - (sec(q)/(me+1))*0.3;
         if (d.dom === q && d.dom !== p && sec(p) >= sec(q)*P.coal_mid) s += 1.8;
         if (G.target?.[p] === q) s += 2;
+        s += clampN((G.cash[q]-G.cash[p])/60, -0.5, 1.2)*(0.5+tr.greed); // les riches pacifiques attirent les convoitises
         if (r === "ally") s = tr.treach > 0.5 && G.r() < 0.1 ? s - 1 : -9;
         s += (G.r()-0.5)*0.8;
         if (s > bs){ bs = s; best = q; }
@@ -266,8 +267,9 @@ const DIPAI = {
   units(G, p, pf, orders, mine){
     const d = G.dip, P = G.P, tr = dtr(G,p), A = alive(G).filter(q => q !== p);
     const hostile = q => d.rel[p][q] !== "ally" && d.rel[p][q] !== "vassal" && (atWar(G,p,q) || d.dom === q || d.compat[p][q] < 1 || hasCb(G,p,q));
-    const targets = A.filter(hostile);
-    const slots = Math.round(tr.spy*2.2) + (tr.spy >= 0.9 ? 1 : 0);
+    const med = A.map(q => strength(G,q)).sort((x,y) => x-y)[Math.floor(A.length/2)] || 0;
+    const targets = G.cash[p] < 25 || mine.length < 5 ? [] : A.filter(q => hostile(q) && (atWar(G,p,q) || d.dom === q || strength(G,q) >= med));
+    const slots = Math.round((Math.round(tr.spy*1.3) + (tr.spy >= 0.9 && mine.length >= 8 ? 1 : 0))*(P.spy_mult ?? 1));
     const cands = mine.filter(g => !g.isNew && g.id in G.gangs && stat(G,g,"stl") >= P.op_min_stl && !(g.spent && g.opT != null && G.turn - g.opT < 99)).sort((a,b) => stat(G,b,"stl") - stat(G,a,"stl"));
     let used = 0;
     if (targets.length) for (const g of cands){
@@ -278,7 +280,7 @@ const DIPAI = {
         let o = null;
         const pick = k => { const oo = k === "kill" && foes.length ? ["op","kill",foes.sort((a,b) => (b.lvl||1)*3+b.force - (a.lvl||1)*3-a.force)[0].id] : k === "kill" ? null : ["op",k]; return oo && opCheck(G,g,oo) ? oo : null; };
         if (tr.spy >= 0.4 && (atWar(G,p,s.owner) || d.dom === s.owner)) o = pick("kill");
-        if (!o && tr.spy >= 0.4 && G.researched[s.owner].size > 12 && G.r() < 0.5) o = pick("purge");
+        if (!o && tr.spy >= 0.3 && [...G.researched[s.owner]].some(it => ITEMS[it].rc > 0 && !G.researched[p].has(it)) && G.r() < 0.8) o = pick("purge");
         if (!o && atWar(G,p,s.owner)) o = pick("unrest");
         if (!o) o = pick("sabo");
         if (o){ orders[g.id] = o; used++; continue; }
@@ -289,11 +291,11 @@ const DIPAI = {
       }
     }
     // contre-espionnage / enquête
-    const free = mine.filter(g => !g.isNew && g.id in G.gangs && stat(G,g,"det") >= 8 && (!orders[g.id] || ["hide","control","heal"].includes(orders[g.id][0]))).sort((a,b) => stat(G,b,"det") - stat(G,a,"det"));
+    const free = mine.filter(g => !g.isNew && g.id in G.gangs && stat(G,g,"det") >= 7 && (!orders[g.id] || ["hide","control","heal","chaos"].includes(orders[g.id][0]))).sort((a,b) => stat(G,b,"det") - stat(G,a,"det"));
     const hit = d.facts.filter(f => f.victim === p && !f.exposed && G.turn - f.t <= 8);
     if (free.length){
       if (hit.length && G.r() < 0.7) orders[free[0].id] = ["investigate", p];
-      else if (tr.spy >= 0.4 && free.length > 2){
+      else if (tr.spy >= 0.3 && free.length > 1 && G.r() < 0.25 + 0.4*tr.spy){
         const rec = d.suspLog.filter(x => x.victim === p && G.turn - x.t <= 12).map(x => x.sus);
         const q = rec.length ? rec[rec.length-1] : (d.dom != null && d.dom !== p ? d.dom : null);
         if (q != null && G.alive[q]) orders[free[0].id] = ["investigate", q];

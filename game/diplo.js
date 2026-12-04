@@ -2,14 +2,14 @@
 const DIP_P = {
   compat_peace:0.07, compat_border:-0.10, compat_ally:0.2, cb_turns:15,
   vassal_pct:0.2, ally_min:3, integ_min:6, integ_turns:8, dom_share:0.28, coal_mid:0.5,
-  sale_memory:20, offer_life:4, war_max:2,
-  op_min_stl:6, op_cost:{sabo:4, unrest:10, purge:25, kill:20}, op_cd:3, sabo_turns:5, sabo_mult:0.5, op_abort:0.34,
+  sale_memory:20, offer_life:4, war_max:2, spy_mult:1, war_rate:1,
+  op_min_stl:6, op_cost:{sabo:3, unrest:9, purge:22, kill:18}, op_cd:3, sabo_turns:6, sabo_mult:0.3, op_abort:0.34,
   inv_base:2, inv_step:2, inv_risk:0.10, dossier_life:25,
 };
 const OP_KINDS = {
-  sabo:   {name:"Sabotage",          sev:1, once:false, desc:"Chute des revenus et de la recherche du secteur (5 tours)"},
+  sabo:   {name:"Sabotage",          sev:1, once:false, desc:"Chute des revenus et de la recherche du secteur et de ses voisins tenus par la cible (6 tours)"},
   unrest: {name:"Soulèvement",       sev:2, once:false, desc:"Le secteur devient neutre (hors QG)"},
-  purge:  {name:"Vol de technologie",sev:3, once:true,  desc:"L'adversaire perd une technologie acquise"},
+  purge:  {name:"Vol de technologie",sev:3, once:true,  desc:"L'adversaire perd une technologie acquise ; vous la gagnez si vous ne l'aviez pas"},
   kill:   {name:"Assassinat",        sev:4, once:true,  desc:"Élimine une unité adverse présente dans le secteur"},
 };
 const REL_FR = {peace:"Paix", war:"Guerre", ally:"Alliance", vassal:"Vassalité"};
@@ -282,13 +282,15 @@ function opResolve(G, g, o, orders){
   let res;
   if (v < od.pc) res = "crit"; else if (v < 1 - od.s) res = "fail"; else if (v < 1 - od.s*od.h) res = "seen"; else res = "hidden";
   const apply = () => {
-    if (kind === "sabo") G.sec[t.loc].sabo = G.turn + P.sabo_turns;
+    if (kind === "sabo"){ G.sec[t.loc].sabo = G.turn + P.sabo_turns; for (const m of TOPO.adj[t.loc]) if (G.sec[m].owner === t.victim) G.sec[m].sabo = G.turn + P.sabo_turns; }
     else if (kind === "unrest"){ setOwner(G, G.sec[t.loc], null); }
     else if (kind === "purge"){
       const L = [...G.researched[t.victim]].filter(it => ITEMS[it].rc > 0);
       if (!L.length) return false;
-      L.sort((x,y) => ITEMS[y].tec - ITEMS[x].tec); const it = L[Math.floor(G.r()*Math.min(2,L.length))];
+      const steal = L.filter(it => !G.researched[p].has(it)).sort((x,y) => ITEMS[y].tec - ITEMS[x].tec);
+      L.sort((x,y) => ITEMS[y].tec - ITEMS[x].tec); const it = steal.length ? steal[0] : L[Math.floor(G.r()*Math.min(2,L.length))];
       G.researched[t.victim].delete(it); delete G.rprog[t.victim][it];
+      if (!G.researched[p].has(it)){ G.researched[p].add(it); t.gain = it; }
       for (const x of gl(G)) if (x.owner === t.victim && x.items.includes(it)) x.items = x.items.filter(i => i !== it);
       t.lost = it;
     } else if (kind === "kill"){
@@ -302,7 +304,7 @@ function opResolve(G, g, o, orders){
   if (res === "hidden" || res === "seen"){
     const ok = apply();
     if (!ok){ ev(G,"dip",`${K.name} avortée en ${where} (rien à frapper)`,t.loc,[p]); return; }
-    const txt = `${K.name} en ${where}${t.lost?" : "+t.lost+" perdu":""}`;
+    const txt = `${K.name} en ${where}${t.lost?" : "+t.lost+" perdu"+(t.gain?" (volé par l'auteur)":""):""}`;
     if (res === "hidden"){
       d.stat.hidden++; opFact(G, kind, p, t.victim, t.loc, 0);
       ev(G,"dip",`${txt} contre ${vic} — réussie, discrète`,t.loc,[p]);
@@ -311,8 +313,8 @@ function opResolve(G, g, o, orders){
     } else {
       d.stat.seen++;
       ev(G,"dip",`${txt} : ${me} est repéré par ${vic}`,t.loc,[p,t.victim]);
-      cbSet(G,t.victim,p); repAdd(G,p,-0.6*sev); addCompat(G,t.victim,p,-2.5*sev);
-      for (const q of alive(G)) if (q!==p&&q!==t.victim) addCompat(G,q,p,-0.3*sev);
+      cbSet(G,t.victim,p); repAdd(G,p,-0.4*sev); addCompat(G,t.victim,p,-1.5*sev);
+      for (const q of alive(G)) if (q!==p&&q!==t.victim) addCompat(G,q,p,-0.15*sev);
       if (d.rel[p][t.victim] === "ally") declareWar(G,p,t.victim,"opération clandestine découverte");
       else if (d.rel[p][t.victim] === "peace" && sev >= 3) declareWar(G,p,t.victim,"opération clandestine découverte");
     }
