@@ -1011,7 +1011,7 @@ const OP_KINDS = {
   sabo:   {name:"Brownout",          sev:1, once:false, desc:"Chute des revenus et de la recherche du secteur et de ses voisins tenus par la cible (6 tours)"},
   unrest: {name:"Coup de force",       sev:2, once:false, desc:"Le secteur devient neutre (hors QG)"},
   kill:   {name:"Flatline",sev:4, once:true, contract:true, desc:"Contrat : élimine un lieutenant adverse"},
-  purge:  {name:"Datajack",sev:3, once:true,  desc:"L'adversaire perd une technologie acquise ; vous la gagnez si vous ne l'aviez pas"},
+  purge:  {name:"Datajack",sev:3, once:true,  desc:"L'adversaire perd une technologie acquise (son matériel porté reste) ; vous la gagnez si vous ne l'aviez pas. Un ICE actif chez la cible compte double contre lui."},
 };
 const REL_FR = {peace:"Paix", war:"Guerre", ally:"Pacte", vassal:"Franchise"};
 // traits diplomatiques par profil d'IA : loy=loyauté, treach=goût de la trahison, spy=appétit d'espionnage, greed=avidité, info=usage des dossiers
@@ -1269,8 +1269,9 @@ function csBonus(G, v){ return G.dip.csB[v] || 0; }
 function opDet(G, v, loc){ return Math.max(2, bestDet(G, loc, v)) + csBonus(G, v); }
 function opOdds(G, g, kind, loc, victim){
   const stl = stat(G,g,"stl"), det = opDet(G, victim, loc), gap = stl - det;
-  let s = clampN(0.55 + 0.06*gap, 0.12, 0.92);
-  const h = clampN(0.5 + 0.07*gap, 0.1, 0.9);
+  const gapV = kind === "purge" ? gap - csBonus(G, victim) : gap;   // l'ICE compte double contre un Datajack : c'est son rôle
+  let s = clampN(0.55 + 0.06*gapV, 0.12, 0.92);
+  const h = clampN(0.5 + 0.07*gapV, 0.1, 0.9);
   const sec = G.sec[loc];
   if (kind === "unrest") s = clampN(s - 0.03*gl(G).filter(x => x.owner === victim && x.loc === loc && !x.away).length - 0.02*entrench(G,sec).tot, 0.08, 0.92);
   return {s, h, pc: Math.min(0.06, 1-s), gap};
@@ -1340,7 +1341,6 @@ function opResolve(G, g, o, orders){
       L.sort((x,y) => ITEMS[y].tec - ITEMS[x].tec); const it = steal.length ? steal[0] : L[Math.floor(G.r()*Math.min(2,L.length))];
       G.researched[t.victim].delete(it); delete G.rprog[t.victim][it];
       if (!G.researched[p].has(it)){ G.researched[p].add(it); t.gain = it; }
-      for (const x of gl(G)) if (x.owner === t.victim && x.items.includes(it)) x.items = x.items.filter(i => i !== it);
       t.lost = it;
     } else if (kind === "kill"){
       const tg = G.gangs[t.gid]; if (!tg) return false;
