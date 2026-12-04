@@ -1557,16 +1557,43 @@ function advAgents(){
   const min = G.P.op_min_stl ?? 6;
   return myGangs().filter(g => !g.isNew).map(g => ({g, s: stat(G,g,"stl")})).filter(x => x.s >= min).sort((a,b) => b.s - a.s).slice(0,3);
 }
+// valeur d'un objet POUR CE squad : profil tireur / martialiste, besoin de furtivité, mobilité
+function advWeights(g, items){
+  const b = GANGS[g.kind], melee = Math.max(b.bla||0, b.fig||0, b.mar||0), shoot = b.ran||0;
+  const hasR = items.some(x => ITEMS[x].ran > 0), hasM = items.some(x => (ITEMS[x].bla||0)+(ITEMS[x].fig||0)+(ITEMS[x].mar||0) > 0);
+  let rw = shoot >= melee ? 1.5 : .5, mw = shoot >= melee ? .5 : 1.5;
+  if (hasR) rw = Math.max(rw, 1.3); if (hasM) mw = Math.max(mw, 1.3);
+  const o = UI.pend.gangs[g.id] || g.order, sneaky = (b.stl||0) >= 6 || (o && (o[0]==="hide" || o[0]==="investigate" || o[0]==="op"));
+  const infl = o && o[0]==="influence", res = o && o[0]==="research";
+  return {rw, mw, sw: sneaky ? .8 : .12, iw: infl ? .8 : .25, resw: res ? .8 : .2};
+}
+function advScore(g, it, items){
+  const d = ITEMS[it], w = advWeights(g, items);
+  const b = GANGS[g.kind], melee = Math.max(b.bla||0, b.fig||0, b.mar||0), shootRole = items.some(x => ITEMS[x].ran > 0) || ((b.ran||0) >= melee && !items.some(x => (ITEMS[x].bla||0)+(ITEMS[x].fig||0)+(ITEMS[x].mar||0) > 0));
+  const mel = (d.bla||0)+(d.fig||0)+(d.mar||0), ranV = d.ran||0;
+  // un malus dans la spécialité du squad est rédhibitoire (Force Field −Tir sur un tireur)
+  const ranS = ranV < 0 ? ranV * (shootRole ? 4 : .5) : ranV * w.rw, melS = mel < 0 ? mel * (shootRole ? .5 : 4) : mel * w.mw;
+  return (d.def||0)*1 + (d.mov||0)*1 + (d.com||0)*1.2 + (d.str||0)*.8 + melS + ranS + (d.stl||0)*w.sw + (d.det||0)*.3 + (d.hel||0)*.5 + (d.inf||0)*w.iw + (d.res||0)*w.resw + (d.ctr||0)*.2 + (d.cha||0)*.15;
+}
+function advWhy(g, it, items){
+  const d = ITEMS[it], w = advWeights(g, items), ps = [], ns = [];
+  const add = (lab, v, wt) => { if (!v) return; const s = v*wt; (v>0 ? ps : ns).push([Math.abs(s), `${lab}${v>0?"+":"−"}${Math.abs(v)}${v<0&&wt<.3?" (sans importance pour ce squad)":""}`]); };
+  add("Déf", d.def, 1); add("Mouv", d.mov, 1); add("Tir", d.ran, w.rw); add("Mêlée", (d.bla||0)+(d.fig||0)+(d.mar||0), w.mw); add("Fur", d.stl, w.sw); add("Soin", d.hel, .5); add("Infl", d.inf, w.iw); add("Combat", d.com, 1.2);
+  const best = ps.sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]), bad = ns.sort((a,b)=>b[0]-a[0]).slice(0,2).map(x=>x[1]);
+  return best.join(", ") + (bad.length ? " · malus : "+bad.join(", ") : " · aucun malus notable");
+}
 function advUnder(){
   const p = me(), out = [];
   for (const g of myGangs()){
-    const gaps = [];
-    for (const sl of SLOTS4){
-      const cur = g.items.find(x => slotOf(x)===sl);
-      const cands = [...G.researched[p]].filter(it => slotOf(it)===sl && canUse(g,it) && it !== cur).sort((a,b) => ITEMS[b].cos - ITEMS[a].cos);
-      const best = cands[0]; if (!best) continue;
-      const gap = ITEMS[best].cos - (cur ? ITEMS[cur].cos : 0);
-      if (gap >= 3) gaps.push({sl, cur, best, gap, cost: itemCost(G,g,best), refund: cur ? Math.floor(ITEMS[cur].cos/2) : 0});
+    const virt = g.items.slice(), gaps = [];
+    for (const sl of ["m","r","x","a"]){   // armes d'abord, l'armure se juge sur la panoplie obtenue
+      const cur = virt.find(x => slotOf(x)===sl), rest = virt.filter(x => slotOf(x)!==sl);
+      const base = cur ? advScore(g, cur, rest.concat([cur])) : 0;
+      const cands = [...G.researched[p]].filter(it => slotOf(it)===sl && canUse(g,it) && it !== cur)
+        .map(it => ({it, s: advScore(g, it, rest.concat([it]))})).sort((a,b) => b.s - a.s);
+      const best = cands[0]; if (!best || best.s - base < 1.5) continue;
+      gaps.push({sl, cur, best: best.it, gap: best.s - base, cost: itemCost(G,g,best.it), refund: cur ? Math.floor(ITEMS[cur].cos/2) : 0, why: advWhy(g, best.it, rest.concat([best.it]))});
+      virt.splice(0, virt.length, ...rest, best.it);
     }
     if (gaps.length) out.push({g, gaps: gaps.sort((a,b) => b.gap-a.gap), total: gaps.reduce((s,x)=>s+x.gap,0) * (1 + g.force/20)});
   }
@@ -1637,7 +1664,7 @@ function advAnswer(){
   const box = h => `<div class="advans">${h}</div>`;
   if (q === "res"){ const r = advResearchers(); return box(`<h3>Meilleurs chercheurs</h3>${r.length ? r.map(x => `<div class="ord">${x.line}<br><span style="font-size:12px">${x.sub}</span> <button onclick="openAdv(${x.g.id})">Fiche</button></div>`).join("") : '<p class="dim">Aucun squad n\'a de dés de recherche.</p>'}<p class="dim" style="font-size:11px">Dés de recherche = Recherche × coefficient × bonus du secteur (sabotage : −70 %).</p>`); }
   if (q === "ice"){ const c = advIce(), ag = advAgents(); return box(`<h3>Meilleur ICE</h3><p class="dim" style="font-size:12px">Un squad en ICE quitte la carte et donne à toute votre faction un bonus de Détection de 2 + Détection/6 (plafond 8) contre les opérations adverses ; il compte double contre un Datajack. Actuellement : <b>+${c.cur}</b>${c.pendIce?` (+${c.pendIce} ordre en attente)`:""}.</p>${c.rows.map(x => `<div class="ord">${x.line} <button onclick="setOrder(${x.g.id},['investigate',${me()}])">Mettre en ICE</button> <button onclick="openAdv(${x.g.id})">Fiche</button></div>`).join("")}${ag.length?`<h3>Meilleurs agents de black ops (Furtivité ≥ ${G.P.op_min_stl})</h3>${ag.map(x => `<div class="ord">${advName(x.g)} — Furtivité <b>${x.s}</b> · ${advOrdTxt(x.g)} <button onclick="openAdv(${x.g.id})">Fiche</button></div>`).join("")}`:""}`); }
-  if (q === "under"){ const u2 = advUnder(); return box(`<h3>Squads sous-équipés</h3>${u2.length ? u2.map(x => `<div class="ord">${advName(x.g)} <span class="dim">Force ${x.g.force} · tech ${GANGS[x.g.kind].tec}</span>${x.gaps.map(y => `<div style="font-size:12px;margin:2px 0 2px 10px">${esc(SLOT_NAMES[y.sl])} : ${y.cur?esc(nm(y.cur)):'<span class="red">vide</span>'} → <b>${esc(nm(y.best))}</b> <span class="gold">¤${Math.max(0,y.cost-y.refund)}</span>${y.refund?` <span class="dim">(ancien revendu ¤${y.refund})</span>`:""} <button ${G.cash[me()]+y.refund>=y.cost?"":"disabled"} onclick='advEquip(${x.g.id},${JSON.stringify(y.best)})'>Équiper</button></div>`).join("")}<button onclick="openAdv(${x.g.id})">Fiche</button></div>`).join("") : '<p class="dim">Tous vos squads portent le meilleur matériel que vous avez recherché pour leur niveau.</p>'}<p class="dim" style="font-size:11px">Classé par écart de valeur d'objets, pondéré par la Force du squad.</p>`); }
+  if (q === "under"){ const u2 = advUnder(); return box(`<h3>Squads sous-équipés</h3>${u2.length ? u2.map(x => `<div class="ord">${advName(x.g)} <span class="dim">Force ${x.g.force} · tech ${GANGS[x.g.kind].tec}</span>${x.gaps.map(y => `<div style="font-size:12px;margin:2px 0 2px 10px">${esc(SLOT_NAMES[y.sl])} : ${y.cur?esc(nm(y.cur)):'<span class="red">vide</span>'} → <b>${esc(nm(y.best))}</b> <span class="gold">¤${Math.max(0,y.cost-y.refund)}</span><br><span class="dim">${y.why}</span>${y.refund?` <span class="dim">(ancien revendu ¤${y.refund})</span>`:""} <button ${G.cash[me()]+y.refund>=y.cost?"":"disabled"} onclick='advEquip(${x.g.id},${JSON.stringify(y.best)})'>Équiper</button></div>`).join("")}<button onclick="openAdv(${x.g.id})">Fiche</button></div>`).join("") : '<p class="dim">Tous vos squads portent le meilleur matériel que vous avez recherché pour leur niveau.</p>'}<p class="dim" style="font-size:11px">Chaque objet est jugé pour le squad : un tireur pèse le Tir, un martialiste la mêlée, la Furtivité compte surtout pour les squads furtifs ; les armes sont choisies avant l'armure.</p>`); }
   if (q === "infl"){ const r = advInfluence(); return box(`<h3>Sites à influencer sur votre territoire</h3>${r.length ? r.map(x => { const why = siteEff(x.n).join(" · "); const st = x.targeted ? `<span class="ph">ordre en cours : ${esc(nm(x.targeted.kind))}</span>` : x.who ? `<span class="amb">oublié</span> — ${esc(nm(x.who.kind))} est déjà sur place (${influenceDice(G,x.who)} dés)` : x.far ? `<span class="red">aucun squad sur place</span> — le plus proche libre : ${esc(nm(x.far.kind))} en ${sid(x.far.loc)}` : '<span class="red">aucun squad d\'influence disponible</span>'; return `<div class="ord"><b>${esc(x.n)}</b> <span class="dim">${sid(x.s.loc)}</span> · reste ${x.rem}/${x.d.resist}<br><span style="font-size:12px">Pourquoi : ${esc(why||"aucun effet")}</span><br><span style="font-size:12px">${st}</span> ${x.who ? `<button onclick="advInfl(${x.who.id},${x.i})">Ordonner l'influence</button>` : ""}</div>`; }).join("") : '<p class="dim">Tous les sites de votre territoire sont contrôlés.</p>'}<p class="dim" style="font-size:11px">Classé par intérêt : cash, soutien, tolérance, bonus de stats, labo, moins la résistance restante.</p>`); }
   if (q === "threat"){ const t = advThreats(); return box(`<h3>Troupes adverses sur votre territoire</h3>${t.length ? t.map(x => `<div class="ord"><b>${sid(x.s.loc)}</b> ${esc(x.s.name||"")}${x.en.map(e => { const r = G.dip ? relOf(G,me(),e.owner) : "war"; return `<div style="font-size:12px;margin-left:10px">${esc(nm(e.kind))} — ${esc(G.names[e.owner])} · ${REL_FR[r]||r} · Force ${e.force}</div>`; }).join("")}<div style="font-size:12px" class="dim">Un intrus en paix peut être repoussé sans pénalité (légitime défense).</div></div>`).join("") : '<p class="dim">Aucune troupe adverse repérée chez vous (les squads cachés échappent à votre Détection).</p>'}`); }
   if (q === "risk"){ const r = advChaosRisks(); return box(`<h3>Risque de descente de police</h3>${r.length ? r.map(x => `<div class="ord"><b>${sid(x.loc)}</b> — ~${fmt(x.f.mean)} succès contre tolérance ${x.f.t} · <span class="${x.f.risk>=.5?"red":x.f.risk>=.2?"amb":"ph"}">${Math.round(x.f.risk*100)} %</span> de descente · gain ≈ ¤${fmt(x.f.cash)}</div>`).join("") : '<p class="dim">Aucun ordre de chaos en attente.</p>'}<p class="dim" style="font-size:11px">Ne compte que vos propres squads ; les autres overlords ajoutent leurs succès.</p>`); }
