@@ -47,3 +47,11 @@ Génération identique à la v1 : Z-Image Turbo, rendu 1024 px (1024×576 pour l
 Après génération : déposer les PNG dans `assets/originals/<path>`, puis `python3 tools/process_assets.py`. Textures et scènes (`transparent_background: false`) gardent leur fond. Les éléments `nine_slice: true` et `tiling` demandent un traitement au moment de l'intégration dans l'interface, pas à la génération.
 
 Régénérer le catalogue : `python3 catalog/src/build_ui_v2.py`.
+
+## 4. Cohérence de style
+
+- Chaque prompt v2 se termine par un **verrou de style commun** : même direction artistique que la v1 (pixel art cyberpunk sombre, lumière ambre en haut à gauche, remplissage cyan froid, contour de 1 px #0b0b0c, pas de dithering, base charbon désaturée avec accents rares, pas d'anti-aliasing).
+- La **palette** de base est la même qu'en v1 ; pour les éléments de faction, la rampe de 3 tons de l'overlord est injectée dans le prompt.
+- Les préfixes de style v2 reprennent ceux de la v1 (icônes : identiques ; bâtiments → marqueurs ; portraits → jetons).
+- Limite connue : le modèle n'a pas de référence d'image, donc la cohérence repose sur le texte. Avant le lot complet, lancer `batch_ui_v2_pilot.jsonl` (12 assets, un par famille) et les comparer côte à côte avec des assets v1 (un portrait, une icône d'objet, un bâtiment). Si une famille dérive, on ajuste son préfixe et on régénère le catalogue avant de lancer les 206.
+- Mêmes tailles de pixel : une scène 480×270 et une icône 64×64 n'ont pas la même densité de pixels apparente ; c'est voulu (l'écran-titre est affiché en grand), mais les éléments de carte (jetons 48 px, marqueurs 48 px, QG 64 px) sont calibrés sur les bâtiments v1 (128 px affichés ~24 px).

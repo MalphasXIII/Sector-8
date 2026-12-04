@@ -20,17 +20,23 @@ ST = {
     "Composition: one figure full body, centered on a small round base disc, readable at 24 px, no cast shadow.", ", multiple figures, scenery, close-up portrait", (1024,1024), True),
  "chaos_dark_marker": ("Dark retro cyberpunk pixel art map marker, isometric 2:1 three-quarter view from above, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, 1 pixel dark outline, strong contrast,",
     "Composition: one single object centered on a small flat ground footprint, readable at 48 px.", ", scenery, people crowd, sky, horizon", (1024,1024), True),
- "chaos_dark_scene": ("Dark retro cyberpunk pixel art wide cinematic scene, dystopian megacity, limited color palette of at most 24 colors, crisp hard-edged pixel clusters, no dithering, rain and smog, dramatic amber key light with cold cyan fill, strong contrast, 1990s strategy game splash screen aesthetic modernized,",
+ "chaos_dark_scene": ("Dark retro cyberpunk pixel art wide cinematic scene, dystopian megacity, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, no dithering, rain and smog, dramatic amber key light with cold cyan fill, strong contrast, 1990s strategy game splash screen aesthetic modernized,",
     "Composition: 16:9 landscape, strong foreground silhouette, clear focal point in the right third, leave the left third darker and calm so interface text can overlay it.", ", frame, border, portrait crop", (1024,576), False),
  "chaos_dark_vignette": ("Dark retro cyberpunk pixel art event illustration, one dramatic moment, dystopian megacity street level, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, no dithering, amber key light with cyan fill, strong contrast, 1990s strategy game event card aesthetic,",
     "Composition: 16:9 landscape, one clear action, silhouettes only for people, no faces in detail.", ", frame, border, readable text, gore, blood spray", (1024,576), False),
  "chaos_dark_fx": ("Dark retro cyberpunk pixel art visual effect sprite, single frame, crisp hard-edged pixel clusters, limited color palette of at most 12 colors, strong contrast, glowing core fading to dark,",
     "Composition: one effect, centered, symmetrical, readable on a dark background.", ", character, scenery", (1024,1024), True),
 }
+LOCK = ("Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, "
+        "amber key light from the upper left with cold cyan fill light, 1 pixel near-black (#0b0b0c) outline on foreground shapes, hand-placed pixel shading without dithering, "
+        "mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, no gradients, no glow blur, "
+        "chunky pixel clusters of consistent size, 1990s strategy game aesthetic modernized.")
+FPAL = {"gold":"#e3b04b, #a8782a, #6e4a1c","blue":"#78a6c9, #4a7a96, #2c5368","red":"#c9606b, #8e3a44, #5a2229","green":"#93b886, #5f8a55, #3a5a34","violet":"#a58fc8, #6f5a96, #463a66","orange":"#d28d5a, #9a5f33, #5f3a1f"}
 def asset(cat, sub, aid, name, desc_fr, visual, style, w, h, prio, ref, palette="chaos_dark", extra=None, status="pending"):
     pre, suf, neg, (rw, rh), transp = ST[style]
     bg = ("Background: perfectly flat solid magenta (%s) color, no gradient. Subject palette limited to %s (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. " % (KEY, PAL_HINT)) if transp else ("Palette limited to %s. " % PAL_HINT)
-    prompt = "%s Subject: %s. %s %sNo text, no letters, no watermark, no signature." % (pre, visual, suf, bg)
+    fp = ("The single accent color of this subject is the faction ramp %s; every other color stays neutral charcoal or grey. " % FPAL[palette[8:]]) if palette.startswith("faction_") else ""
+    prompt = "%s Subject: %s. %s %s%s%s No text, no letters, no watermark, no signature." % (pre, visual, suf, bg, fp, LOCK)
     d = {"id": aid, "name": name, "category": cat, "subcategory": sub, "description": desc_fr + " Rendu : " + visual + ".",
          "generation": {"prompt": prompt, "negative_prompt": NEG + neg, "seed": None, "model": "z-image-turbo", "style_id": style, "render_width": rw, "render_height": rh},
          "output": {"width": w, "height": h, "format": "png", "transparent_background": transp, "palette": palette,
