@@ -7,7 +7,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FINAL = os.path.join(ROOT, "assets/final")
 GROUPS = {  # nom d'atlas : (dossier relatif, largeur de cellule)
-    "icons": ("icon", 64), "portraits": ("portrait", 128), "b256": ("building", 256), "b128": ("building", 128)}
+    "icons": ("icon", 64), "portraits": ("portrait", 128), "b256": ("building", 256), "b128": ("building", 128), "terrain": ("map", 128)}
 files = sorted(glob.glob(FINAL + "/**/*.png", recursive=True))
 items = []
 for f in files:

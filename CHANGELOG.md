@@ -8,6 +8,7 @@
 - Rappel guerre/paix et estimation de puissance militaire sur les factions, calculée en confrontant attaque et défense.
 - Teinte du propriétaire sur la carte, panneau latéral repliable et déplaçable, biographies au survol des portraits (90 gangs réécrits).
 - Conseils : influence des sites non activés, attaques limitées aux factions en guerre.
+- Assets v2 (pilote et vague 1) traités : textures de sol par classe de quartier affichées sous les secteurs connus de la carte. Les autres (drapeaux, QG, jetons, icônes de relations, dossiers et opérations, éléments d'interface, écran de victoire) sont traités et prêts, pas encore branchés.
 - Export de la sauvegarde, infobulles sur tous les boutons, fenêtre de 110 conseils de jeu.
 
 ## Urban Identity
