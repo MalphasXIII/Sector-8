@@ -157,8 +157,8 @@ IC = [
  ("dip","dip_treaty","Proposition / accord","a rolled scroll sealed with a round wax seal and a glowing ring"),
  ("dip","dip_tribute","Taxe de protection (offrir)","a hand passing a thick envelope of credit chips under a table"),
  ("dip","dip_extort","Taxe de protection (exiger)","a baseball bat resting on a briefcase of credit chips, menacing"),
- ("dip","dip_sell","Céder un secteur","a hexagonal city sector tile being handed over with a small hanging coin"),
- ("dip","dip_buy","Acheter un secteur","a hexagonal city sector tile with a bag of credit chips attached"),
+ ("dip","dip_sell","Céder un secteur","a small flat city-block tile being handed over from one hand to another with a small hanging coin"),
+ ("dip","dip_buy","Acheter un secteur","a small flat city-block tile with a bag of credit chips attached"),
  ("dip","dip_joint","Contrat conjoint","two hands each holding the same crosshair target"),
  ("dip","dip_betrayal","Trahison","a knife in the back of a handshake, drop of red light"),
  ("dip","dip_casus_belli","Casus belli (grief)","a cracked glass shield with a red exclamation-like slash"),
@@ -196,7 +196,7 @@ IC = [
  ("status","status_vassal","Franchisé","a small leash tag attached to a gang emblem"),
  ("status","status_flagged","Cible de grief","a red target ring floating over a gang emblem"),
  ("status","status_warning_spotted","Vous pensez avoir été repéré","a surveillance camera eye with a red pulse"),
- ("event","ev_capture","Prise de secteur","a flag being planted in a hexagonal tile"),
+ ("event","ev_capture","Prise de secteur","a pennant pole being planted into a small flat city-block tile"),
  ("event","ev_kill","Squad détruit","a shattered gang emblem with a small skull"),
  ("event","ev_bribe","Pot-de-vin","a police cap with a folded bill sticking out"),
  ("event","ev_raid","Descente de police","a police siren light with a battering ram"),
@@ -209,18 +209,18 @@ for sub, aid, n, v in IC:
     add("icons", sub, "icon_"+aid, n, "Icône : "+n.lower()+".", v, "chaos_dark_icon", 64, 64, "high" if sub in("rel","op","dossier","tab") else "medium", "diplomatie / black ops / rapports", palette="chaos_dark_neon" if sub=="op" else "chaos_dark")
 
 # ======================= ÉCRANS / VIGNETTES =======================
-SC = [("title_hero","Écran-titre","a lone overlord silhouette on a rooftop overlooking a vast rain-soaked megacity of hexagonal districts, red and amber lights below"),
-      ("setup_bg","Fond de création de partie","a dark empty war room with a glowing hexagonal city map table and six empty chairs, cyan light"),
+SC = [("title_hero","Écran-titre","a lone overlord in a long coat seen from behind, standing at the far right on a dark rooftop ledge, looking out over a vast rain-soaked megacity of dense dark skyscrapers fading into amber smog, thousands of tiny lit windows in amber and cyan, wet streets far below, left half of the image calm dark towers and haze with few lights"),
+      ("setup_bg","Fond de création de partie","a dark empty war room with a large round table lit from within by a soft cyan glow and six empty chairs around it, concrete walls, pipes, dust in the air"),
       ("pause_menu","Fond du menu","a back-alley wall covered in torn blank paper scraps and abstract spray-paint swirls, neon glow"),
       ("defeat","Écran de défaite","an empty burned out throne room with ash and a cracked dark glass panel, cold light"),
       ("victory_generic","Écran de victoire","an overlord silhouette crowned by a halo of city lights standing over a kneeling city, dawn smog")]
 for k, n, v in SC:
     add("scene","splash","splash_"+k,n,"Écran plein cadre : "+n.lower()+".",v,"chaos_dark_scene",480,270,"high" if k in("title_hero","victory_generic") else "medium","écrans")
-for mid, n, v in [("kill","Dernier debout","a lone survivor in a city of silent wrecked towers, one lit window"),("big40","40 gros","forty banners flying over a mountain of controlled sectors"),
+for mid, n, v in [("kill","Dernier debout","a lone survivor in a city of silent wrecked towers, one lit window"),("big40","40 gros","forty plain cloth pennants flying over a mountain of dark towers"),
     ("siege","Siège","a besieged headquarters tower ringed by searchlights and enemy squads"),("elim","Élimination ciblée","a crosshair held over a rival overlord's tower"),
     ("bigman","Big man","a towering gang boss silhouette dominating a crowded street"),("armag","Armageddon","a skyline ablaze with a falling orbital strike"),
     ("greed","Cupidité","a vault door opening on a mountain of credit chips"),("accept","Respectabilité","an overlord shaking hands with city officials in a clean office"),
-    ("power","Puissance","an army of armored squads marching in formation under red banners"),("dom","Domination","a glowing map of the whole city with every sector in one color")]:
+    ("power","Puissance","an army of armored squads marching in formation under red banners"),("dom","Domination","a vast dark megacity at night where every tower window glows in one single amber color, seen from a high rooftop")]:
     add("scene","victory","splash_win_"+mid,"Victoire — "+n,"Illustration de victoire du mode « %s »."%n,v,"chaos_dark_vignette",256,144,"medium","MODES : "+mid)
 for k, n, v in [("capture","Prise de secteur","a squad of silhouettes raising a gang flag over a freshly taken street, rain"),("combat","Combat de rue","two squads clashing across an alley, muzzle flashes, overturned barrels"),
     ("ambush","Embuscade","silhouettes dropping from fire escapes onto a lone convoy"),("raid","Descente de police","police armored vans flooding a street with red-blue strobes, gang silhouettes scattering"),
