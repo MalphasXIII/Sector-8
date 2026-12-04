@@ -1924,6 +1924,14 @@ function validOrder(g, o){
   }
   return false;
 }
+// prise de contrôle sur un secteur dont le propriétaire n'est plus en guerre avec nous : relancerait la guerre
+const peaceBlocks = g => { const o = G.sec[g.loc].owner; return G.dip && o !== null && o !== me() && !atWar(G, me(), o); };
+function purgePeaceOrders(){
+  const out = [];
+  for (const id in UI.pend.gangs){ const g = G.gangs[id]; const o = UI.pend.gangs[id];
+    if (g && o && o[0]==="control" && peaceBlocks(g)){ delete UI.pend.gangs[id]; out.push(`Ordre de prise de contrôle en ${sid(g.loc)} annulé : plus en guerre avec ${pname(G,G.sec[g.loc].owner)}.`); } }
+  return out;
+}
 function carryOrders(){
   const dropped = [];
   for (const id in UI.last){ const g = G.gangs[id]; if (!(g && g.owner===me() && !g.isNew && validOrder(g, UI.last[id]))) continue;
@@ -1931,7 +1939,7 @@ function carryOrders(){
     if (UI.last[id][0]==="control" && UI.lastOwn && id in UI.lastOwn && G.sec[g.loc].owner !== UI.lastOwn[id]){
       const o = G.sec[g.loc].owner; dropped.push(`Ordre de prise de contrôle en ${sid(g.loc)} annulé : le secteur est passé à ${o===null?"personne":pname(G,o)}. À vous de le relancer.`); continue; }
     UI.pend.gangs[id] = UI.last[id]; }
-  return dropped;
+  return dropped.concat(purgePeaceOrders());
 }
 function setOrder(gid, o){ if (o) UI.pend.gangs[gid] = o; else delete UI.pend.gangs[gid]; UI.move = false;
   if (UI.gpop === gid){ const g = G.gangs[gid]; const idle = (o && UI.autonext && g) ? gl(G).filter(x => x.owner===g.owner && x.id!==gid && !x.isNew && !UI.pend.gangs[x.id]).sort((a,b)=>a.id-b.id) : []; const nx = idle.find(x => x.loc===g.loc) || idle.find(x => x.id>gid) || idle[0] || null; if (nx){ openGang(nx.id); return; } UI.gpop = null; UI.gsel = null; }
@@ -2476,7 +2484,7 @@ function dipDo(t, a, b){
     const to = +(document.getElementById("ds_"+a)||{}).value, price = +(document.getElementById("dp_"+a)||{}).value;
     r = dossierAct(G,p,a,b,to,price);
   }
-  UI.dmsg = r ? r.msg : ""; save(); render();
+  UI.dmsg = r ? r.msg : ""; const cx = purgePeaceOrders(); if (cx.length) UI.dmsg += " " + cx.join(" "); save(); render();
 }
 function dipNegotiate(){
   const g = id => document.getElementById(id), q = +g("dn_q").value, k = g("dn_k").value, amt = Math.max(1,+g("dn_a").value|0), turns = Math.max(1,+g("dn_t").value|0);
@@ -2486,7 +2494,7 @@ function dipNegotiate(){
     const lab = (g("dn_l").value||"").trim().toUpperCase(), loc = TOPO.labels.findIndex(x => x.toUpperCase() === lab);
     if (loc < 0){ UI.dmsg = "Secteur inconnu."; render(); return; } spec.loc = loc; spec.price = amt;
   } else if (k === "joint"){ spec.tgt = +g("dn_g").value; if (spec.tgt === q || spec.tgt === me()){ UI.dmsg = "Cible invalide."; render(); return; } }
-  const r = dipPropose(G,me(),q,spec); UI.dmsg = r.msg; save(); render();
+  const r = dipPropose(G,me(),q,spec); UI.dmsg = r.msg; const cx = purgePeaceOrders(); if (cx.length) UI.dmsg += " " + cx.join(" "); save(); render();
 }
 function logHTML(){
   const me_ = me(); const evs = G.evHist.filter(e => e.players.includes(me_) || ["crack","elim","lost"].includes(e.kind) || (e.kind==="capture")).slice(-120).reverse();
