@@ -37,6 +37,7 @@ html,body{height:100%;overflow:hidden}
 .chip{border:1px solid var(--line);background:var(--panel);padding:5px 10px;border-left-width:3px;flex:none}
 .chip b{display:block;font-weight:500;letter-spacing:.06em}.chip.dead{opacity:.35;text-decoration:line-through}
 .chip.me{background:#171510}
+.chip .rel{display:block;margin-top:2px;font-size:11px;letter-spacing:.1em;text-transform:uppercase}.chip .pw{display:block;font-size:10px;color:var(--dim);letter-spacing:1px;white-space:nowrap}.chip .pw i{font-style:normal;opacity:.25}
 .info{border:1px solid var(--line);background:var(--panel);padding:5px 8px;text-align:left;flex:none;font-size:12px}
 .info big{font-size:18px;color:var(--gold)}
 .grid{display:grid;grid-template-columns:20px repeat(8,1fr);grid-template-rows:20px repeat(8,1fr);gap:2px;aspect-ratio:1/1}
@@ -504,9 +505,20 @@ function renderSetup(){
 }
 function doStart(){ startGame({name:$("s_name").value, faction:+document.querySelector('input[name=overlord]:checked').value, players:+$("s_n").value, diff:+$("s_d").value, mode:$("s_m").value, map:$("s_map").value, turns:+$("s_t").value}); }
 
+const REL_TAG = {war:["Guerre","#d8604c"], peace:["Paix","#8fb58a"], ally:["Pacte","#6fb4d8"], vassal:["Vassal","#c79adb"]};
+function powerEst(q){
+  const m = overlordPower(G, me()), r = m > 0 ? overlordPower(G, q) / m : 9;
+  return r < 0.4 ? ["Très faible",1] : r < 0.75 ? ["Plus faible",2] : r < 1.35 ? ["Comparable",3] : r < 2.2 ? ["Plus fort",4] : ["Écrasant",5];
+}
+function chipStatus(p){
+  if (p === me() || !G.dip || !G.alive[p]) return "";
+  let st = relOf(G, me(), p); if (st === "vassal" && G.dip.master[p] !== me() && G.dip.master[me()] !== p) st = "peace";
+  const t = REL_TAG[st] || REL_TAG.peace, [lab, n] = powerEst(p);
+  return `<span class="rel" style="color:${t[1]}">${t[0]}</span><span class="pw" title="Puissance militaire estimée par rapport à la vôtre : ${lab}">${"▮".repeat(n)}<i>${"▮".repeat(5-n)}</i> ${lab}</span>`;
+}
 function topHTML(){
   const sc = scores(G), dr = domRank(G);
-  const chips = [...Array(G.n).keys()].map(p => `<div class="chip ${p===me()?"me":""} ${G.alive[p]?"":"dead"}" style="border-left-color:${OC[p]}">${ic("faction_"+(faction(G,p)?.art || OVERLORD_RULES[p].art),30)}<div><b style="color:${OC[p]}">${esc(G.names[p])}</b><span class="dim">${sc.sect[p]} sect.${p===me()?" · "+gangCount(G,p)+" gangs":""}</span></div></div>`).join("");
+  const chips = [...Array(G.n).keys()].map(p => `<div class="chip ${p===me()?"me":""} ${G.alive[p]?"":"dead"}" style="border-left-color:${OC[p]}">${ic("faction_"+(faction(G,p)?.art || OVERLORD_RULES[p].art),30)}<div><b style="color:${OC[p]}">${esc(G.names[p])}</b><span class="dim">${sc.sect[p]} sect.${p===me()?" · "+gangCount(G,p)+" gangs":""}</span>${chipStatus(p)}</div></div>`).join("");
   const f = cashForecast(); const net = f.inc - f.upk;
   const mode = MODES[G.mode];
   const left = G.free ? "partie libre" : mode.timed ? `${Math.max(0,G.P.turns-G.turn)} tours restants` : `limite ${G.P.cap||150}`;
