@@ -1,0 +1,1233 @@
+{
+ "catalog_version": "2.0.0",
+ "game": "Sector 8",
+ "pipeline_note": "Z-Image Turbo : rendu 1024 (ou 1024x576 pour les scènes), réduction box vers la taille finale, quantification 16 couleurs, détourage par couleur clé (#ff00ff) si transparent_background. Même pipeline que le catalogue v1 (tools/process_assets.py).",
+ "count": 35,
+ "assets": [
+  {
+   "id": "splash_title_hero",
+   "name": "Écran-titre",
+   "category": "scene",
+   "subcategory": "splash",
+   "description": "Écran plein cadre : écran-titre. Rendu : a lone overlord silhouette on a rooftop overlooking a vast rain-soaked megacity of hexagonal districts, red and amber lights below.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art wide cinematic scene, dystopian megacity, limited color palette of at most 24 colors, crisp hard-edged pixel clusters, no dithering, rain and smog, dramatic amber key light with cold cyan fill, strong contrast, 1990s strategy game splash screen aesthetic modernized, Subject: a lone overlord silhouette on a rooftop overlooking a vast rain-soaked megacity of hexagonal districts, red and amber lights below. Composition: 16:9 landscape, strong foreground silhouette, clear focal point in the right third, leave the left third darker and calm so interface text can overlay it. Palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, frame, border, portrait crop",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_scene",
+    "render_width": 1024,
+    "render_height": 576
+   },
+   "output": {
+    "width": 480,
+    "height": 270,
+    "format": "png",
+    "transparent_background": false,
+    "palette": "chaos_dark",
+    "path": "scene/splash/splash_title_hero.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "none"
+    }
+   },
+   "metadata": {
+    "game_reference": "écrans",
+    "priority": "high",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "splash_setup_bg",
+   "name": "Fond de création de partie",
+   "category": "scene",
+   "subcategory": "splash",
+   "description": "Écran plein cadre : fond de création de partie. Rendu : a dark empty war room with a glowing hexagonal city map table and six empty chairs, cyan light.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art wide cinematic scene, dystopian megacity, limited color palette of at most 24 colors, crisp hard-edged pixel clusters, no dithering, rain and smog, dramatic amber key light with cold cyan fill, strong contrast, 1990s strategy game splash screen aesthetic modernized, Subject: a dark empty war room with a glowing hexagonal city map table and six empty chairs, cyan light. Composition: 16:9 landscape, strong foreground silhouette, clear focal point in the right third, leave the left third darker and calm so interface text can overlay it. Palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, frame, border, portrait crop",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_scene",
+    "render_width": 1024,
+    "render_height": 576
+   },
+   "output": {
+    "width": 480,
+    "height": 270,
+    "format": "png",
+    "transparent_background": false,
+    "palette": "chaos_dark",
+    "path": "scene/splash/splash_setup_bg.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "none"
+    }
+   },
+   "metadata": {
+    "game_reference": "écrans",
+    "priority": "medium",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "splash_pause_menu",
+   "name": "Fond du menu",
+   "category": "scene",
+   "subcategory": "splash",
+   "description": "Écran plein cadre : fond du menu. Rendu : a back-alley wall covered in torn gang posters and graffiti marks without letters, neon glow.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art wide cinematic scene, dystopian megacity, limited color palette of at most 24 colors, crisp hard-edged pixel clusters, no dithering, rain and smog, dramatic amber key light with cold cyan fill, strong contrast, 1990s strategy game splash screen aesthetic modernized, Subject: a back-alley wall covered in torn gang posters and graffiti marks without letters, neon glow. Composition: 16:9 landscape, strong foreground silhouette, clear focal point in the right third, leave the left third darker and calm so interface text can overlay it. Palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, frame, border, portrait crop",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_scene",
+    "render_width": 1024,
+    "render_height": 576
+   },
+   "output": {
+    "width": 480,
+    "height": 270,
+    "format": "png",
+    "transparent_background": false,
+    "palette": "chaos_dark",
+    "path": "scene/splash/splash_pause_menu.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "none"
+    }
+   },
+   "metadata": {
+    "game_reference": "écrans",
+    "priority": "medium",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "splash_defeat",
+   "name": "Écran de défaite",
+   "category": "scene",
+   "subcategory": "splash",
+   "description": "Écran plein cadre : écran de défaite. Rendu : an empty burned out throne room with ash and a cracked monitor, cold light.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art wide cinematic scene, dystopian megacity, limited color palette of at most 24 colors, crisp hard-edged pixel clusters, no dithering, rain and smog, dramatic amber key light with cold cyan fill, strong contrast, 1990s strategy game splash screen aesthetic modernized, Subject: an empty burned out throne room with ash and a cracked monitor, cold light. Composition: 16:9 landscape, strong foreground silhouette, clear focal point in the right third, leave the left third darker and calm so interface text can overlay it. Palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, frame, border, portrait crop",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_scene",
+    "render_width": 1024,
+    "render_height": 576
+   },
+   "output": {
+    "width": 480,
+    "height": 270,
+    "format": "png",
+    "transparent_background": false,
+    "palette": "chaos_dark",
+    "path": "scene/splash/splash_defeat.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "none"
+    }
+   },
+   "metadata": {
+    "game_reference": "écrans",
+    "priority": "medium",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "splash_victory_generic",
+   "name": "Écran de victoire",
+   "category": "scene",
+   "subcategory": "splash",
+   "description": "Écran plein cadre : écran de victoire. Rendu : an overlord silhouette crowned by a halo of city lights standing over a kneeling city, dawn smog.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art wide cinematic scene, dystopian megacity, limited color palette of at most 24 colors, crisp hard-edged pixel clusters, no dithering, rain and smog, dramatic amber key light with cold cyan fill, strong contrast, 1990s strategy game splash screen aesthetic modernized, Subject: an overlord silhouette crowned by a halo of city lights standing over a kneeling city, dawn smog. Composition: 16:9 landscape, strong foreground silhouette, clear focal point in the right third, leave the left third darker and calm so interface text can overlay it. Palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, frame, border, portrait crop",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_scene",
+    "render_width": 1024,
+    "render_height": 576
+   },
+   "output": {
+    "width": 480,
+    "height": 270,
+    "format": "png",
+    "transparent_background": false,
+    "palette": "chaos_dark",
+    "path": "scene/splash/splash_victory_generic.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "none"
+    }
+   },
+   "metadata": {
+    "game_reference": "écrans",
+    "priority": "high",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "splash_win_kill",
+   "name": "Victoire — Dernier debout",
+   "category": "scene",
+   "subcategory": "victory",
+   "description": "Illustration de victoire du mode « Dernier debout ». Rendu : a lone survivor in a city of silent wrecked towers, one lit window.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art event illustration, one dramatic moment, dystopian megacity street level, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, no dithering, amber key light with cyan fill, strong contrast, 1990s strategy game event card aesthetic, Subject: a lone survivor in a city of silent wrecked towers, one lit window. Composition: 16:9 landscape, one clear action, silhouettes only for people, no faces in detail. Palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, frame, border, readable text, gore, blood spray",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_vignette",
+    "render_width": 1024,
+    "render_height": 576
+   },
+   "output": {
+    "width": 256,
+    "height": 144,
+    "format": "png",
+    "transparent_background": false,
+    "palette": "chaos_dark",
+    "path": "scene/victory/splash_win_kill.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "none"
+    }
+   },
+   "metadata": {
+    "game_reference": "MODES : kill",
+    "priority": "medium",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "splash_win_big40",
+   "name": "Victoire — 40 gros",
+   "category": "scene",
+   "subcategory": "victory",
+   "description": "Illustration de victoire du mode « 40 gros ». Rendu : forty banners flying over a mountain of controlled sectors.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art event illustration, one dramatic moment, dystopian megacity street level, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, no dithering, amber key light with cyan fill, strong contrast, 1990s strategy game event card aesthetic, Subject: forty banners flying over a mountain of controlled sectors. Composition: 16:9 landscape, one clear action, silhouettes only for people, no faces in detail. Palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, frame, border, readable text, gore, blood spray",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_vignette",
+    "render_width": 1024,
+    "render_height": 576
+   },
+   "output": {
+    "width": 256,
+    "height": 144,
+    "format": "png",
+    "transparent_background": false,
+    "palette": "chaos_dark",
+    "path": "scene/victory/splash_win_big40.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "none"
+    }
+   },
+   "metadata": {
+    "game_reference": "MODES : big40",
+    "priority": "medium",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "splash_win_siege",
+   "name": "Victoire — Siège",
+   "category": "scene",
+   "subcategory": "victory",
+   "description": "Illustration de victoire du mode « Siège ». Rendu : a besieged headquarters tower ringed by searchlights and enemy squads.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art event illustration, one dramatic moment, dystopian megacity street level, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, no dithering, amber key light with cyan fill, strong contrast, 1990s strategy game event card aesthetic, Subject: a besieged headquarters tower ringed by searchlights and enemy squads. Composition: 16:9 landscape, one clear action, silhouettes only for people, no faces in detail. Palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, frame, border, readable text, gore, blood spray",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_vignette",
+    "render_width": 1024,
+    "render_height": 576
+   },
+   "output": {
+    "width": 256,
+    "height": 144,
+    "format": "png",
+    "transparent_background": false,
+    "palette": "chaos_dark",
+    "path": "scene/victory/splash_win_siege.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "none"
+    }
+   },
+   "metadata": {
+    "game_reference": "MODES : siege",
+    "priority": "medium",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "splash_win_elim",
+   "name": "Victoire — Élimination ciblée",
+   "category": "scene",
+   "subcategory": "victory",
+   "description": "Illustration de victoire du mode « Élimination ciblée ». Rendu : a crosshair held over a rival overlord's tower.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art event illustration, one dramatic moment, dystopian megacity street level, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, no dithering, amber key light with cyan fill, strong contrast, 1990s strategy game event card aesthetic, Subject: a crosshair held over a rival overlord's tower. Composition: 16:9 landscape, one clear action, silhouettes only for people, no faces in detail. Palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, frame, border, readable text, gore, blood spray",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_vignette",
+    "render_width": 1024,
+    "render_height": 576
+   },
+   "output": {
+    "width": 256,
+    "height": 144,
+    "format": "png",
+    "transparent_background": false,
+    "palette": "chaos_dark",
+    "path": "scene/victory/splash_win_elim.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "none"
+    }
+   },
+   "metadata": {
+    "game_reference": "MODES : elim",
+    "priority": "medium",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "splash_win_bigman",
+   "name": "Victoire — Big man",
+   "category": "scene",
+   "subcategory": "victory",
+   "description": "Illustration de victoire du mode « Big man ». Rendu : a towering gang boss silhouette dominating a crowded street.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art event illustration, one dramatic moment, dystopian megacity street level, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, no dithering, amber key light with cyan fill, strong contrast, 1990s strategy game event card aesthetic, Subject: a towering gang boss silhouette dominating a crowded street. Composition: 16:9 landscape, one clear action, silhouettes only for people, no faces in detail. Palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, frame, border, readable text, gore, blood spray",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_vignette",
+    "render_width": 1024,
+    "render_height": 576
+   },
+   "output": {
+    "width": 256,
+    "height": 144,
+    "format": "png",
+    "transparent_background": false,
+    "palette": "chaos_dark",
+    "path": "scene/victory/splash_win_bigman.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "none"
+    }
+   },
+   "metadata": {
+    "game_reference": "MODES : bigman",
+    "priority": "medium",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "splash_win_armag",
+   "name": "Victoire — Armageddon",
+   "category": "scene",
+   "subcategory": "victory",
+   "description": "Illustration de victoire du mode « Armageddon ». Rendu : a skyline ablaze with a falling orbital strike.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art event illustration, one dramatic moment, dystopian megacity street level, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, no dithering, amber key light with cyan fill, strong contrast, 1990s strategy game event card aesthetic, Subject: a skyline ablaze with a falling orbital strike. Composition: 16:9 landscape, one clear action, silhouettes only for people, no faces in detail. Palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, frame, border, readable text, gore, blood spray",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_vignette",
+    "render_width": 1024,
+    "render_height": 576
+   },
+   "output": {
+    "width": 256,
+    "height": 144,
+    "format": "png",
+    "transparent_background": false,
+    "palette": "chaos_dark",
+    "path": "scene/victory/splash_win_armag.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "none"
+    }
+   },
+   "metadata": {
+    "game_reference": "MODES : armag",
+    "priority": "medium",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "splash_win_greed",
+   "name": "Victoire — Cupidité",
+   "category": "scene",
+   "subcategory": "victory",
+   "description": "Illustration de victoire du mode « Cupidité ». Rendu : a vault door opening on a mountain of credit chips.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art event illustration, one dramatic moment, dystopian megacity street level, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, no dithering, amber key light with cyan fill, strong contrast, 1990s strategy game event card aesthetic, Subject: a vault door opening on a mountain of credit chips. Composition: 16:9 landscape, one clear action, silhouettes only for people, no faces in detail. Palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, frame, border, readable text, gore, blood spray",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_vignette",
+    "render_width": 1024,
+    "render_height": 576
+   },
+   "output": {
+    "width": 256,
+    "height": 144,
+    "format": "png",
+    "transparent_background": false,
+    "palette": "chaos_dark",
+    "path": "scene/victory/splash_win_greed.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "none"
+    }
+   },
+   "metadata": {
+    "game_reference": "MODES : greed",
+    "priority": "medium",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "splash_win_accept",
+   "name": "Victoire — Respectabilité",
+   "category": "scene",
+   "subcategory": "victory",
+   "description": "Illustration de victoire du mode « Respectabilité ». Rendu : an overlord shaking hands with city officials in a clean office.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art event illustration, one dramatic moment, dystopian megacity street level, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, no dithering, amber key light with cyan fill, strong contrast, 1990s strategy game event card aesthetic, Subject: an overlord shaking hands with city officials in a clean office. Composition: 16:9 landscape, one clear action, silhouettes only for people, no faces in detail. Palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, frame, border, readable text, gore, blood spray",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_vignette",
+    "render_width": 1024,
+    "render_height": 576
+   },
+   "output": {
+    "width": 256,
+    "height": 144,
+    "format": "png",
+    "transparent_background": false,
+    "palette": "chaos_dark",
+    "path": "scene/victory/splash_win_accept.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "none"
+    }
+   },
+   "metadata": {
+    "game_reference": "MODES : accept",
+    "priority": "medium",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "splash_win_power",
+   "name": "Victoire — Puissance",
+   "category": "scene",
+   "subcategory": "victory",
+   "description": "Illustration de victoire du mode « Puissance ». Rendu : an army of armored squads marching in formation under red banners.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art event illustration, one dramatic moment, dystopian megacity street level, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, no dithering, amber key light with cyan fill, strong contrast, 1990s strategy game event card aesthetic, Subject: an army of armored squads marching in formation under red banners. Composition: 16:9 landscape, one clear action, silhouettes only for people, no faces in detail. Palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, frame, border, readable text, gore, blood spray",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_vignette",
+    "render_width": 1024,
+    "render_height": 576
+   },
+   "output": {
+    "width": 256,
+    "height": 144,
+    "format": "png",
+    "transparent_background": false,
+    "palette": "chaos_dark",
+    "path": "scene/victory/splash_win_power.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "none"
+    }
+   },
+   "metadata": {
+    "game_reference": "MODES : power",
+    "priority": "medium",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "splash_win_dom",
+   "name": "Victoire — Domination",
+   "category": "scene",
+   "subcategory": "victory",
+   "description": "Illustration de victoire du mode « Domination ». Rendu : a glowing map of the whole city with every sector in one color.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art event illustration, one dramatic moment, dystopian megacity street level, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, no dithering, amber key light with cyan fill, strong contrast, 1990s strategy game event card aesthetic, Subject: a glowing map of the whole city with every sector in one color. Composition: 16:9 landscape, one clear action, silhouettes only for people, no faces in detail. Palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, frame, border, readable text, gore, blood spray",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_vignette",
+    "render_width": 1024,
+    "render_height": 576
+   },
+   "output": {
+    "width": 256,
+    "height": 144,
+    "format": "png",
+    "transparent_background": false,
+    "palette": "chaos_dark",
+    "path": "scene/victory/splash_win_dom.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "none"
+    }
+   },
+   "metadata": {
+    "game_reference": "MODES : dom",
+    "priority": "medium",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "ev_capture",
+   "name": "Événement — Prise de secteur",
+   "category": "scene",
+   "subcategory": "event",
+   "description": "Vignette du rapport de tour / journal : prise de secteur. Rendu : a squad of silhouettes raising a gang flag over a freshly taken street, rain.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art event illustration, one dramatic moment, dystopian megacity street level, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, no dithering, amber key light with cyan fill, strong contrast, 1990s strategy game event card aesthetic, Subject: a squad of silhouettes raising a gang flag over a freshly taken street, rain. Composition: 16:9 landscape, one clear action, silhouettes only for people, no faces in detail. Palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, frame, border, readable text, gore, blood spray",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_vignette",
+    "render_width": 1024,
+    "render_height": 576
+   },
+   "output": {
+    "width": 256,
+    "height": 144,
+    "format": "png",
+    "transparent_background": false,
+    "palette": "chaos_dark",
+    "path": "scene/event/ev_capture.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "none"
+    }
+   },
+   "metadata": {
+    "game_reference": "rapport de tour",
+    "priority": "medium",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "ev_combat",
+   "name": "Événement — Combat de rue",
+   "category": "scene",
+   "subcategory": "event",
+   "description": "Vignette du rapport de tour / journal : combat de rue. Rendu : two squads clashing across an alley, muzzle flashes, overturned barrels.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art event illustration, one dramatic moment, dystopian megacity street level, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, no dithering, amber key light with cyan fill, strong contrast, 1990s strategy game event card aesthetic, Subject: two squads clashing across an alley, muzzle flashes, overturned barrels. Composition: 16:9 landscape, one clear action, silhouettes only for people, no faces in detail. Palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, frame, border, readable text, gore, blood spray",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_vignette",
+    "render_width": 1024,
+    "render_height": 576
+   },
+   "output": {
+    "width": 256,
+    "height": 144,
+    "format": "png",
+    "transparent_background": false,
+    "palette": "chaos_dark",
+    "path": "scene/event/ev_combat.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "none"
+    }
+   },
+   "metadata": {
+    "game_reference": "rapport de tour",
+    "priority": "medium",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "ev_ambush",
+   "name": "Événement — Embuscade",
+   "category": "scene",
+   "subcategory": "event",
+   "description": "Vignette du rapport de tour / journal : embuscade. Rendu : silhouettes dropping from fire escapes onto a lone convoy.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art event illustration, one dramatic moment, dystopian megacity street level, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, no dithering, amber key light with cyan fill, strong contrast, 1990s strategy game event card aesthetic, Subject: silhouettes dropping from fire escapes onto a lone convoy. Composition: 16:9 landscape, one clear action, silhouettes only for people, no faces in detail. Palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, frame, border, readable text, gore, blood spray",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_vignette",
+    "render_width": 1024,
+    "render_height": 576
+   },
+   "output": {
+    "width": 256,
+    "height": 144,
+    "format": "png",
+    "transparent_background": false,
+    "palette": "chaos_dark",
+    "path": "scene/event/ev_ambush.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "none"
+    }
+   },
+   "metadata": {
+    "game_reference": "rapport de tour",
+    "priority": "low",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "ev_raid",
+   "name": "Événement — Descente de police",
+   "category": "scene",
+   "subcategory": "event",
+   "description": "Vignette du rapport de tour / journal : descente de police. Rendu : police armored vans flooding a street with red-blue strobes, gang silhouettes scattering.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art event illustration, one dramatic moment, dystopian megacity street level, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, no dithering, amber key light with cyan fill, strong contrast, 1990s strategy game event card aesthetic, Subject: police armored vans flooding a street with red-blue strobes, gang silhouettes scattering. Composition: 16:9 landscape, one clear action, silhouettes only for people, no faces in detail. Palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, frame, border, readable text, gore, blood spray",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_vignette",
+    "render_width": 1024,
+    "render_height": 576
+   },
+   "output": {
+    "width": 256,
+    "height": 144,
+    "format": "png",
+    "transparent_background": false,
+    "palette": "chaos_dark",
+    "path": "scene/event/ev_raid.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "none"
+    }
+   },
+   "metadata": {
+    "game_reference": "rapport de tour",
+    "priority": "low",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "ev_sabotage",
+   "name": "Événement — Sabotage (Brownout)",
+   "category": "scene",
+   "subcategory": "event",
+   "description": "Vignette du rapport de tour / journal : sabotage (brownout). Rendu : a whole district going dark block by block, sparks at a substation.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art event illustration, one dramatic moment, dystopian megacity street level, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, no dithering, amber key light with cyan fill, strong contrast, 1990s strategy game event card aesthetic, Subject: a whole district going dark block by block, sparks at a substation. Composition: 16:9 landscape, one clear action, silhouettes only for people, no faces in detail. Palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, frame, border, readable text, gore, blood spray",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_vignette",
+    "render_width": 1024,
+    "render_height": 576
+   },
+   "output": {
+    "width": 256,
+    "height": 144,
+    "format": "png",
+    "transparent_background": false,
+    "palette": "chaos_dark",
+    "path": "scene/event/ev_sabotage.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "none"
+    }
+   },
+   "metadata": {
+    "game_reference": "rapport de tour",
+    "priority": "low",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "ev_datajack",
+   "name": "Événement — Datajack",
+   "category": "scene",
+   "subcategory": "event",
+   "description": "Vignette du rapport de tour / journal : datajack. Rendu : a hacker jacked into a glowing rack stealing streams of data.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art event illustration, one dramatic moment, dystopian megacity street level, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, no dithering, amber key light with cyan fill, strong contrast, 1990s strategy game event card aesthetic, Subject: a hacker jacked into a glowing rack stealing streams of data. Composition: 16:9 landscape, one clear action, silhouettes only for people, no faces in detail. Palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, frame, border, readable text, gore, blood spray",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_vignette",
+    "render_width": 1024,
+    "render_height": 576
+   },
+   "output": {
+    "width": 256,
+    "height": 144,
+    "format": "png",
+    "transparent_background": false,
+    "palette": "chaos_dark",
+    "path": "scene/event/ev_datajack.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "none"
+    }
+   },
+   "metadata": {
+    "game_reference": "rapport de tour",
+    "priority": "low",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "ev_flatline_hidden",
+   "name": "Événement — Flatline discret",
+   "category": "scene",
+   "subcategory": "event",
+   "description": "Vignette du rapport de tour / journal : flatline discret. Rendu : a lone silhouette lowering a silenced pistol on a rooftop, target tower far below.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art event illustration, one dramatic moment, dystopian megacity street level, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, no dithering, amber key light with cyan fill, strong contrast, 1990s strategy game event card aesthetic, Subject: a lone silhouette lowering a silenced pistol on a rooftop, target tower far below. Composition: 16:9 landscape, one clear action, silhouettes only for people, no faces in detail. Palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, frame, border, readable text, gore, blood spray",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_vignette",
+    "render_width": 1024,
+    "render_height": 576
+   },
+   "output": {
+    "width": 256,
+    "height": 144,
+    "format": "png",
+    "transparent_background": false,
+    "palette": "chaos_dark",
+    "path": "scene/event/ev_flatline_hidden.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "none"
+    }
+   },
+   "metadata": {
+    "game_reference": "rapport de tour",
+    "priority": "medium",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "ev_flatline_seen",
+   "name": "Événement — Flatline repéré",
+   "category": "scene",
+   "subcategory": "event",
+   "description": "Vignette du rapport de tour / journal : flatline repéré. Rendu : a silhouette caught by a searchlight on a rooftop, alarm flare.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art event illustration, one dramatic moment, dystopian megacity street level, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, no dithering, amber key light with cyan fill, strong contrast, 1990s strategy game event card aesthetic, Subject: a silhouette caught by a searchlight on a rooftop, alarm flare. Composition: 16:9 landscape, one clear action, silhouettes only for people, no faces in detail. Palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, frame, border, readable text, gore, blood spray",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_vignette",
+    "render_width": 1024,
+    "render_height": 576
+   },
+   "output": {
+    "width": 256,
+    "height": 144,
+    "format": "png",
+    "transparent_background": false,
+    "palette": "chaos_dark",
+    "path": "scene/event/ev_flatline_seen.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "none"
+    }
+   },
+   "metadata": {
+    "game_reference": "rapport de tour",
+    "priority": "low",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "ev_treaty",
+   "name": "Événement — Pacte conclu",
+   "category": "scene",
+   "subcategory": "event",
+   "description": "Vignette du rapport de tour / journal : pacte conclu. Rendu : two overlord silhouettes shaking hands over a table, cyan light.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art event illustration, one dramatic moment, dystopian megacity street level, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, no dithering, amber key light with cyan fill, strong contrast, 1990s strategy game event card aesthetic, Subject: two overlord silhouettes shaking hands over a table, cyan light. Composition: 16:9 landscape, one clear action, silhouettes only for people, no faces in detail. Palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, frame, border, readable text, gore, blood spray",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_vignette",
+    "render_width": 1024,
+    "render_height": 576
+   },
+   "output": {
+    "width": 256,
+    "height": 144,
+    "format": "png",
+    "transparent_background": false,
+    "palette": "chaos_dark",
+    "path": "scene/event/ev_treaty.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "none"
+    }
+   },
+   "metadata": {
+    "game_reference": "rapport de tour",
+    "priority": "medium",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "ev_betrayal",
+   "name": "Événement — Trahison",
+   "category": "scene",
+   "subcategory": "event",
+   "description": "Vignette du rapport de tour / journal : trahison. Rendu : a handshake turning into a knife strike in a dim room.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art event illustration, one dramatic moment, dystopian megacity street level, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, no dithering, amber key light with cyan fill, strong contrast, 1990s strategy game event card aesthetic, Subject: a handshake turning into a knife strike in a dim room. Composition: 16:9 landscape, one clear action, silhouettes only for people, no faces in detail. Palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, frame, border, readable text, gore, blood spray",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_vignette",
+    "render_width": 1024,
+    "render_height": 576
+   },
+   "output": {
+    "width": 256,
+    "height": 144,
+    "format": "png",
+    "transparent_background": false,
+    "palette": "chaos_dark",
+    "path": "scene/event/ev_betrayal.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "none"
+    }
+   },
+   "metadata": {
+    "game_reference": "rapport de tour",
+    "priority": "medium",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "ev_tribute",
+   "name": "Événement — Racket",
+   "category": "scene",
+   "subcategory": "event",
+   "description": "Vignette du rapport de tour / journal : racket. Rendu : a thug collecting envelopes from shopkeepers at shuttered shops.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art event illustration, one dramatic moment, dystopian megacity street level, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, no dithering, amber key light with cyan fill, strong contrast, 1990s strategy game event card aesthetic, Subject: a thug collecting envelopes from shopkeepers at shuttered shops. Composition: 16:9 landscape, one clear action, silhouettes only for people, no faces in detail. Palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, frame, border, readable text, gore, blood spray",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_vignette",
+    "render_width": 1024,
+    "render_height": 576
+   },
+   "output": {
+    "width": 256,
+    "height": 144,
+    "format": "png",
+    "transparent_background": false,
+    "palette": "chaos_dark",
+    "path": "scene/event/ev_tribute.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "none"
+    }
+   },
+   "metadata": {
+    "game_reference": "rapport de tour",
+    "priority": "low",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "ev_coalition",
+   "name": "Événement — Coalition",
+   "category": "scene",
+   "subcategory": "event",
+   "description": "Vignette du rapport de tour / journal : coalition. Rendu : five silhouettes pointing at a giant looming tower.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art event illustration, one dramatic moment, dystopian megacity street level, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, no dithering, amber key light with cyan fill, strong contrast, 1990s strategy game event card aesthetic, Subject: five silhouettes pointing at a giant looming tower. Composition: 16:9 landscape, one clear action, silhouettes only for people, no faces in detail. Palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, frame, border, readable text, gore, blood spray",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_vignette",
+    "render_width": 1024,
+    "render_height": 576
+   },
+   "output": {
+    "width": 256,
+    "height": 144,
+    "format": "png",
+    "transparent_background": false,
+    "palette": "chaos_dark",
+    "path": "scene/event/ev_coalition.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "none"
+    }
+   },
+   "metadata": {
+    "game_reference": "rapport de tour",
+    "priority": "low",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "ev_elim_overlord",
+   "name": "Événement — Overlord éliminé",
+   "category": "scene",
+   "subcategory": "event",
+   "description": "Vignette du rapport de tour / journal : overlord éliminé. Rendu : a collapsing headquarters tower in flames, silhouettes fleeing.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art event illustration, one dramatic moment, dystopian megacity street level, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, no dithering, amber key light with cyan fill, strong contrast, 1990s strategy game event card aesthetic, Subject: a collapsing headquarters tower in flames, silhouettes fleeing. Composition: 16:9 landscape, one clear action, silhouettes only for people, no faces in detail. Palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, frame, border, readable text, gore, blood spray",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_vignette",
+    "render_width": 1024,
+    "render_height": 576
+   },
+   "output": {
+    "width": 256,
+    "height": 144,
+    "format": "png",
+    "transparent_background": false,
+    "palette": "chaos_dark",
+    "path": "scene/event/ev_elim_overlord.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "none"
+    }
+   },
+   "metadata": {
+    "game_reference": "rapport de tour",
+    "priority": "low",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "ev_dossier_leak",
+   "name": "Événement — Dossier révélé",
+   "category": "scene",
+   "subcategory": "event",
+   "description": "Vignette du rapport de tour / journal : dossier révélé. Rendu : documents and photos raining over a crowded plaza, screens showing a face silhouette.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art event illustration, one dramatic moment, dystopian megacity street level, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, no dithering, amber key light with cyan fill, strong contrast, 1990s strategy game event card aesthetic, Subject: documents and photos raining over a crowded plaza, screens showing a face silhouette. Composition: 16:9 landscape, one clear action, silhouettes only for people, no faces in detail. Palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, frame, border, readable text, gore, blood spray",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_vignette",
+    "render_width": 1024,
+    "render_height": 576
+   },
+   "output": {
+    "width": 256,
+    "height": 144,
+    "format": "png",
+    "transparent_background": false,
+    "palette": "chaos_dark",
+    "path": "scene/event/ev_dossier_leak.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "none"
+    }
+   },
+   "metadata": {
+    "game_reference": "rapport de tour",
+    "priority": "low",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "fx_explosion",
+   "name": "FX — Explosion",
+   "category": "scene",
+   "subcategory": "fx",
+   "description": "Effet visuel (image fixe, à animer en CSS) : explosion. Rendu : a pixel explosion burst, white-hot core, orange smoke ring.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art visual effect sprite, single frame, crisp hard-edged pixel clusters, limited color palette of at most 12 colors, strong contrast, glowing core fading to dark, Subject: a pixel explosion burst, white-hot core, orange smoke ring. Composition: one effect, centered, symmetrical, readable on a dark background. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, character, scenery",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_fx",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 64,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "scene/fx/fx_explosion.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "effets",
+    "priority": "low",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "fx_muzzle",
+   "name": "FX — Tir",
+   "category": "scene",
+   "subcategory": "fx",
+   "description": "Effet visuel (image fixe, à animer en CSS) : tir. Rendu : a pixel muzzle flash with spark rays.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art visual effect sprite, single frame, crisp hard-edged pixel clusters, limited color palette of at most 12 colors, strong contrast, glowing core fading to dark, Subject: a pixel muzzle flash with spark rays. Composition: one effect, centered, symmetrical, readable on a dark background. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, character, scenery",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_fx",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 64,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "scene/fx/fx_muzzle.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "effets",
+    "priority": "low",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "fx_capture_pulse",
+   "name": "FX — Pulsation de capture",
+   "category": "scene",
+   "subcategory": "fx",
+   "description": "Effet visuel (image fixe, à animer en CSS) : pulsation de capture. Rendu : a ring of amber light spreading outward.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art visual effect sprite, single frame, crisp hard-edged pixel clusters, limited color palette of at most 12 colors, strong contrast, glowing core fading to dark, Subject: a ring of amber light spreading outward. Composition: one effect, centered, symmetrical, readable on a dark background. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, character, scenery",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_fx",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 64,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "scene/fx/fx_capture_pulse.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "effets",
+    "priority": "low",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "fx_coins",
+   "name": "FX — Pluie de cash",
+   "category": "scene",
+   "subcategory": "fx",
+   "description": "Effet visuel (image fixe, à animer en CSS) : pluie de cash. Rendu : a burst of glowing credit chips flying upward.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art visual effect sprite, single frame, crisp hard-edged pixel clusters, limited color palette of at most 12 colors, strong contrast, glowing core fading to dark, Subject: a burst of glowing credit chips flying upward. Composition: one effect, centered, symmetrical, readable on a dark background. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, character, scenery",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_fx",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 64,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "scene/fx/fx_coins.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "effets",
+    "priority": "low",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "fx_glitch",
+   "name": "FX — Glitch de piratage",
+   "category": "scene",
+   "subcategory": "fx",
+   "description": "Effet visuel (image fixe, à animer en CSS) : glitch de piratage. Rendu : a violet-green digital corruption burst with fragmented squares.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art visual effect sprite, single frame, crisp hard-edged pixel clusters, limited color palette of at most 12 colors, strong contrast, glowing core fading to dark, Subject: a violet-green digital corruption burst with fragmented squares. Composition: one effect, centered, symmetrical, readable on a dark background. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, character, scenery",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_fx",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 64,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "scene/fx/fx_glitch.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "effets",
+    "priority": "low",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "fx_smoke_hide",
+   "name": "FX — Fumée de disparition",
+   "category": "scene",
+   "subcategory": "fx",
+   "description": "Effet visuel (image fixe, à animer en CSS) : fumée de disparition. Rendu : a puff of grey smoke with cyan edge glow.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art visual effect sprite, single frame, crisp hard-edged pixel clusters, limited color palette of at most 12 colors, strong contrast, glowing core fading to dark, Subject: a puff of grey smoke with cyan edge glow. Composition: one effect, centered, symmetrical, readable on a dark background. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, character, scenery",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_fx",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 64,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "scene/fx/fx_smoke_hide.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "effets",
+    "priority": "low",
+    "status": "pending"
+   }
+  }
+ ]
+}

@@ -175,7 +175,7 @@ def main():
     ap.add_argument("--src", default=os.path.join(ROOT, "assets/originals"))
     ap.add_argument("--dst", default=os.path.join(ROOT, "assets/final"))
     ap.add_argument("--only", help="ne traiter que les ids contenant cette chaîne")
-    ap.add_argument("--category", choices=["icon", "portrait", "building"])
+    ap.add_argument("--category")
     ap.add_argument("--resample", choices=["box", "nearest"], default="box", help="réduction (défaut : box = moyenne de zone)")
     ap.add_argument("--tol", type=float, default=70, help="tolérance couleur du fond, distance RGB (défaut 70)")
     ap.add_argument("--tol-inner", type=float, default=35, help="tolérance pour les poches de fond enfermées (défaut 35)")

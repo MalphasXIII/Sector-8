@@ -1,0 +1,1825 @@
+{
+ "catalog_version": "2.0.0",
+ "game": "Sector 8",
+ "pipeline_note": "Z-Image Turbo : rendu 1024 (ou 1024x576 pour les scènes), réduction box vers la taille finale, quantification 16 couleurs, détourage par couleur clé (#ff00ff) si transparent_background. Même pipeline que le catalogue v1 (tools/process_assets.py).",
+ "count": 51,
+ "assets": [
+  {
+   "id": "ui_panel",
+   "name": "UI — Panneau principal",
+   "category": "ui",
+   "subcategory": "chrome",
+   "description": "Élément de chrome d'interface : panneau principal (9-slice). Rendu : large dark steel panel frame with a scratched amber trim line and riveted corners.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: large dark steel panel frame with a scratched amber trim line and riveted corners. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 96,
+    "height": 96,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/chrome/ui_panel.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "CSS : panneaux, onglets, boutons",
+    "priority": "high",
+    "status": "pending",
+    "nine_slice": true
+   }
+  },
+  {
+   "id": "ui_panel_inset",
+   "name": "UI — Panneau creux",
+   "category": "ui",
+   "subcategory": "chrome",
+   "description": "Élément de chrome d'interface : panneau creux (9-slice). Rendu : recessed dark inset panel with a thin cyan inner glow line, carved look.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: recessed dark inset panel with a thin cyan inner glow line, carved look. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 64,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/chrome/ui_panel_inset.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "CSS : panneaux, onglets, boutons",
+    "priority": "medium",
+    "status": "pending",
+    "nine_slice": true
+   }
+  },
+  {
+   "id": "ui_card",
+   "name": "UI — Carte / fiche",
+   "category": "ui",
+   "subcategory": "chrome",
+   "description": "Élément de chrome d'interface : carte / fiche (9-slice). Rendu : small card frame with a notched top-left corner, thin brass border.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: small card frame with a notched top-left corner, thin brass border. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 64,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/chrome/ui_card.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "CSS : panneaux, onglets, boutons",
+    "priority": "high",
+    "status": "pending",
+    "nine_slice": true
+   }
+  },
+  {
+   "id": "ui_modal",
+   "name": "UI — Fenêtre modale",
+   "category": "ui",
+   "subcategory": "chrome",
+   "description": "Élément de chrome d'interface : fenêtre modale (9-slice). Rendu : heavy modal window frame with thick dark steel border, glowing amber top bar, corner bolts.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: heavy modal window frame with thick dark steel border, glowing amber top bar, corner bolts. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 128,
+    "height": 128,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/chrome/ui_modal.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "CSS : panneaux, onglets, boutons",
+    "priority": "high",
+    "status": "pending",
+    "nine_slice": true
+   }
+  },
+  {
+   "id": "ui_tooltip",
+   "name": "UI — Infobulle",
+   "category": "ui",
+   "subcategory": "chrome",
+   "description": "Élément de chrome d'interface : infobulle (9-slice). Rendu : small thin tooltip frame with a tiny pointer notch, dark with a cyan hairline.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: small thin tooltip frame with a tiny pointer notch, dark with a cyan hairline. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 48,
+    "height": 48,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/chrome/ui_tooltip.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "CSS : panneaux, onglets, boutons",
+    "priority": "medium",
+    "status": "pending",
+    "nine_slice": true
+   }
+  },
+  {
+   "id": "ui_tab_idle",
+   "name": "UI — Onglet — repos",
+   "category": "ui",
+   "subcategory": "chrome",
+   "description": "Élément de chrome d'interface : onglet — repos (9-slice). Rendu : flat tab button frame, dark, thin muted border.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: flat tab button frame, dark, thin muted border. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 40,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/chrome/ui_tab_idle.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "CSS : panneaux, onglets, boutons",
+    "priority": "high",
+    "status": "pending",
+    "nine_slice": true
+   }
+  },
+  {
+   "id": "ui_tab_hover",
+   "name": "UI — Onglet — survol",
+   "category": "ui",
+   "subcategory": "chrome",
+   "description": "Élément de chrome d'interface : onglet — survol (9-slice). Rendu : flat tab button frame, dark with a cyan glowing bottom edge.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: flat tab button frame, dark with a cyan glowing bottom edge. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 40,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/chrome/ui_tab_hover.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "CSS : panneaux, onglets, boutons",
+    "priority": "medium",
+    "status": "pending",
+    "nine_slice": true
+   }
+  },
+  {
+   "id": "ui_tab_active",
+   "name": "UI — Onglet — actif",
+   "category": "ui",
+   "subcategory": "chrome",
+   "description": "Élément de chrome d'interface : onglet — actif (9-slice). Rendu : flat tab button frame lit from within, amber glowing border, brighter fill.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: flat tab button frame lit from within, amber glowing border, brighter fill. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 40,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/chrome/ui_tab_active.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "CSS : panneaux, onglets, boutons",
+    "priority": "high",
+    "status": "pending",
+    "nine_slice": true
+   }
+  },
+  {
+   "id": "ui_btn_idle",
+   "name": "UI — Bouton — repos",
+   "category": "ui",
+   "subcategory": "chrome",
+   "description": "Élément de chrome d'interface : bouton — repos (9-slice). Rendu : wide button frame, dark steel, thin brass border, subtle top highlight.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: wide button frame, dark steel, thin brass border, subtle top highlight. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 32,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/chrome/ui_btn_idle.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "CSS : panneaux, onglets, boutons",
+    "priority": "high",
+    "status": "pending",
+    "nine_slice": true
+   }
+  },
+  {
+   "id": "ui_btn_hover",
+   "name": "UI — Bouton — survol",
+   "category": "ui",
+   "subcategory": "chrome",
+   "description": "Élément de chrome d'interface : bouton — survol (9-slice). Rendu : wide button frame, dark steel, brighter cyan inner glow.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: wide button frame, dark steel, brighter cyan inner glow. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 32,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/chrome/ui_btn_hover.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "CSS : panneaux, onglets, boutons",
+    "priority": "high",
+    "status": "pending",
+    "nine_slice": true
+   }
+  },
+  {
+   "id": "ui_btn_pressed",
+   "name": "UI — Bouton — enfoncé",
+   "category": "ui",
+   "subcategory": "chrome",
+   "description": "Élément de chrome d'interface : bouton — enfoncé (9-slice). Rendu : wide button frame pressed in, darker, inner shadow.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: wide button frame pressed in, darker, inner shadow. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 32,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/chrome/ui_btn_pressed.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "CSS : panneaux, onglets, boutons",
+    "priority": "medium",
+    "status": "pending",
+    "nine_slice": true
+   }
+  },
+  {
+   "id": "ui_btn_disabled",
+   "name": "UI — Bouton — inactif",
+   "category": "ui",
+   "subcategory": "chrome",
+   "description": "Élément de chrome d'interface : bouton — inactif (9-slice). Rendu : wide button frame, grey-black, no glow, crossed hatch texture.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: wide button frame, grey-black, no glow, crossed hatch texture. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 32,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/chrome/ui_btn_disabled.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "CSS : panneaux, onglets, boutons",
+    "priority": "medium",
+    "status": "pending",
+    "nine_slice": true
+   }
+  },
+  {
+   "id": "ui_btn_primary",
+   "name": "UI — Bouton principal (Terminer le tour)",
+   "category": "ui",
+   "subcategory": "chrome",
+   "description": "Élément de chrome d'interface : bouton principal (terminer le tour) (9-slice). Rendu : wide gold button frame, amber metal with brass trim and a faint glow, chunky.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: wide gold button frame, amber metal with brass trim and a faint glow, chunky. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 96,
+    "height": 40,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/chrome/ui_btn_primary.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "CSS : panneaux, onglets, boutons",
+    "priority": "high",
+    "status": "pending",
+    "nine_slice": true
+   }
+  },
+  {
+   "id": "ui_btn_danger",
+   "name": "UI — Bouton danger",
+   "category": "ui",
+   "subcategory": "chrome",
+   "description": "Élément de chrome d'interface : bouton danger (9-slice). Rendu : wide button frame, dark with red warning stripes on the sides.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: wide button frame, dark with red warning stripes on the sides. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 32,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/chrome/ui_btn_danger.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "CSS : panneaux, onglets, boutons",
+    "priority": "medium",
+    "status": "pending",
+    "nine_slice": true
+   }
+  },
+  {
+   "id": "ui_input",
+   "name": "UI — Champ de saisie",
+   "category": "ui",
+   "subcategory": "chrome",
+   "description": "Élément de chrome d'interface : champ de saisie (9-slice). Rendu : text input frame, dark recessed, thin cyan caret line area.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: text input frame, dark recessed, thin cyan caret line area. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 32,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/chrome/ui_input.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "CSS : panneaux, onglets, boutons",
+    "priority": "medium",
+    "status": "pending",
+    "nine_slice": true
+   }
+  },
+  {
+   "id": "ui_select",
+   "name": "UI — Liste déroulante",
+   "category": "ui",
+   "subcategory": "chrome",
+   "description": "Élément de chrome d'interface : liste déroulante (9-slice). Rendu : dropdown frame with a small arrow notch on the right, dark steel.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: dropdown frame with a small arrow notch on the right, dark steel. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 32,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/chrome/ui_select.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "CSS : panneaux, onglets, boutons",
+    "priority": "medium",
+    "status": "pending",
+    "nine_slice": true
+   }
+  },
+  {
+   "id": "ui_slider_track",
+   "name": "UI — Curseur — rail",
+   "category": "ui",
+   "subcategory": "chrome",
+   "description": "Élément de chrome d'interface : curseur — rail (9-slice). Rendu : a thin horizontal slider rail with notches, dark.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: a thin horizontal slider rail with notches, dark. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 128,
+    "height": 16,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/chrome/ui_slider_track.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "CSS : panneaux, onglets, boutons",
+    "priority": "medium",
+    "status": "pending",
+    "nine_slice": true
+   }
+  },
+  {
+   "id": "ui_slider_thumb",
+   "name": "UI — Curseur — poignée",
+   "category": "ui",
+   "subcategory": "chrome",
+   "description": "Élément de chrome d'interface : curseur — poignée (9-slice). Rendu : a small chunky slider knob, brass with amber center.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: a small chunky slider knob, brass with amber center. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 24,
+    "height": 24,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/chrome/ui_slider_thumb.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "CSS : panneaux, onglets, boutons",
+    "priority": "medium",
+    "status": "pending",
+    "nine_slice": true
+   }
+  },
+  {
+   "id": "ui_scrollbar",
+   "name": "UI — Barre de défilement",
+   "category": "ui",
+   "subcategory": "chrome",
+   "description": "Élément de chrome d'interface : barre de défilement (9-slice). Rendu : a thin vertical scrollbar track with a ridged brass thumb.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: a thin vertical scrollbar track with a ridged brass thumb. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 16,
+    "height": 64,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/chrome/ui_scrollbar.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "CSS : panneaux, onglets, boutons",
+    "priority": "medium",
+    "status": "pending",
+    "nine_slice": true
+   }
+  },
+  {
+   "id": "ui_divider",
+   "name": "UI — Séparateur ornemental",
+   "category": "ui",
+   "subcategory": "chrome",
+   "description": "Élément de chrome d'interface : séparateur ornemental (9-slice). Rendu : a horizontal ornamental divider, dark steel line with a small central diamond and circuit traces.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: a horizontal ornamental divider, dark steel line with a small central diamond and circuit traces. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 192,
+    "height": 16,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/chrome/ui_divider.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "CSS : panneaux, onglets, boutons",
+    "priority": "medium",
+    "status": "pending",
+    "nine_slice": true
+   }
+  },
+  {
+   "id": "ui_header_banner",
+   "name": "UI — Bandeau de titre de panneau",
+   "category": "ui",
+   "subcategory": "chrome",
+   "description": "Élément de chrome d'interface : bandeau de titre de panneau (9-slice). Rendu : a wide header banner strip, angled ends, dark steel with an amber underline.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: a wide header banner strip, angled ends, dark steel with an amber underline. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 192,
+    "height": 32,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/chrome/ui_header_banner.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "CSS : panneaux, onglets, boutons",
+    "priority": "medium",
+    "status": "pending",
+    "nine_slice": true
+   }
+  },
+  {
+   "id": "ui_row_alt",
+   "name": "UI — Ligne de tableau",
+   "category": "ui",
+   "subcategory": "chrome",
+   "description": "Élément de chrome d'interface : ligne de tableau (9-slice). Rendu : a very subtle repeating table row texture, dark with faint scanlines.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: a very subtle repeating table row texture, dark with faint scanlines. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 32,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/chrome/ui_row_alt.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "CSS : panneaux, onglets, boutons",
+    "priority": "medium",
+    "status": "pending",
+    "nine_slice": true
+   }
+  },
+  {
+   "id": "ui_badge",
+   "name": "UI — Pastille de statut",
+   "category": "ui",
+   "subcategory": "chrome",
+   "description": "Élément de chrome d'interface : pastille de statut (9-slice). Rendu : a small rounded status pill frame, dark with thin border.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: a small rounded status pill frame, dark with thin border. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 48,
+    "height": 24,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/chrome/ui_badge.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "CSS : panneaux, onglets, boutons",
+    "priority": "medium",
+    "status": "pending",
+    "nine_slice": true
+   }
+  },
+  {
+   "id": "ui_toast",
+   "name": "UI — Notification",
+   "category": "ui",
+   "subcategory": "chrome",
+   "description": "Élément de chrome d'interface : notification (9-slice). Rendu : a wide notification toast frame with an angled left tab and cyan edge glow.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: a wide notification toast frame with an angled left tab and cyan edge glow. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 128,
+    "height": 40,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/chrome/ui_toast.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "CSS : panneaux, onglets, boutons",
+    "priority": "medium",
+    "status": "pending",
+    "nine_slice": true
+   }
+  },
+  {
+   "id": "ui_meter_frame",
+   "name": "UI — Jauge — cadre",
+   "category": "ui",
+   "subcategory": "chrome",
+   "description": "Élément de chrome d'interface : jauge — cadre (9-slice). Rendu : a horizontal gauge frame with segmented dark cells, brass ends.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: a horizontal gauge frame with segmented dark cells, brass ends. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 128,
+    "height": 24,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/chrome/ui_meter_frame.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "CSS : panneaux, onglets, boutons",
+    "priority": "medium",
+    "status": "pending",
+    "nine_slice": true
+   }
+  },
+  {
+   "id": "ui_meter_fill",
+   "name": "UI — Jauge — remplissage",
+   "category": "ui",
+   "subcategory": "chrome",
+   "description": "Élément de chrome d'interface : jauge — remplissage (9-slice). Rendu : a horizontal gauge fill strip, glowing amber segments with dark gaps.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: a horizontal gauge fill strip, glowing amber segments with dark gaps. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 128,
+    "height": 24,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/chrome/ui_meter_fill.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "CSS : panneaux, onglets, boutons",
+    "priority": "medium",
+    "status": "pending",
+    "nine_slice": true
+   }
+  },
+  {
+   "id": "ui_card_faction_gold",
+   "name": "Fiche overlord — You",
+   "category": "ui",
+   "subcategory": "chrome",
+   "description": "Cadre de fiche d'overlord (panneau gauche, setup) aux couleurs de You. Rendu : a character card frame with a faction color (gold) accent bar on the left, notched corners, dark center.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: a character card frame with a faction color (gold) accent bar on the left, notched corners, dark center. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 96,
+    "height": 48,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "faction_gold",
+    "path": "ui/chrome/ui_card_faction_gold.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "panneau overlords",
+    "priority": "medium",
+    "status": "pending",
+    "nine_slice": true
+   }
+  },
+  {
+   "id": "ui_card_faction_blue",
+   "name": "Fiche overlord — Mother Cinder",
+   "category": "ui",
+   "subcategory": "chrome",
+   "description": "Cadre de fiche d'overlord (panneau gauche, setup) aux couleurs de Mother Cinder. Rendu : a character card frame with a faction color (blue) accent bar on the left, notched corners, dark center.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: a character card frame with a faction color (blue) accent bar on the left, notched corners, dark center. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 96,
+    "height": 48,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "faction_blue",
+    "path": "ui/chrome/ui_card_faction_blue.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "panneau overlords",
+    "priority": "medium",
+    "status": "pending",
+    "nine_slice": true
+   }
+  },
+  {
+   "id": "ui_card_faction_red",
+   "name": "Fiche overlord — Pastor Sodium",
+   "category": "ui",
+   "subcategory": "chrome",
+   "description": "Cadre de fiche d'overlord (panneau gauche, setup) aux couleurs de Pastor Sodium. Rendu : a character card frame with a faction color (red) accent bar on the left, notched corners, dark center.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: a character card frame with a faction color (red) accent bar on the left, notched corners, dark center. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 96,
+    "height": 48,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "faction_red",
+    "path": "ui/chrome/ui_card_faction_red.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "panneau overlords",
+    "priority": "medium",
+    "status": "pending",
+    "nine_slice": true
+   }
+  },
+  {
+   "id": "ui_card_faction_green",
+   "name": "Fiche overlord — Doc Rust",
+   "category": "ui",
+   "subcategory": "chrome",
+   "description": "Cadre de fiche d'overlord (panneau gauche, setup) aux couleurs de Doc Rust. Rendu : a character card frame with a faction color (green) accent bar on the left, notched corners, dark center.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: a character card frame with a faction color (green) accent bar on the left, notched corners, dark center. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 96,
+    "height": 48,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "faction_green",
+    "path": "ui/chrome/ui_card_faction_green.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "panneau overlords",
+    "priority": "medium",
+    "status": "pending",
+    "nine_slice": true
+   }
+  },
+  {
+   "id": "ui_card_faction_violet",
+   "name": "Fiche overlord — Saint Vat",
+   "category": "ui",
+   "subcategory": "chrome",
+   "description": "Cadre de fiche d'overlord (panneau gauche, setup) aux couleurs de Saint Vat. Rendu : a character card frame with a faction color (violet) accent bar on the left, notched corners, dark center.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: a character card frame with a faction color (violet) accent bar on the left, notched corners, dark center. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 96,
+    "height": 48,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "faction_violet",
+    "path": "ui/chrome/ui_card_faction_violet.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "panneau overlords",
+    "priority": "medium",
+    "status": "pending",
+    "nine_slice": true
+   }
+  },
+  {
+   "id": "ui_card_faction_orange",
+   "name": "Fiche overlord — Vantablack",
+   "category": "ui",
+   "subcategory": "chrome",
+   "description": "Cadre de fiche d'overlord (panneau gauche, setup) aux couleurs de Vantablack. Rendu : a character card frame with a faction color (orange) accent bar on the left, notched corners, dark center.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: a character card frame with a faction color (orange) accent bar on the left, notched corners, dark center. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 96,
+    "height": 48,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "faction_orange",
+    "path": "ui/chrome/ui_card_faction_orange.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "panneau overlords",
+    "priority": "medium",
+    "status": "pending",
+    "nine_slice": true
+   }
+  },
+  {
+   "id": "ui_tier_frame_0",
+   "name": "Cadre de niveau tech 0",
+   "category": "ui",
+   "subcategory": "tier",
+   "description": "Bordure d'objet / gang selon le niveau tech 0 (0–10) : plus c'est haut, plus c'est riche. Rendu : an item slot frame, plain scratched grey metal.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: an item slot frame, plain scratched grey metal. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 64,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/tier/ui_tier_frame_0.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "tec 0–10 (arsenal, recrutement, popups)",
+    "priority": "medium",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "ui_tier_frame_1",
+   "name": "Cadre de niveau tech 1",
+   "category": "ui",
+   "subcategory": "tier",
+   "description": "Bordure d'objet / gang selon le niveau tech 1 (0–10) : plus c'est haut, plus c'est riche. Rendu : an item slot frame, plain scratched grey metal.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: an item slot frame, plain scratched grey metal. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 64,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/tier/ui_tier_frame_1.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "tec 0–10 (arsenal, recrutement, popups)",
+    "priority": "low",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "ui_tier_frame_2",
+   "name": "Cadre de niveau tech 2",
+   "category": "ui",
+   "subcategory": "tier",
+   "description": "Bordure d'objet / gang selon le niveau tech 2 (0–10) : plus c'est haut, plus c'est riche. Rendu : an item slot frame, plain scratched grey metal.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: an item slot frame, plain scratched grey metal. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 64,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/tier/ui_tier_frame_2.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "tec 0–10 (arsenal, recrutement, popups)",
+    "priority": "low",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "ui_tier_frame_3",
+   "name": "Cadre de niveau tech 3",
+   "category": "ui",
+   "subcategory": "tier",
+   "description": "Bordure d'objet / gang selon le niveau tech 3 (0–10) : plus c'est haut, plus c'est riche. Rendu : an item slot frame, brass trimmed metal with small studs.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: an item slot frame, brass trimmed metal with small studs. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 64,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/tier/ui_tier_frame_3.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "tec 0–10 (arsenal, recrutement, popups)",
+    "priority": "low",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "ui_tier_frame_4",
+   "name": "Cadre de niveau tech 4",
+   "category": "ui",
+   "subcategory": "tier",
+   "description": "Bordure d'objet / gang selon le niveau tech 4 (0–10) : plus c'est haut, plus c'est riche. Rendu : an item slot frame, brass trimmed metal with small studs.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: an item slot frame, brass trimmed metal with small studs. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 64,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/tier/ui_tier_frame_4.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "tec 0–10 (arsenal, recrutement, popups)",
+    "priority": "low",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "ui_tier_frame_5",
+   "name": "Cadre de niveau tech 5",
+   "category": "ui",
+   "subcategory": "tier",
+   "description": "Bordure d'objet / gang selon le niveau tech 5 (0–10) : plus c'est haut, plus c'est riche. Rendu : an item slot frame, brass trimmed metal with small studs.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: an item slot frame, brass trimmed metal with small studs. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 64,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/tier/ui_tier_frame_5.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "tec 0–10 (arsenal, recrutement, popups)",
+    "priority": "medium",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "ui_tier_frame_6",
+   "name": "Cadre de niveau tech 6",
+   "category": "ui",
+   "subcategory": "tier",
+   "description": "Bordure d'objet / gang selon le niveau tech 6 (0–10) : plus c'est haut, plus c'est riche. Rendu : an item slot frame, amber glowing alloy with etched circuits.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: an item slot frame, amber glowing alloy with etched circuits. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 64,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/tier/ui_tier_frame_6.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "tec 0–10 (arsenal, recrutement, popups)",
+    "priority": "low",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "ui_tier_frame_7",
+   "name": "Cadre de niveau tech 7",
+   "category": "ui",
+   "subcategory": "tier",
+   "description": "Bordure d'objet / gang selon le niveau tech 7 (0–10) : plus c'est haut, plus c'est riche. Rendu : an item slot frame, amber glowing alloy with etched circuits.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: an item slot frame, amber glowing alloy with etched circuits. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 64,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/tier/ui_tier_frame_7.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "tec 0–10 (arsenal, recrutement, popups)",
+    "priority": "low",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "ui_tier_frame_8",
+   "name": "Cadre de niveau tech 8",
+   "category": "ui",
+   "subcategory": "tier",
+   "description": "Bordure d'objet / gang selon le niveau tech 8 (0–10) : plus c'est haut, plus c'est riche. Rendu : an item slot frame, amber glowing alloy with etched circuits.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: an item slot frame, amber glowing alloy with etched circuits. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 64,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/tier/ui_tier_frame_8.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "tec 0–10 (arsenal, recrutement, popups)",
+    "priority": "low",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "ui_tier_frame_9",
+   "name": "Cadre de niveau tech 9",
+   "category": "ui",
+   "subcategory": "tier",
+   "description": "Bordure d'objet / gang selon le niveau tech 9 (0–10) : plus c'est haut, plus c'est riche. Rendu : an item slot frame, cyan and violet glowing chrome with energy veins.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: an item slot frame, cyan and violet glowing chrome with energy veins. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 64,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/tier/ui_tier_frame_9.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "tec 0–10 (arsenal, recrutement, popups)",
+    "priority": "low",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "ui_tier_frame_10",
+   "name": "Cadre de niveau tech 10",
+   "category": "ui",
+   "subcategory": "tier",
+   "description": "Bordure d'objet / gang selon le niveau tech 10 (0–10) : plus c'est haut, plus c'est riche. Rendu : an item slot frame, cyan and violet glowing chrome with energy veins.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized, Subject: an item slot frame, cyan and violet glowing chrome with energy veins. Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, perspective, 3d bevel, drop shadow, scene",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_ui_frame",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 64,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/tier/ui_tier_frame_10.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "tec 0–10 (arsenal, recrutement, popups)",
+    "priority": "medium",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "cursor_default",
+   "name": "Curseur normal",
+   "category": "ui",
+   "subcategory": "cursor",
+   "description": "Curseur de souris : curseur normal. Rendu : a thin sharp pointer arrow, white with a dark outline, tiny cyan glint.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art game icon, dystopian industrial atmosphere, limited color palette of at most 12 colors, crisp hard-edged pixel clusters, 1 pixel dark outline, three-tone shading with one accent highlight, strong contrast, 1990s strategy game inventory icon aesthetic, Subject: a thin sharp pointer arrow, white with a dark outline, tiny cyan glint. Composition: one single object or symbol, centered, readable silhouette at 32 px. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, scenery, background details, character",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_icon",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 32,
+    "height": 32,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/cursor/cursor_default.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "curseurs CSS",
+    "priority": "low",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "cursor_select",
+   "name": "Curseur sélection",
+   "category": "ui",
+   "subcategory": "cursor",
+   "description": "Curseur de souris : curseur sélection. Rendu : a pointing hand-shaped pixel cursor in amber with dark outline.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art game icon, dystopian industrial atmosphere, limited color palette of at most 12 colors, crisp hard-edged pixel clusters, 1 pixel dark outline, three-tone shading with one accent highlight, strong contrast, 1990s strategy game inventory icon aesthetic, Subject: a pointing hand-shaped pixel cursor in amber with dark outline. Composition: one single object or symbol, centered, readable silhouette at 32 px. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, scenery, background details, character",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_icon",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 32,
+    "height": 32,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/cursor/cursor_select.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "curseurs CSS",
+    "priority": "low",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "cursor_attack",
+   "name": "Curseur attaque",
+   "category": "ui",
+   "subcategory": "cursor",
+   "description": "Curseur de souris : curseur attaque. Rendu : a red crosshair cursor with outline.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art game icon, dystopian industrial atmosphere, limited color palette of at most 12 colors, crisp hard-edged pixel clusters, 1 pixel dark outline, three-tone shading with one accent highlight, strong contrast, 1990s strategy game inventory icon aesthetic, Subject: a red crosshair cursor with outline. Composition: one single object or symbol, centered, readable silhouette at 32 px. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, scenery, background details, character",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_icon",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 32,
+    "height": 32,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/cursor/cursor_attack.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "curseurs CSS",
+    "priority": "low",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "cursor_move",
+   "name": "Curseur déplacement",
+   "category": "ui",
+   "subcategory": "cursor",
+   "description": "Curseur de souris : curseur déplacement. Rendu : a cyan four-way arrow cursor.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art game icon, dystopian industrial atmosphere, limited color palette of at most 12 colors, crisp hard-edged pixel clusters, 1 pixel dark outline, three-tone shading with one accent highlight, strong contrast, 1990s strategy game inventory icon aesthetic, Subject: a cyan four-way arrow cursor. Composition: one single object or symbol, centered, readable silhouette at 32 px. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, scenery, background details, character",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_icon",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 32,
+    "height": 32,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/cursor/cursor_move.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "curseurs CSS",
+    "priority": "low",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "cursor_op",
+   "name": "Curseur black op",
+   "category": "ui",
+   "subcategory": "cursor",
+   "description": "Curseur de souris : curseur black op. Rendu : a violet cursor with a tiny mask glyph, glitching edges.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art game icon, dystopian industrial atmosphere, limited color palette of at most 12 colors, crisp hard-edged pixel clusters, 1 pixel dark outline, three-tone shading with one accent highlight, strong contrast, 1990s strategy game inventory icon aesthetic, Subject: a violet cursor with a tiny mask glyph, glitching edges. Composition: one single object or symbol, centered, readable silhouette at 32 px. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, scenery, background details, character",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_icon",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 32,
+    "height": 32,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/cursor/cursor_op.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "curseurs CSS",
+    "priority": "low",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "cursor_contract",
+   "name": "Curseur contrat",
+   "category": "ui",
+   "subcategory": "cursor",
+   "description": "Curseur de souris : curseur contrat. Rendu : an amber cursor with a tiny crosshair and a document corner.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art game icon, dystopian industrial atmosphere, limited color palette of at most 12 colors, crisp hard-edged pixel clusters, 1 pixel dark outline, three-tone shading with one accent highlight, strong contrast, 1990s strategy game inventory icon aesthetic, Subject: an amber cursor with a tiny crosshair and a document corner. Composition: one single object or symbol, centered, readable silhouette at 32 px. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, scenery, background details, character",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_icon",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 32,
+    "height": 32,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/cursor/cursor_contract.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "curseurs CSS",
+    "priority": "low",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "ui_logo_mark",
+   "name": "Emblème du jeu (sans texte)",
+   "category": "ui",
+   "subcategory": "chrome",
+   "description": "Emblème « Sector 8 » pour l'écran-titre et l'onglet du navigateur (le lettrage reste en police). Rendu : an octagonal emblem with a glowing number eight made only of abstract light bars, hexagonal city sectors behind it, no letters.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art map marker, isometric 2:1 three-quarter view from above, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, 1 pixel dark outline, strong contrast, Subject: an octagonal emblem with a glowing number eight made only of abstract light bars, hexagonal city sectors behind it, no letters. Composition: one single object centered on a small flat ground footprint, readable at 48 px. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, scenery, people crowd, sky, horizon",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_marker",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 128,
+    "height": 128,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/chrome/ui_logo_mark.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "écran-titre",
+    "priority": "high",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "favicon",
+   "name": "Favicon",
+   "category": "ui",
+   "subcategory": "chrome",
+   "description": "Icône d'onglet navigateur / application. Rendu : a bold simple symbol: a glowing amber octagon with a dark eight shaped slit, very simple, readable at 16 px.",
+   "generation": {
+    "prompt": "Dark retro cyberpunk pixel art game icon, dystopian industrial atmosphere, limited color palette of at most 12 colors, crisp hard-edged pixel clusters, 1 pixel dark outline, three-tone shading with one accent highlight, strong contrast, 1990s strategy game inventory icon aesthetic, Subject: a bold simple symbol: a glowing amber octagon with a dark eight shaped slit, very simple, readable at 16 px. Composition: one single object or symbol, centered, readable silhouette at 32 px. Background: perfectly flat solid magenta (#ff00ff) color, no gradient. Subject palette limited to #0b0b0c, #14130f, #1f1d19, #2e2b25, #47433a, #6b665a, #e3b04b, #a8782a, #6e4a1c, #c9606b, #78a6c9, #93b886, #a58fc8 (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, scenery, background details, character",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_icon",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 64,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "ui/chrome/favicon.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "<link rel=icon>",
+    "priority": "medium",
+    "status": "pending"
+   }
+  }
+ ]
+}

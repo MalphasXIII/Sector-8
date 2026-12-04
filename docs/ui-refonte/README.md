@@ -1,0 +1,49 @@
+# Refonte visuelle : diagnostic, recommandations, liste d'assets v2
+
+État des lieux sur une partie à 28 tours (captures dans `screens/`), recommandations, puis catalogue de **206 assets** à générer (`catalog/data/assets_ui_*.json`, lot prêt à l'emploi dans `catalog/data/batch_ui_v2.jsonl`). Le catalogue v1 (291 assets : icônes, portraits, bâtiments) est déjà intégré ; la v2 comble ce qui manque.
+
+## 1. Diagnostic
+
+| Écran | Constat |
+|---|---|
+| **Carte** ![](screens/01-carte-t28.png) | Aplats de couleur semi-transparents par quartier, un liseré fin pour le propriétaire, 3 mini-bâtiments par secteur noyés dans le bruit. Aucune texture de sol, aucun fond (noir uni), aucun cadre. Un tiers de la carte affiche des « ?? » : du bruit, pas de l'inconnu. Le QG est un ⌂ minuscule, les squads des glyphes de 8 px, la police un ✖. On ne lit pas qui possède quoi à plus d'un écran de distance. |
+| **Panneau gauche** | Liste d'overlords en rectangles plats, emblème de 16 px. Aucune trace des relations (paix, guerre, pacte) ni de la street cred. |
+| **Onglets** ![](screens/02-tab-4-Back-channels.png) | 8 boutons identiques ; Back-channels n'a pas d'icône et passe sur 2 lignes ; icônes de 16 px floues. L'état actif ne se distingue que par la couleur du texte. |
+| **Gangs / Arsenal** ![](screens/02-tab-2-Arsenal.png) | Tableaux denses ; la colonne Effets est tronquée verticalement, les icônes d'objets minuscules, aucun cadre de niveau tech. |
+| **Back-channels** | Matrice d'affinité en chiffres bruts, aucun symbole de relation, aucun visuel de dossier, de contrat ou d'opération. |
+| **Recherche** ![](screens/02-tab-3-Recherche.png) | Onglet quasi vide (un bouton) ; l'arbre vit ailleurs. |
+| **Recrutement** ![](screens/03-recrutement.png) | Les portraits marchent bien. Les cartes sont des rectangles plats, sans cadre de niveau. |
+| **Rapport de tour** ![](screens/05-rapport.png) | Les dés sont des micro-icônes roses ; le texte est lisible mais il n'y a aucune illustration d'événement. |
+| **Création de partie** ![](screens/00-setup.png) | Bonne base (portraits), mais fond noir vide, titre sans emblème. |
+| **Boutons** | Tous identiques ; seul « Terminer le tour » est doré. Pas d'états survol / enfoncé / inactif distincts. |
+
+## 2. Recommandations (dans l'ordre de gain visuel)
+
+1. **Donner un sol à la carte.** Une texture par classe de quartier (5), sous les tuiles ; la couleur de propriétaire devient une bordure lumineuse, plus un drapeau planté (6 couleurs). Les 3 mini-bâtiments restent, mais plus gros et espacés.
+2. **Rendre l'inconnu beau.** Un brouillard « signal perdu » pour l'inexploré (fini les « ?? ») et un brouillard plus doux pour « vu puis perdu ».
+3. **Marquer les QG et les squads.** QG en grand (6 couleurs) ; jetons de squad par archétype (9) sur un anneau à la couleur de l'overlord, à la place des glyphes. États en marqueurs : caché (fantôme), hors carte / sous contrat (mallette), police, chaos, influence.
+4. **Encadrer la carte.** Cadre riveté, fond skyline derrière, pluie et smog en surcouche discrète, rose des coordonnées.
+5. **Un vrai chrome d'interface.** Panneaux, modales, infobulles, onglets à 3 états, boutons à 5 états (repos, survol, enfoncé, inactif, principal), jauges, séparateurs : tout en 9-slice, pour ne rien changer au layout.
+6. **Encadrer par niveau tech.** 11 cadres (tec 0 à 10) pour objets et gangs : on lit la qualité sans lire le chiffre.
+7. **Montrer la diplomatie.** Symboles de relation (paix, guerre, pacte, franchise, fusion, hégémon) dans le panneau gauche et la matrice ; icônes pour taxe, cession, trahison, grief, street cred, puissance.
+8. **Montrer les black ops et les contrats.** Icônes Brownout, Coup de force, Datajack, Flatline, ICE, traque ; les 5 résultats (caché, repéré, raté, capturé, grillé) ; dossiers à 3 niveaux et leurs 5 actions ; icône d'onglet Back-channels.
+9. **Illustrer le rapport de tour.** Dés lumineux (touche / rate / coup mortel) et 14 vignettes d'événements (prise, combat, descente de police, sabotage, flatline discret ou repéré, pacte, trahison, coalition…).
+10. **Soigner les écrans-clés.** Écran-titre, fond de création, menu, défaite, victoire, plus une illustration par mode de victoire (10).
+11. **Curseurs et favicon.** 6 curseurs contextuels (normal, sélection, attaque, déplacement, black op, contrat), un emblème sans texte, un favicon. Le lettrage « SECTOR 8 » reste en police, le générateur d'images ne sait pas écrire.
+12. **Effets.** 6 images fixes animées en CSS (explosion, tir, pulsation de capture, pluie de cash, glitch, fumée).
+
+## 3. Liste d'assets v2
+
+| Fichier | Contenu | Nb |
+|---|---|---|
+| `assets_ui_map.json` | sols (5), brouillards (2), surcouches pluie et smog (2), fonds (2), QG (6), drapeaux (6), anneaux (6), bordures (6), jetons (9), marqueurs (10), états de site (6), cadre et rose (3) | 63 |
+| `assets_ui_ui.json` | chrome 9-slice (25), fiches d'overlord (6), cadres tec 0 à 10 (11), curseurs (6), emblème, favicon | 51 |
+| `assets_ui_icons.json` | relations, diplomatie, jauges, black ops, dossiers, statuts, événements, onglet Back-channels (64×64) | 57 |
+| `assets_ui_scene.json` | écrans (5), victoires par mode (10), vignettes d'événements (14), FX (6) | 35 |
+| **Total** | priorité haute 73 · moyenne 100 · basse 33 | **206** |
+
+Génération identique à la v1 : Z-Image Turbo, rendu 1024 px (1024×576 pour les scènes), réduction `box`, quantification 16 couleurs, détourage `chroma_key #ff00ff` quand le fond est transparent. `batch_ui_v2.jsonl` contient une ligne par asset (`id`, `path`, `prompt`, `negative_prompt`, `width`, `height`, `final`, `priority`) : filtrer sur `priority` pour lancer d'abord les 73 prioritaires.
+
+Après génération : déposer les PNG dans `assets/originals/<path>`, puis `python3 tools/process_assets.py`. Textures et scènes (`transparent_background: false`) gardent leur fond. Les éléments `nine_slice: true` et `tiling` demandent un traitement au moment de l'intégration dans l'interface, pas à la génération.
+
+Régénérer le catalogue : `python3 catalog/src/build_ui_v2.py`.
