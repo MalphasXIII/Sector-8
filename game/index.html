@@ -235,6 +235,56 @@ h3{font-size:16px;letter-spacing:.10em}
 @media(max-width:570px){.command-strip{flex-wrap:wrap}.command-strip .hot{margin-left:0;flex:1}.command-status{margin-left:auto}}
 .biotip{position:fixed;z-index:100;display:none;max-width:300px;padding:8px 11px;background:#0e0d0b;border:1px solid var(--amber,#a8782a);font-size:12px;line-height:1.4;color:#cfc8b6;pointer-events:none;box-shadow:0 4px 16px #000a}.biotip b{display:block;margin-bottom:3px;color:var(--ph);letter-spacing:.08em;font-size:12px}
 .bio{margin:6px 0;padding:4px 8px;border-left:2px solid var(--amber,#a8782a);font-style:italic;font-size:12px;line-height:1.35;color:#b9b2a0}
+
+/* ===== HUD transparent par-dessus la carte (bureau) ===== */
+.roster{display:contents}
+@media(min-width:901px){
+#app.hud{--sw:clamp(360px,29vw,500px);--lw:290px;--glass:rgba(9,14,17,.46);--glassb:rgba(150,185,195,.20);position:fixed;inset:0;padding:0;display:block;overflow:hidden;gap:0}
+#app.hud .panel,#app.hud .info,#app.hud .chip,#app.hud .tipbox,#app.hud .district-key{background:var(--glass);background-image:none;border:1px solid var(--glassb);box-shadow:none;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+#app.hud #map{position:absolute;inset:0;display:block;background:radial-gradient(ellipse at 50% 45%,#1d2b31,#080c0f 78%)}
+#app.hud .mapw{position:absolute;top:0;bottom:50px;left:150px;right:calc(var(--sw) - 130px);background:none;border:0}
+#app.hud.side-closed .mapw{right:10px}
+#app.hud.bot-off .mapw{bottom:0}
+#app.hud.side-left .mapw{left:calc(var(--lw) + var(--sw) - 120px);right:10px}
+#app.hud .mapw{background-image:none}
+#top{display:contents}
+#app.hud .info{position:absolute;z-index:4;top:8px;left:10px;display:flex;align-items:center;gap:14px;padding:3px 12px;font-size:13px;white-space:nowrap;max-width:calc(100vw - var(--sw) - 40px);overflow:hidden}
+#app.hud .info .hb{display:flex;gap:3px}#app.hud .info .hb button{min-height:22px;padding:0 6px;font-size:13px;background:transparent;border-color:var(--glassb)}
+#app.hud .info big{font:600 19px/1 "Barlow Condensed",sans-serif}
+#app.hud .info .note{overflow:hidden;text-overflow:ellipsis}
+#app.hud .roster{display:flex;flex-direction:column;gap:3px;position:absolute;z-index:4;top:46px;left:10px;width:var(--lw);max-height:calc(100% - 270px);overflow:auto}
+#app.hud .chip{display:flex;align-items:center;gap:8px;padding:2px 8px;border-left-width:2px;min-height:0}
+#app.hud .chip>div{flex:1;display:grid;grid-template-columns:1fr auto;column-gap:8px;align-items:baseline;min-width:0}
+#app.hud .chip b{display:block;font:600 15px/1.15 "Barlow Condensed",sans-serif;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app.hud .chip .dim{font-size:11px;white-space:nowrap;text-align:right}
+#app.hud .chip .rel{margin:0;font-size:10px;line-height:1.2}#app.hud .chip .rel svg,#app.hud .chip .rel .sp{vertical-align:middle}
+#app.hud .chip .pw{font-size:9px;text-align:right;line-height:1.2}
+#app.hud .chip.me{background:rgba(40,32,12,.45)}
+#app.hud .tipbox{position:absolute;z-index:4;left:10px;bottom:60px;width:var(--lw);margin:0}
+#app.hud.bot-off .tipbox{bottom:12px}
+#app.hud .tipbox.off{width:auto}
+#app.hud #side{position:absolute;z-index:4;top:8px;right:10px;bottom:60px;width:var(--sw)}
+#app.hud.bot-off #side{bottom:12px}
+#app.hud.side-left #side{right:auto;left:calc(var(--lw) + 20px)}
+#app.hud .panel.side{padding:8px 12px;border-radius:2px}
+#app.hud .panel.side button,#app.hud .panel.side select,#app.hud .panel.side input{background:rgba(255,255,255,.035);border-color:rgba(150,185,195,.22)}
+#app.hud .panel.side button:hover:not(:disabled),#app.hud .panel.side button.on{background:rgba(231,182,95,.14);border-color:var(--gold)}
+#app.hud .panel.side button.hot{background:#e7b65f}
+#app.hud .gcard,#app.hud .qc,#app.hud .ord,#app.hud .cb,#app.hud .slots>div,#app.hud .sg div,#app.hud .dpanel{background:rgba(255,255,255,.03);border-color:rgba(150,185,195,.18)}
+#app.hud .scroll table,#app.hud table{background:transparent}
+#app.hud .tabs button{background:transparent;border-color:rgba(150,185,195,.18)}
+#app.hud .tabs button.on{background:rgba(231,182,95,.12);border-color:var(--gold)}
+#app.hud #bot{position:absolute;z-index:6;left:10px;right:10px;bottom:8px;max-height:none;overflow:visible}
+#app.hud #bot .panel{background:rgba(70,76,80,.42);border-color:rgba(190,205,210,.22);max-height:46vh;overflow:auto;border-radius:2px}
+#app.hud .command-strip{min-height:38px;padding:4px 10px}
+#app.hud .botab{position:absolute;right:0;bottom:0;display:flex;gap:6px;align-items:center}
+#app.hud .botab button:not(.hot){background:rgba(70,76,80,.5);border-color:rgba(190,205,210,.25);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+#app.hud .district-key{position:absolute;z-index:3;left:calc(var(--lw) + 22px);bottom:60px;padding:3px 10px;border-radius:2px}
+#app.hud.bot-off .district-key{bottom:12px}
+#app.hud .legend{position:absolute;z-index:3;left:calc(var(--lw) + 24px);bottom:92px;padding:0;font-size:10px;opacity:.7}
+#app.hud.bot-off .legend{bottom:44px}
+#app.hud .sidetab{top:8px}
+}
 </style>
 </head>
 <body>
@@ -2258,12 +2308,13 @@ function autoTips(root){
 }
 function render(){
   if (UI.setup){ renderSetup(); return; }
-  $("app").className = "side-"+sideMode();
+  $("app").className = "hud side-"+sideMode()+(UI.botHide?" bot-off":"");
   $("app").innerHTML = sideToggle() + topHTML() + `<div id="map">${mapHTML()}</div><div id="side">${sideHTML()}</div><div id="bot">${botHTML()}</div>`;
   renderModal();
   autoTips($("app")); autoTips($("modal"));
 }
 function renderSetup(){
+  $("app").className = "";
   $("app").innerHTML = `<div class="panel setup">
   ${typeof IMG!=="undefined"&&IMG.title?`<img class="splash hero" alt="" src="${IMG.title}">`:""}<div class="title flick">SECTOR 8</div>
   <div class="amb" style="margin:2px 0 10px">La ville a éteint ses lumières, pas ses dettes.</div>
@@ -2311,14 +2362,14 @@ function chipStatus(p){
 }
 function topHTML(){
   const sc = scores(G), dr = domRank(G);
-  const chips = [...Array(G.n).keys()].map(p => `<div class="chip ${p===me()?"me":""} ${G.alive[p]?"":"dead"}" style="border-left-color:${OC[p]}">${ic("faction_"+(faction(G,p)?.art || OVERLORD_RULES[p].art),30)}<div><b style="color:${OC[p]}">${esc(G.names[p])}</b><span class="dim">${sc.sect[p]} sect.${p===me()?" · "+gangCount(G,p)+" gangs":""}</span>${chipStatus(p)}</div></div>`).join("");
+  const chips = [...Array(G.n).keys()].map(p => `<div class="chip ${p===me()?"me":""} ${G.alive[p]?"":"dead"}" style="border-left-color:${OC[p]}">${ic("faction_"+(faction(G,p)?.art || OVERLORD_RULES[p].art),24)}<div><b style="color:${OC[p]}">${esc(G.names[p])}</b><span class="dim">${sc.sect[p]} sect.${p===me()?" · "+gangCount(G,p)+" gangs":""}</span>${chipStatus(p)}</div></div>`).join("");
   const f = cashForecast(); const net = f.inc - f.upk;
   const mode = MODES[G.mode];
   const left = G.free ? "partie libre" : mode.timed ? `${Math.max(0,G.P.turns-G.turn)} tours restants` : `limite ${G.P.cap||150}`;
-  return `<div id="top"><div class="info"><div style="float:left;margin-right:10px"><button onclick="toggleFS()" title="${esc(TIP.fs)}">${ic("action_fullscreen",16)||"⛶"}</button><button onclick="exportSave()" title="Exporter la partie en cours (fichier JSON)" style="display:block;margin-top:4px;width:100%;font-size:14px">⭳</button></div><div class="dim">${mode.name.toUpperCase()} · TOUR ${G.turn+1} · ${left}</div>
-   <div><big class="ib">${ic("res_cash",22)||"¤"} ${fmt(G.cash[me()])}</big> <span class="${net>=0?"ph":"red"}">${net>=0?"+":""}${fmt(net)}/t</span></div>
-   <div class="dim">revenus ${fmt(f.inc)} − entretien ${fmt(f.upk)}${f.hire+f.eq+f.br?` · engagé −${f.hire+f.eq+f.br}`:""}</div>
-   ${UI.note?`<div class="amb">${esc(UI.note)}</div>`:""}</div>${chips}${tipHTML()}</div>`;
+  return `<div id="top"><div class="info"><span class="hb"><button onclick="toggleFS()" title="${esc(TIP.fs)}">${ic("action_fullscreen",14)||"⛶"}</button><button onclick="exportSave()" title="Exporter la partie en cours (fichier JSON)">⭳</button></span><span class="dim">${mode.name.toUpperCase()} · TOUR ${G.turn+1} · ${left}</span>
+   <span class="cashl"><big class="ib">${ic("res_cash",18)||"¤"} ${fmt(G.cash[me()])}</big> <span class="${net>=0?"ph":"red"}">${net>=0?"+":""}${fmt(net)}/t</span></span>
+   <span class="dim">revenus ${fmt(f.inc)} − entretien ${fmt(f.upk)}${f.hire+f.eq+f.br?` · engagé −${f.hire+f.eq+f.br}`:""}</span>
+   ${UI.note?`<span class="amb note">${esc(UI.note)}</span>`:""}</div><div class="roster">${chips}</div>${tipHTML()}</div>`;
 }
 
 function districtLegend(){
@@ -2869,6 +2920,7 @@ function renderHelpModal(){ $("modal").innerHTML = `<div class="modal" onclick="
 function botHTML(){
   const p = me();
   const idle = myGangs().filter(g => !g.isNew && !UI.pend.gangs[g.id]).length;
+  if (UI.botHide) return `<div class="botab"><button onclick="UI.botHide=false;render()" title="Afficher le recrutement et les commandes">▴ Commandement${idle?` · ${idle} sans ordre`:""}</button><button class="hot" onclick="endTurn()" title="${esc(TIP.end)}">${ic("action_end_turn",18)} Terminer le tour</button></div>`;
   if (!UI.deckOpen) {
     const hire = UI.pend.hire;
     const status = UI.hq !== null ? "Choisis un secteur" : hire ? "Recrutement en "+sid(hire[1]) : "Recrutement";
@@ -2877,6 +2929,7 @@ function botHTML(){
       <span class="dim command-status">${idle ? idle+" sans ordre" : "Ordres prêts"}</span>
       <button onclick="nextIdle()" ${idle?"":"disabled"}>Gang inactif suivant</button>
       <button class="hot" onclick="endTurn()" title="${esc(TIP.end)}">${ic("action_end_turn",20)} Terminer le tour</button>
+      <button onclick="UI.botHide=true;render()" title="Replier tout le panneau : il ne reste que l'onglet" aria-label="Replier">▾</button>
     </div>`;
   }
   const q = G.queue[p].map((k,i) => {
@@ -2893,7 +2946,7 @@ function botHTML(){
   return `<div class="panel command-deck">
     <section id="recruitment-panel" class="recruitment" aria-label="Recrutement">
       <div class="deck-heading"><h3>Recrutement</h3><div class="recruit-tools">
-      <button onclick="rerollOne()" ${UI.pend.hire?"disabled":""} title="${esc(TIP.reroll)}">${UI.pend.dismiss!=null?"Écarter le candidat "+(UI.pend.dismiss+1):"Écarter un candidat"}</button><button onclick="toggleDeck()" aria-expanded="true" aria-controls="recruitment-panel">▾ Réduire</button></div></div>
+      <button onclick="rerollOne()" ${UI.pend.hire?"disabled":""} title="${esc(TIP.reroll)}">${UI.pend.dismiss!=null?"Écarter le candidat "+(UI.pend.dismiss+1):"Écarter un candidat"}</button><button onclick="toggleDeck()" aria-expanded="true" aria-controls="recruitment-panel">▾ Réduire</button><button onclick="UI.botHide=true;render()" title="Replier tout le panneau : il ne reste que l'onglet">Masquer</button></div></div>
       ${UI.hq!==null?'<div class="amb">Choisis un secteur que tu contrôles sur la carte.</div>':""}
       <div class="q">${q}</div>
       <details class="recruit-details" ${UI.recruitDetails?"open":""} ontoggle="UI.recruitDetails=this.open">
