@@ -267,21 +267,31 @@ h3{font-size:16px;letter-spacing:.10em}
 #app.hud .scroll table,#app.hud table{background:transparent}
 #app.hud .tabs{gap:4px;margin-bottom:8px;padding-bottom:6px}
 #app.hud .tab-group{gap:4px}
-#app.hud .tabs button{display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;height:30px;min-height:30px;padding:0 4px;font:600 15px/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.03em;background:transparent;border-color:rgba(150,185,195,.18)}
+#app.hud .tabs button{min-width:0;overflow:hidden;gap:3px!important;background:rgba(255,255,255,.015)!important;border-color:rgba(150,185,195,.14)!important;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;height:30px;min-height:30px;padding:0 3px;font:600 14px/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.03em;background:transparent;border-color:rgba(150,185,195,.18)}
 #app.hud .tabs button svg,#app.hud .tabs button .sp{flex:none;width:18px;height:18px}
 #app.hud .tabs .bdg{font-style:normal;background:var(--amb);color:#14110a;border-radius:8px;padding:0 5px;font-size:11px;line-height:15px;font-family:Barlow,sans-serif}
-#app.hud .sidectl{margin-bottom:2px}#app.hud .sidectl button{min-height:20px;padding:0 7px;font-size:12px;background:transparent;border-color:transparent}
+#app.hud .sidectl{margin-bottom:2px}#app.hud .sidectl button,#app.hud .chev,#app.hud .tipbox button,#app.hud .sidetab{display:inline-flex;align-items:center;justify-content:center;min-height:22px;min-width:24px;padding:0 6px;background:transparent;border:1px solid transparent;color:var(--dim)}
+#app.hud .sidectl button:hover,#app.hud .chev:hover,#app.hud .tipbox button:hover,#app.hud .sidetab:hover{color:var(--ph);background:rgba(255,255,255,.06);border-color:rgba(190,205,210,.2)}
+#app.hud .cv{display:block;flex:none;transition:none}
+#app.hud .sidetab{gap:4px;background:var(--glass);border-color:var(--glassb);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 #app.hud .chip{border:0;border-left:2px solid}
-#app.hud .tabs button.on{background:rgba(231,182,95,.12);border-color:var(--gold)}
+#app.hud .tabs button.on{background:rgba(231,182,95,.08)!important;border-color:rgba(231,182,95,.7)!important}
+#app.hud .tabs button span{overflow:hidden;text-overflow:ellipsis}
+#app.hud .panel.side button:not(.hot):not(.on){background:rgba(255,255,255,.02);border-color:rgba(150,185,195,.16)}
+#app.hud .gcard,#app.hud .qc{border-width:1px;border-color:rgba(150,185,195,.12);background:rgba(255,255,255,.025)}
+#app.hud .gcard.sel,#app.hud .qc.sel{border-color:rgba(231,182,95,.6)}
 #app.hud #bot{position:absolute;z-index:6;left:10px;right:10px;bottom:8px;max-height:none;overflow:visible;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;gap:12px}
-#app.hud .dock{pointer-events:auto;width:fit-content;max-width:calc(50vw - 20px);display:flex;flex-direction:column;background:rgba(60,66,70,.40);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:inset 0 0 0 1px rgba(190,205,210,.14);clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);padding:0}
-#app.hud .cdock{margin-left:auto;align-items:stretch}
-#app.hud .dock .dc{padding:8px 16px 4px;max-height:42vh;overflow:auto}
+#app.hud .dock{pointer-events:auto;width:fit-content;max-width:calc(50vw - 20px);display:flex;flex-direction:column;background:none;padding:0}
+#app.hud .cdock{margin-left:auto}
+#app.hud .dtop{display:flex;justify-content:space-between;align-items:flex-end;gap:40px}
+#app.hud .dpill,#app.hud .dglass{background:rgba(60,66,70,.38);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:inset 0 0 0 1px rgba(190,205,210,.12);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+#app.hud .dpill h3{font:500 11px/1 'Barlow Condensed',sans-serif;letter-spacing:.18em;color:var(--dim);text-transform:uppercase;margin:0;padding:0;border:0}
+#app.hud .dpill{padding:3px 16px 2px;display:flex;gap:5px;align-items:center;min-height:26px}
+#app.hud .dpill button{min-height:22px;font-size:13px;background:transparent;border-color:rgba(190,205,210,.2)}
+#app.hud .dock .dc{padding:6px 16px 2px;max-height:42vh;overflow:auto}
 #app.hud .dock .dh{display:flex;align-items:center;gap:10px;padding:3px 16px 3px 12px;min-height:34px}
 #app.hud .dock .dh button{min-height:26px;font-size:13px}
 #app.hud .dock .dh .hot{margin-left:auto}
-#app.hud .dock .chev{width:26px;padding:0;font-size:17px;line-height:1;background:transparent;border-color:transparent;color:var(--dim)}
-#app.hud .dock .chev:hover{color:var(--ph);background:rgba(255,255,255,.06)}
 #app.hud .deck-heading{margin-bottom:3px}
 #app.hud .deck-heading h3{font-size:12px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase;margin:0;font-weight:500}
 #app.hud .dock .q{display:flex;gap:6px}
@@ -609,18 +619,20 @@ function setSide(m){ try{ localStorage.setItem("co_side", m); }catch(e){} render
 function sideToggle(){
   const m = sideMode();
   return m==="closed"
-    ? `<button class="sidetab" title="Afficher le panneau" onclick="setSide('right')">◂ Panneau</button>`
+    ? `<button class="sidetab" title="Afficher le panneau" onclick="setSide('right')">${chevI(90)} Panneau</button>`
     : "";
 }
+function chevI(deg){ return `<svg class="cv" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(${deg}deg)"><path d="M4 6l4 4 4-4"/></svg>`; }
+const SWAPI = `<svg class="cv" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5.5h11M10.5 2.5l3 3-3 3M13.5 10.5h-11M5.5 7.5l-3 3 3 3"/></svg>`;
 function sideCtl(){
   const m = sideMode();
-  return `<div class="sidectl"><button title="Déplacer le panneau de l'autre côté" onclick="setSide('${m==="left"?"right":"left"}')">⇄</button><button title="Replier le panneau" onclick="setSide('closed')">▸</button></div>`;
+  return `<div class="sidectl"><button title="Déplacer le panneau de l'autre côté" onclick="setSide('${m==="left"?"right":"left"}')">${SWAPI}</button><button class="chev" title="Replier le panneau" onclick="setSide('closed')">${chevI(m==="left"?90:-90)}</button></div>`;
 }
 
 function tipIdx(){ const n = GAME_TIPS.length; return ((Math.max(0,G.turn-1) + (UI.tipOff||0)) % n + n) % n; }
 function tipHTML(){
   if (UI.tipHide) return `<div class="tipbox off"><button onclick="UI.tipHide=false;render()" title="Afficher les conseils de jeu">💡 Conseils</button></div>`;
-  return `<div class="tipbox"><div class="tn"><b>Conseil ${tipIdx()+1}/${GAME_TIPS.length}</b><span><button onclick="UI.tipOff=(UI.tipOff||0)-1;render()" title="Conseil précédent">◂</button><button onclick="UI.tipOff=(UI.tipOff||0)+1;render()" title="Conseil suivant">▸</button><button onclick="UI.tipHide=true;render()" title="Masquer cette fenêtre">✕</button></span></div><div class="tt">${esc(GAME_TIPS[tipIdx()])}</div></div>`;
+  return `<div class="tipbox"><div class="tn"><b>Conseil ${tipIdx()+1}/${GAME_TIPS.length}</b><span><button onclick="UI.tipOff=(UI.tipOff||0)-1;render()" title="Conseil précédent">${chevI(90)}</button><button onclick="UI.tipOff=(UI.tipOff||0)+1;render()" title="Conseil suivant">${chevI(-90)}</button><button onclick="UI.tipHide=true;render()" title="Masquer cette fenêtre">${chevI(0)}</button></span></div><div class="tt">${esc(GAME_TIPS[tipIdx()])}</div></div>`;
 }
 
 const AUTOTIPS = [
@@ -1277,7 +1289,7 @@ function botHTML(){
   const idle = myGangs().filter(g => !g.isNew && !UI.pend.gangs[g.id]).length;
   const hire = UI.pend.hire;
   const rOpen = !!UI.deckOpen, cOpen = UI.cmdOpen !== false;
-  const chev = (open, fn, tip) => `<button class="chev" onclick="${fn}" title="${tip}" aria-expanded="${open}">${open?"⌄":"⌃"}</button>`;
+  const chev = (open, fn, tip) => `<button class="chev" onclick="${fn}" title="${tip}" aria-expanded="${open}">${chevI(open?0:180)}</button>`;
   const status = UI.hq !== null ? "Choisis un secteur" : hire ? "Recrutement en "+sid(hire[1]) : "Recrutement";
   let rc = "";
   if (rOpen){
@@ -1291,19 +1303,18 @@ function botHTML(){
       <span class="dim">Atq. ${attack} · Déf. ${g.def} · Tech. ${g.tec} · Ent. ${g.upk}</span>
       ${sel?`<span class="amb">Prévu en ${sid(loc)}</span>`:""}</span><b class="${afford?"amb":"red"}">¤${cost}</b></button>`;
     }).join("");
-    rc = `<div class="dc"><div class="deck-heading"><h3>Recrutement</h3><div class="recruit-tools"><button onclick="rerollOne()" ${hire?"disabled":""} title="${esc(TIP.reroll)}">${UI.pend.dismiss!=null?"Écarter le candidat "+(UI.pend.dismiss+1):"Écarter un candidat"}</button></div></div>
-      ${UI.hq!==null?'<div class="amb">Choisis un secteur que tu contrôles sur la carte.</div>':""}
+    rc = `<div class="dtop"><span class="dpill"><h3>Recrutement</h3></span><span class="dpill"><button onclick="rerollOne()" ${hire?"disabled":""} title="${esc(TIP.reroll)}">${UI.pend.dismiss!=null?"Écarter le candidat "+(UI.pend.dismiss+1):"Écarter un candidat"}</button></span></div>
+      <div class="dc">${UI.hq!==null?'<div class="amb">Choisis un secteur que tu contrôles sur la carte.</div>':""}
       <div class="q">${q}</div>
       <details class="recruit-details" ${UI.recruitDetails?"open":""} ontoggle="UI.recruitDetails=this.open">
         <summary>Statistiques des candidats</summary>
         <div class="q">${G.queue[p].map(k=>{ const g = GANGS[k]; return `<div><strong>${esc(nm(k))}</strong>${powTag(k)}${statGrid(baseVals(k),g.com+Math.max(g.str+g.fig,g.mar),"Atq*")}</div>`; }).join("")}</div>
       </details></div>`;
   }
-  const rdock = `<section class="dock rdock" id="recruitment-panel" aria-label="Recrutement">${rc}<div class="dh">${chev(rOpen,"toggleDeck()",rOpen?"Replier le recrutement":"Déplier le recrutement")}<span class="dim">${status}</span></div></section>`;
+  const rdock = `<section class="dock rdock" id="recruitment-panel" aria-label="Recrutement">${rOpen?rc.split("<div class=\"dc\">")[0]:""}<div class="dglass">${rOpen?"<div class=\"dc\">"+rc.split("<div class=\"dc\">")[1]:""}<div class="dh">${chev(rOpen,"toggleDeck()",rOpen?"Replier le recrutement":"Déplier le recrutement")}<span class="dim">${status}</span></div></div></section>`;
   let cc = "";
-  if (cOpen) cc = `<div class="dc"><div class="deck-heading"><h3>Commandement</h3></div>
-      <div class="turn-tools"><button onclick="advise()" title="${esc(TIP.advice)}">Conseils</button><button onclick="repeatOrders()" title="${esc(TIP.repeat)}">Répéter les ordres</button><button onclick="menuBtn()" class="${UI.menuAsk?"danger":""}" title="${esc(TIP.menu)}">${UI.menuAsk?"Confirmer le retour":"Menu"}</button></div></div>`;
-  const cdock = `<section class="dock cdock" aria-label="Commandement">${cc}<div class="dh">${chev(cOpen,"UI.cmdOpen=!(UI.cmdOpen!==false);render()",cOpen?"Replier le commandement":"Déplier le commandement")}<span class="dim">${idle ? idle+" sans ordre" : "Ordres prêts"}</span><button onclick="nextIdle()" ${idle?"":"disabled"} title="Ouvre le prochain gang sans ordre">Gang inactif suivant</button><button class="hot" onclick="endTurn()" title="${esc(TIP.end)}">${ic("action_end_turn",18)} Terminer le tour</button></div></section>`;
+  if (cOpen) cc = `<div class="dtop"><span class="dpill"><h3>Commandement</h3></span><span class="dpill turn-tools"><button onclick="advise()" title="${esc(TIP.advice)}">Conseils</button><button onclick="repeatOrders()" title="${esc(TIP.repeat)}">Répéter les ordres</button><button onclick="menuBtn()" class="${UI.menuAsk?"danger":""}" title="${esc(TIP.menu)}">${UI.menuAsk?"Confirmer le retour":"Menu"}</button></span></div>`;
+  const cdock = `<section class="dock cdock" aria-label="Commandement">${cc}<div class="dglass"><div class="dh">${chev(cOpen,"UI.cmdOpen=!(UI.cmdOpen!==false);render()",cOpen?"Replier le commandement":"Déplier le commandement")}<span class="dim">${idle ? idle+" sans ordre" : "Ordres prêts"}</span><button onclick="nextIdle()" ${idle?"":"disabled"} title="Ouvre le prochain gang sans ordre">Gang inactif suivant</button><button class="hot" onclick="endTurn()" title="${esc(TIP.end)}">${ic("action_end_turn",18)} Terminer le tour</button></div></div></section>`;
   return rdock + cdock;
 }
 function toggleDeck(){
