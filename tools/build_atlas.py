@@ -12,11 +12,11 @@ files = sorted(glob.glob(FINAL + "/**/*.png", recursive=True))
 items = []
 for f in files:
     im = Image.open(f).convert("RGBA"); rel = os.path.relpath(f, FINAL).split(os.sep)
-    items.append((os.path.splitext(rel[-1])[0], rel[0], im))
+    items.append((os.path.splitext(rel[-1])[0], rel[0], im, rel[1] if len(rel) > 2 else ""))
 atl, spr, asz = {}, {}, {}
 os.makedirs(os.path.join(ROOT, "assets/atlas"), exist_ok=True)
 for name, (cat, cell) in GROUPS.items():
-    sel = [(i, im) for i, c, im in items if c == cat and im.size[0] == cell]
+    sel = [(i, im) for i, c, im, sub in items if c == cat and im.size[0] == cell and (name != "terrain" or sub == "terrain")]
     if not sel: continue
     cols = min(len(sel), max(1, 1024 // cell)); rows = math.ceil(len(sel) / cols)
     sheet = Image.new("RGBA", (cols * cell, rows * cell), (0, 0, 0, 0))

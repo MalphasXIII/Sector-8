@@ -804,7 +804,7 @@ function nextIdle(){
 const TERR = ["up","um","mi","lm","lo"];
 function terrainDefs(){
   if (!HAS_ART || typeof ATLAS === "undefined" || !ATLAS.terrain) return "";
-  return TERR.map(c => { const s = SPR["terrain_"+c]; return s ? `<pattern id="tr_${c}" width="128" height="128" patternUnits="userSpaceOnUse"><image href="${ATLAS.terrain}" x="${-s[1]}" y="0" width="${ATLAS_SZ.terrain[0]}" height="${ATLAS_SZ.terrain[1]}" style="image-rendering:pixelated"/></pattern>` : ""; }).join("");
+  return TERR.map(c => { const s = SPR["terrain_"+c]; return s ? `<pattern id="tr_${c}" width="128" height="128" patternUnits="userSpaceOnUse"><image href="${ATLAS.terrain}" x="${-s[1]}" y="${-s[2]}" width="${ATLAS_SZ.terrain[0]}" height="${ATLAS_SZ.terrain[1]}" style="image-rendering:pixelated"/></pattern>` : ""; }).join("");
 }
 const FLAGC = ["gold","blue","red","green","violet","orange"];
 function tokenOf(g){
