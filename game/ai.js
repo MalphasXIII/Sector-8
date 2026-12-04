@@ -272,7 +272,7 @@ const DIPAI = {
       for (const q of A){
         const r = d.rel[p][q]; if (r === "war" || r === "vassal") continue;
         const c = contacts(G,p,q) + contacts(G,q,p); if (!c && G.target?.[p] !== q) continue;
-        let s = (hasCb(G,p,q) ? 2.2 : 0) - d.compat[p][q]*0.35 + Math.min(c,4)*0.35 + (me+1)/(sec(q)+1)*0.4 - (sec(q)/(me+1))*0.3;
+        let s = clampN(-streetCred(G,q)*0.25,-1,1) + (hasCb(G,p,q) ? 2.2 : 0) - d.compat[p][q]*0.35 + Math.min(c,4)*0.35 + (me+1)/(sec(q)+1)*0.4 - (sec(q)/(me+1))*0.3;
         if (d.dom === q && d.dom !== p && sec(p) >= sec(q)*P.coal_mid) s += 1.8;
         if (G.target?.[p] === q) s += 2;
         if (dominant) s += 1.5 - Math.min(2, sec(q)/Math.max(1,me)*3); // écraser le plus faible d'abord
@@ -290,16 +290,23 @@ const DIPAI = {
     const med = A.map(q => strength(G,q)).sort((x,y) => x-y)[Math.floor(A.length/2)] || 0;
     const targets = G.cash[p] < 25 || mine.length < 5 ? [] : A.filter(q => hostile(q) && (atWar(G,p,q) || d.dom === q || strength(G,q) >= med));
     const slots = Math.round((Math.round(tr.spy*1.3) + (tr.spy >= 0.9 && mine.length >= 8 ? 1 : 0))*(P.spy_mult ?? 1));
-    const cands = mine.filter(g => !g.isNew && g.id in G.gangs && stat(G,g,"stl") >= P.op_min_stl && !(g.spent && g.opT != null && G.turn - g.opT < 99)).sort((a,b) => stat(G,b,"stl") - stat(G,a,"stl"));
+    const cands = mine.filter(g => !g.isNew && g.id in G.gangs && stat(G,g,"stl") >= P.op_min_stl && !(g.spent && g.opT != null && G.turn - g.opT < 99) && !g.contract && !g.away).sort((a,b) => stat(G,b,"stl") - stat(G,a,"stl"));
     let used = 0;
+    if (targets.length && tr.spy >= 0.4 && !mine.some(x => x.contract) && G.cash[p] >= 35){
+      const ag = cands.find(x => !x.contract && !x.away);
+      const vq = targets.find(q => atWar(G,p,q)) ?? (d.dom != null && targets.includes(d.dom) ? d.dom : null);
+      if (ag && vq != null){
+        const L = contractList(G, vq).map(x => ({x, q: contractQuote(G, ag, x.gid, 6)})).filter(y => y.q && y.q.prob >= 0.3 && y.q.cost + 15 <= G.cash[p]).sort((u,v) => v.q.prob*v.x.power - u.q.prob*u.x.power)[0];
+        if (L) contractSign(G, p, ag.id, L.x.gid, 6);
+      }
+    }
     if (targets.length) for (const g of cands){
       if (used >= slots) break;
       const loc = g.loc, s = G.sec[loc];
       if (s.owner != null && s.owner !== p && targets.includes(s.owner)){
         const foes = here(G,loc).filter(x => x.owner === s.owner);
         let o = null;
-        const pick = k => { const oo = k === "kill" && foes.length ? ["op","kill",foes.sort((a,b) => (b.lvl||1)*3+b.force - (a.lvl||1)*3-a.force)[0].id] : k === "kill" ? null : ["op",k]; return oo && opCheck(G,g,oo) ? oo : null; };
-        if (tr.spy >= 0.4 && (atWar(G,p,s.owner) || d.dom === s.owner)) o = pick("kill");
+        const pick = k => { const oo = ["op",k]; return opCheck(G,g,oo) ? oo : null; };
         if (!o && tr.spy >= 0.3 && [...G.researched[s.owner]].some(it => ITEMS[it].rc > 0 && !G.researched[p].has(it)) && G.r() < 0.8) o = pick("purge");
         if (!o && atWar(G,p,s.owner)) o = pick("unrest");
         if (!o) o = pick("sabo");

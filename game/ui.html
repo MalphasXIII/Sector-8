@@ -383,6 +383,7 @@ function orderLabel(o){
   if (t==="research") return "Recherche : "+o[1];
   if (t==="equip") return "Équiper : "+o[1];
   if (t==="op") return "Opération : "+(OP_KINDS[o[1]]?.name||o[1])+(o[2]&&G.gangs[o[2]]?" → "+nm(G.gangs[o[2]].kind):"");
+  if (t==="contract") return "Sous contrat Flatline";
   if (t==="investigate") return o[1]===me() ? "ICE (hors carte)" : "Traque sur "+G.names[o[1]]+" (hors carte)";
   return {chaos:"Semer le chaos",heal:"Se soigner",hide:"Se cacher",snitch:"Dénoncer (tolérance −3)"}[t]||t;
 }
@@ -751,14 +752,12 @@ function orderPanel(g){
     h += `<div class="dim" style="margin-top:4px">Black ops${canOp?"":` (furtivité ${stat(G,g,"stl")} < ${G.P.op_min_stl} : opérations impossibles)`}</div><div class="order-actions">`;
     if (canOp){
       const foes = here(G,g.loc).filter(x => x.owner !== p);
-      for (const k of Object.keys(OP_KINDS)){
-        const K = OP_KINDS[k], ok = k==="kill" ? foes.length > 0 : (s.owner != null && s.owner !== p && !(k==="unrest" && g.loc===G.hq[s.owner]));
+      for (const k of Object.keys(OP_KINDS).filter(k => !OP_KINDS[k].contract)){
+        const K = OP_KINDS[k], ok = (s.owner != null && s.owner !== p && !(k==="unrest" && g.loc===G.hq[s.owner]));
         const cd = !K.once && g.opT != null && G.turn - g.opT < G.P.op_cd, used = K.once && g.spent, cash = G.cash[p] < G.P.op_cost[k];
         const why = !ok ? "Cible absente" : used ? "Déjà utilisée" : cd ? "En attente" : cash ? "Fonds insuffisants" : "";
-        const tgt = k==="kill" ? (UI.killT && G.gangs[UI.killT] && G.gangs[UI.killT].loc===g.loc ? UI.killT : foes.sort((a,b)=>(b.lvl||1)-(a.lvl||1))[0]?.id) : null;
-        h += `<button ${why?"disabled":""} class="${o&&o[0]==="op"&&o[1]===k?"on":""}" title="${esc(K.desc+" · coût ¤"+G.P.op_cost[k]+(K.once?" · usage unique":"")+(why?" · "+why:""))}" onclick='setOrder(${g.id}, ${JSON.stringify(k==="kill"?["op",k,tgt]:["op",k])})'>${K.name} ¤${G.P.op_cost[k]}</button>`;
+        h += `<button ${why?"disabled":""} class="${o&&o[0]==="op"&&o[1]===k?"on":""}" title="${esc(K.desc+" · coût ¤"+G.P.op_cost[k]+(K.once?" · usage unique":"")+(why?" · "+why:""))}" onclick='setOrder(${g.id}, ${JSON.stringify(["op",k])})'>${K.name} ¤${G.P.op_cost[k]}</button>`;
       }
-      if (here(G,g.loc).some(x => x.owner !== p)) h += `<select title="Cible de l'flatline" onchange="UI.killT=+this.value">${here(G,g.loc).filter(x=>x.owner!==p).map(x=>`<option value="${x.id}" ${UI.killT===x.id?"selected":""}>${nm(x.kind)} (${G.names[x.owner]})</option>`).join("")}</select>`;
     }
     if (stat(G,g,"det") > 0){
       h += `<button class="${o&&o[0]==="investigate"&&o[1]===p?"on":""}" title="L'unité quitte la carte et parcourt votre territoire : révèle les unités furtives adverses et gêne leurs opérations." onclick='setOrder(${g.id}, ["investigate",${p}])'>ICE</button>`;
@@ -857,7 +856,7 @@ function dipHTML(){
   h += `<h3>Rivaux</h3>`;
   for (const q of A) if (q!==p){
     const r = d.rel[p][q], dead = !G.alive[q];
-    h += `<div class="dpanel" style="${dead?"opacity:.4":""}"><div class="row" style="justify-content:space-between"><span><b style="color:${OC[q]}">${esc(G.names[q])}</b> <span class="${r==="war"?"dbad":r==="ally"?"dgood":"dim"}">${dead?"éliminé":REL_FR[r]}</span>${d.master[q]===p?" · votre franchisé":d.master[p]===q?" · votre franchiseur":""}</span><span class="dim">${sectorCount(G,q)} sect. · affinité ${d.compat[q][p].toFixed(1)} · street cred ${d.rep[q].toFixed(1)}${hasCbUI(p,q)?" · <span class='dgood'>grief</span>":""}</span></div>`;
+    h += `<div class="dpanel" style="${dead?"opacity:.4":""}"><div class="row" style="justify-content:space-between"><span><b style="color:${OC[q]}">${esc(G.names[q])}</b> <span class="${r==="war"?"dbad":r==="ally"?"dgood":"dim"}">${dead?"éliminé":REL_FR[r]}</span>${d.master[q]===p?" · votre franchisé":d.master[p]===q?" · votre franchiseur":""}</span><span class="dim">${sectorCount(G,q)} sect. · affinité ${d.compat[q][p].toFixed(1)} · street cred ${streetCred(G,q).toFixed(1)} · puissance ${overlordPower(G,q)}${hasCbUI(p,q)?" · <span class='dgood'>grief</span>":""}</span></div>`;
     if (!dead) h += `<div class="order-actions" style="margin-top:3px">` + [["peace","Paix",r==="war"],["ally","Pacte",r==="peace"],["vassal","Passer sous franchise",r==="peace"||r==="war"],["demandvassal","Imposer une franchise",r!=="ally"&&r!=="vassal"],["war","Guerre",r!=="war"]].filter(x=>x[2]).map(x => `<button onclick="dipDo('${x[0]==="war"?"war":"p"}',${q},'${x[0]}')">${x[1]}</button>`).join("") + (d.master[q]===p?`<button onclick="dipDo('p',${q},'integrate')">Fusion-acquisition</button>`:"") + `</div>`;
     h += `</div>`;
   }
@@ -865,12 +864,32 @@ function dipHTML(){
     <select id="dn_k"><option value="tribute">Offrir un taxe de protection</option><option value="extort">Exiger un taxe de protection</option><option value="sell">Céder un secteur</option><option value="buy">Acheter un secteur</option><option value="joint">Contrat conjoint contre…</option></select></div>
     <div class="row" style="margin-top:3px">Montant <input id="dn_a" type="number" min="1" value="3"> ¤ · Durée <input id="dn_t" type="number" min="1" value="8"> tours<br>Secteur <input id="dn_l" placeholder="ex. D5" size="4"> · Cible <select id="dn_g">${A.filter(q=>q!==p).map(q=>`<option value="${q}">${esc(G.names[q])}</option>`).join("")}</select></div>
     <p><button class="hot" onclick="dipNegotiate()">Proposer</button> <span id="dn_msg" class="amb">${esc(UI.dmsg||"")}</span></p></div>`;
+  h += contractHTML(p, A);
   const dos = d.dossiers[p];
   h += `<h3>Dossiers noirs (${dos.length})</h3>` + (dos.length ? dos.map(e => { const f = d.facts.find(x => x.id === e.fid); if (!f) return ""; const sus = suspects(G,p,e);
     return `<div class="dpanel"><b>${esc(OP_KINDS[f.kind].name)}</b> en ${sid(f.loc)} contre <span style="color:${OC[f.victim]}">${esc(G.names[f.victim])}</span> · T${f.t} · <span class="${e.level>=2?"dgood":"amb"}">${LVL_FR[e.level]}</span><br>Suspect(s) : ${sus.map(q=>`<span style="color:${OC[q]}">${esc(G.names[q])}</span>`).join(", ")}<br>
     <div class="order-actions" style="margin-top:3px"><button onclick="dipDo('d',${e.did},'reveal')">Leak</button>${e.level>=1&&f.author!==p?`<button onclick="dipDo('d',${e.did},'ransom')">Shakedown</button>`:""}<select id="ds_${e.did}">${A.filter(q=>q!==p&&G.alive[q]).map(q=>`<option value="${q}">${esc(G.names[q])}</option>`).join("")}</select><input id="dp_${e.did}" type="number" min="1" value="${Math.max(2,sevOf(f.kind)*(e.level+1)*2)}"><button onclick="dipDo('d',${e.did},'sell')">Revendre</button><button onclick="dipDo('d',${e.did},'share')">Canal sûr (allié)</button><button onclick="dipDo('d',${e.did},'bury')">Purge</button></div></div>`; }).join("") : '<div class="dim">Aucun dossier. Envoyez des unités traquer (ordre « Traque… »).</div>');
   return h + `</div>`;
 }
+function contractHTML(p, A){
+  const d = G.dip, foes = A.filter(q => q!==p && G.alive[q]);
+  const act = gl(G).filter(g => g.owner===p && g.contract);
+  let h = `<h3>Contrats Flatline</h3>`;
+  if (act.length) h += act.map(g => { const c = g.contract, t = G.gangs[c.tgt]; return `<div class="dpanel">${nm(g.kind)} → ${t?nm(t.kind):"cible perdue"} (<span style="color:${OC[c.victim]}">${esc(G.names[c.victim])}</span>) · échéance T${c.due} (${Math.max(0,c.due-G.turn)} tours) · ${Math.round(c.prob*100)} %</div>`; }).join("");
+  const ags = gl(G).filter(g => g.owner===p && !g.isNew && !g.contract && !g.away && stat(G,g,"stl") >= G.P.op_min_stl);
+  if (!foes.length || !ags.length) return h + `<div class="dim">${ags.length ? "Aucun overlord ciblable." : "Aucun agent disponible (furtivité ≥ "+G.P.op_min_stl+")."}</div>`;
+  if (!foes.includes(UI.ctV)) UI.ctV = foes[0];
+  if (!ags.some(g => g.id===UI.ctA)) UI.ctA = ags[0].id;
+  const L = contractList(G, UI.ctV); if (!L.some(x => x.gid===UI.ctT)) UI.ctT = L.length ? L[Math.min(2,L.length-1)].gid : null;
+  UI.ctP = Math.min(15, Math.max(2, UI.ctP||6));
+  const ag = G.gangs[UI.ctA], q = UI.ctT ? contractQuote(G, ag, UI.ctT, UI.ctP) : null;
+  h += `<div class="dpanel"><div class="row">Cible <select onchange="UI.ctV=+this.value;UI.ctT=null;render()">${foes.map(x=>`<option value="${x}" ${x===UI.ctV?"selected":""}>${esc(G.names[x])}</option>`).join("")}</select> · Agent <select onchange="UI.ctA=+this.value;render()">${ags.map(g=>`<option value="${g.id}" ${g.id===UI.ctA?"selected":""}>${nm(g.kind)} (${sid(g.loc)}, fur. ${stat(G,g,"stl")})</option>`).join("")}</select></div>
+  <div class="dim" style="margin-top:3px">Ses 5 meilleurs lieutenants</div>${L.map(x=>`<label style="display:block"><input type="radio" name="ctt" ${x.gid===UI.ctT?"checked":""} onchange="UI.ctT=${x.gid};render()"> ${nm(x.kind)} · niv. ${x.lvl} · Force ${x.force} · puissance ${x.power}</label>`).join("")}
+  <div class="row" style="margin-top:3px">Préparation <input type="range" min="2" max="15" value="${UI.ctP}" oninput="UI.ctP=+this.value;render()"> <b>${UI.ctP}</b> tours</div>
+  ${q?`<div>Réussite <b class="${q.prob>=.5?"dgood":"amb"}">${Math.round(q.prob*100)} %</b> <span class="dim">(plafond ${Math.round(G.P.contract_cap*100)} %)</span> · Coût <b>¤${q.cost}</b> · Retour de l'agent au QG à l'échéance.</div><p><button class="hot" ${G.cash[p]<q.cost?"disabled":""} onclick="contractDo()">Signer le contrat</button> <span class="amb">${esc(UI.dmsg||"")}</span></p>`:""}</div>`;
+  return h;
+}
+function contractDo(){ const r = contractSign(G, me(), UI.ctA, UI.ctT, UI.ctP); UI.dmsg = r.msg; UI.ctT = null; save(); render(); }
 function hasCbUI(p,q){ return G.dip && G.dip.cb[p][q] >= G.turn; }
 function dipDo(t, a, b){
   const p = me(); let r = null;
@@ -901,7 +920,7 @@ function helpHTML(){
   return `<div class="help scroll"><p><b class="ph">Boucle d'un tour.</b> Vous donnez des ordres à vos gangs, recrutez un des 3 gangs proposés, puis FIN DE TOUR : les IA jouent, tout se résout, vous lisez le rapport.</p>
   <p><b class="ph">Ordre de résolution :</b> recrutement → entretien → pots-de-vin → déplacements/cachettes → combats → contrôle → influence → recherche → soin → chaos/descentes → police → revenus → faillite → victoire. Un gang recruté ce tour n'agit pas.</p>
   <p><b class="ph">Diplomatie.</b> Attaquer une unité ou prendre un secteur d'un overlord en paix déclenche la guerre et lui donne un grief légitime ; trahir un allié ou reprendre un secteur qu'on vient de vendre coûte réputation et compatibilité. On peut proposer paix, pacte, franchise (taxe de protection automatique de 20 % des revenus, intégration possible), taxe de protection, vente et achat de secteurs, contrat conjoint. Le hégémon attire la méfiance des moyens (qui se liguent) et l'allégeance des petits.</p>
-  <p><b class="ph">Black ops.</b> Un gang assez furtif peut saboter (revenus et recherche −50 % 5 tours), lancer un coup de force (le secteur redevient neutre), voler une technologie ou flatliner une unité (usage unique). Résultat : réussite discrète, réussite repérée (auteur identifié, grief), échec (agent récupéré ou capturé) ou échec critique (agent détruit, preuves). Un avertissement vous prévient si l'agent se croit repéré. « Traque » retire l'unité de la carte et remonte les faits récents en dossier (indices, faisceau, preuve) : à révéler, monnayer, vendre, partager ou enterrer. « ICE » révèle les furtifs adverses sur votre territoire.</p>
+  <p><b class="ph">Black ops.</b> Un gang assez furtif peut saboter (revenus et recherche −50 % 5 tours), lancer un coup de force (le secteur redevient neutre), voler une technologie ou flatliner via contrat (onglet Back-channels : choisissez l'overlord puis l'un de ses 5 meilleurs lieutenants, 2 à 15 tours de préparation, réussite plafonnée à 75 %, l'agent revient au QG ; faire sauter un gros calibre coûte de la street cred à son propriétaire, et la street cred intègre aussi la puissance militaire). Résultat : réussite discrète, réussite repérée (auteur identifié, grief), échec (agent récupéré ou capturé) ou échec critique (agent détruit, preuves). Un avertissement vous prévient si l'agent se croit repéré. « Traque » retire l'unité de la carte et remonte les faits récents en dossier (indices, faisceau, preuve) : à révéler, monnayer, vendre, partager ou enterrer. « ICE » révèle les furtifs adverses sur votre territoire.</p>
   <p><b class="ph">Dés.</b> Chaque dé réussit 1 fois sur 3. Combat : (Combat + arme + Force du gang − Défense adverse) dés, chaque succès retire 1 point de Force. Un gang attaqué qui n'attaquait pas riposte une fois.</p>
   <ul><li><b>Cartes</b> : pentagonale (pavage de Cairo, 5 voisins) ou carrée (8 voisins). Un déplacement = un secteur voisin.</li>
   <li><b>Contrôler</b> : prend un secteur neutre ou rival (attaque A² contre défense : 8 neutre / 6 tenu + 1,5× gangs présents + 2× soutien).</li>

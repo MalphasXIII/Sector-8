@@ -84,3 +84,34 @@ test("simulation complète avec diplomatie : reproductible et sans erreur", () =
   const run = () => { const G = E.newGame({seed:77,human:-1,factions:[0,1,2,3,4,5],profiles:["greedy","raider","economist","scientist","stealth","turtle"],mode:"dom",map:"square"}); while(!G.over) E.step(G,null,E.AI); return JSON.stringify([G.over,G.dip.stat]); };
   assert.equal(run(), run());
 });
+
+test("contrat Flatline : signature, plafond, résolution, street cred", () => {
+  const G = mk(11);
+  const p = 0, v = 1;
+  const ag = Object.values(G.gangs).find(g => g.owner === p); ag.isNew = false; ag.items = ag.items || [];
+  const vg = Object.values(G.gangs).find(g => g.owner === v);
+  const q = E.contractQuote(G, ag, vg.id, 15);
+  assert.ok(q.prob <= 0.75 && q.prob >= 0.05);
+  const q2 = E.contractQuote(G, ag, vg.id, 2);
+  assert.ok(q2.cost > q.cost);
+  assert.equal(E.contractList(G, v).length <= 5, true);
+  // street cred inclut la puissance
+  const base = E.streetCred(G, p);
+  for (const g of Object.values(G.gangs)) if (g.owner === p) g.force = 10;
+  assert.ok(E.streetCred(G, p) >= base - 1e-9);
+  // gros gang tué : la rep du propriétaire baisse
+  const r0 = G.dip.rep[v]; vg.force = 10; vg.lvl = 4; E.dipOnKill(G, vg);
+  assert.ok(G.dip.rep[v] <= r0);
+});
+
+test("contrat Flatline : résolution", () => {
+  const G = mk(12), p = 0, v = 1;
+  const ag = Object.values(G.gangs).find(g => g.owner === p); ag.isNew = false; ag.items = ["KNIFE"].slice(0,0);
+  const vg = Object.values(G.gangs).find(g => g.owner === v);
+  ag.stats = ag.stats; G.P.op_min_stl = 0; G.cash[p] = 500;
+  const r = E.contractSign(G, p, ag.id, vg.id, 2);
+  assert.ok(r.ok); assert.ok(ag.away && ag.contract);
+  G.P.contract_cap = 1; ag.contract.prob = 1; const vid = vg.id;
+  E.contractResolve(G, ag);
+  assert.ok(!G.gangs[vid]); assert.ok(!ag.away); assert.equal(ag.loc, G.hq[p]);
+});

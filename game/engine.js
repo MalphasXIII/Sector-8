@@ -357,6 +357,7 @@ function killGang(G, gid, why, killers){
   delete G.gangs[gid];
   const by = killers && killers.length ? " par " + killers.map(o => pname(G,o)).join(" et ") : (why ? " (" + why + ")" : "");
   ev(G, "kill", `${g.kind} (${pname(G,g.owner)}) détruit en ${sid(g.loc)}${by}`, g.loc, [g.owner].concat(killers||[]));
+  if (G.dip && typeof dipOnKill === "function") dipOnKill(G, g);
 }
 function pname(G,p){ return (G.names && G.names[p]) || ("Overlord "+(p+1)); }
 

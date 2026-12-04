@@ -4,13 +4,13 @@ const DIP_P = {
   franchisé_pct:0.2, ally_min:3, integ_min:6, integ_turns:8, dom_share:0.28, coal_mid:0.5,
   sale_memory:20, offer_life:4, war_max:2, spy_mult:1, war_rate:1,
   op_min_stl:6, op_cost:{sabo:3, unrest:9, purge:22, kill:18}, op_cd:3, sabo_turns:6, sabo_mult:0.3, op_abort:0.34,
-  inv_base:2, inv_step:2, inv_risk:0.10, dossier_life:25,
+  big_power:26, contract_cap:0.75, inv_base:2, inv_step:2, inv_risk:0.10, dossier_life:25,
 };
 const OP_KINDS = {
   sabo:   {name:"Brownout",          sev:1, once:false, desc:"Chute des revenus et de la recherche du secteur et de ses voisins tenus par la cible (6 tours)"},
   unrest: {name:"Coup de force",       sev:2, once:false, desc:"Le secteur devient neutre (hors QG)"},
+  kill:   {name:"Flatline",sev:4, once:true, contract:true, desc:"Contrat : élimine un lieutenant adverse"},
   purge:  {name:"Datajack",sev:3, once:true,  desc:"L'adversaire perd une technologie acquise ; vous la gagnez si vous ne l'aviez pas"},
-  kill:   {name:"Flatline",        sev:4, once:true,  desc:"Élimine une unité adverse présente dans le secteur"},
 };
 const REL_FR = {peace:"Paix", war:"Guerre", ally:"Pacte", vassal:"Franchise"};
 // traits diplomatiques par profil d'IA : loy=loyauté, treach=goût de la trahison, spy=appétit d'espionnage, greed=avidité, info=usage des dossiers
@@ -42,6 +42,54 @@ const allyList = (G,p) => alive(G).filter(q => q !== p && G.dip.rel[p][q] === "a
 const warList = (G,p) => alive(G).filter(q => q !== p && G.dip.rel[p][q] === "war");
 function strength(G,p){ return sectorCount(G,p) + 0.15*gangCount(G,p); }
 function contacts(G,a,b){ let c = 0; for (const s of G.sec) if (s.owner === a) for (const m of TOPO.adj[s.loc]) if (G.sec[m].owner === b) c++; return c; }
+// ---- puissance militaire et street cred ----
+function gangPower(G, g, full){ return Math.round((full ? 10 : Math.max(0,g.force)) + Math.max(0,atkInfo(G,g).val)*0.8 + Math.max(0,stat(G,g,"def"))*0.8 + 2*(g.lvl||1) + GANGS[g.kind].tec*0.5); }
+function overlordPower(G, p){ return gl(G).filter(g => g.owner === p).reduce((a,g) => a + gangPower(G,g), 0); }
+function streetCred(G, p){
+  const A = alive(G), avg = A.reduce((a,q) => a + overlordPower(G,q), 0) / Math.max(1, A.length);
+  return clampN(G.dip.rep[p] + 3*((avg > 0 ? overlordPower(G,p)/avg : 1) - 1), -10, 8);
+}
+function dipOnKill(G, g){ // faire sauter un gros coûte de la street cred à son propriétaire
+  if (!G.dip) return; const pw = gangPower(G,g,true);
+  if (pw >= G.P.big_power){ const loss = clampN((pw - G.P.big_power + 6)/12, 0.3, 2); repAdd(G, g.owner, -loss); ev(G,"dip",`${g.kind} (${pname(G,g.owner)}) était un gros calibre (${pw}) : street cred −${loss.toFixed(1)}`,g.loc,[g.owner]); }
+}
+// ---- contrats Flatline ----
+function contractList(G, victim){
+  return gl(G).filter(g => g.owner === victim && !g.away).map(g => ({gid:g.id, kind:g.kind, lvl:g.lvl||1, force:g.force, power:gangPower(G,g), items:g.items.length})).sort((a,b) => b.power - a.power).slice(0,5);
+}
+function contractQuote(G, agent, tgtGid, prep){
+  const t = G.gangs[tgtGid]; if (!t || !agent) return null;
+  prep = clampN(prep|0, 2, 15);
+  const pw = gangPower(G,t), gap = stat(G,agent,"stl") - opDet(G, t.owner, t.loc);
+  return {prep, power:pw, gap, prob: clampN(0.25 + 0.04*gap + 0.03*(prep-2) - 0.05*((t.lvl||1)-1), 0.05, G.P.contract_cap), cost: Math.round(4 + pw*0.5 + (15-prep)*0.8)};
+}
+function contractSign(G, p, agentGid, tgtGid, prep){
+  dipEnsure(G); const a = G.gangs[agentGid], t = G.gangs[tgtGid];
+  if (!a || !t || a.owner !== p || t.owner === p || !G.alive[t.owner]) return {ok:false, msg:"Contrat impossible."};
+  if (a.isNew || a.contract || a.away || stat(G,a,"stl") < G.P.op_min_stl) return {ok:false, msg:"Agent indisponible ou trop peu furtif."};
+  const q = contractQuote(G,a,tgtGid,prep); if (G.cash[p] < q.cost) return {ok:false, msg:"Fonds insuffisants."};
+  G.cash[p] -= q.cost; a.contract = {tgt:tgtGid, victim:t.owner, due:G.turn+q.prep, prob:q.prob, cost:q.cost}; a.away = true; a.order = null;
+  ev(G,"dip",`Contrat Flatline signé contre ${t.kind} (${pname(G,t.owner)}) : ${q.prep} tours, ${Math.round(q.prob*100)} %`,null,[p]);
+  return {ok:true, msg:`Contrat signé : ${q.prep} tours, ${Math.round(q.prob*100)} % de réussite, ¤${q.cost}.`, q};
+}
+function contractResolve(G, a){
+  const c = a.contract, d = G.dip, p = a.owner, t = G.gangs[c.tgt]; delete a.contract; a.away = false; a.opT = G.turn;
+  const home = G.sec[G.hq[p]]?.owner === p ? G.hq[p] : (G.sec.find(s => s.owner === p)?.loc ?? a.loc);
+  const loc = t ? t.loc : a.loc; a.loc = home;
+  if (!t){ ev(G,"dip",`Contrat Flatline caduc : la cible n'existe plus (${a.kind} rentre au QG)`,null,[p]); return; }
+  d.stat.ops++;
+  const gap = stat(G,a,"stl") - opDet(G, t.owner, loc), h = clampN(0.5 + 0.07*gap, 0.1, 0.9), me = pname(G,p), vic = pname(G,t.owner), tk = t.kind;
+  if (G.r() < c.prob){
+    killGang(G, t.id, "contrat", []); giveXp(G, a, 3);
+    if (G.r() < h){ d.stat.hidden++; opFact(G,"kill",p,t.owner,loc,0); ev(G,"dip",`Flatline réussi contre ${tk} (${vic}), discret`,loc,[p]); ev(G,"dip",`${tk} éliminé par un contrat : auteur inconnu`,loc,[t.owner]); suspicion(G,t.owner,p,4); }
+    else { d.stat.seen++; ev(G,"dip",`Flatline : ${tk} (${vic}) éliminé, ${me} est identifié`,loc,[p,t.owner]); cbSet(G,t.owner,p); repAdd(G,p,-1.6); addCompat(G,t.owner,p,-6); for (const q of alive(G)) if (q!==p&&q!==t.owner) addCompat(G,q,p,-0.6); if (d.rel[p][t.owner] !== "war") declareWar(G,p,t.owner,"contrat découvert"); }
+  } else {
+    const r = G.r();
+    if (r < 0.5){ d.stat.fail++; ev(G,"dip",`Contrat Flatline raté contre ${tk} : ${a.kind} rentre au QG`,null,[p]); opFact(G,"kill",p,t.owner,loc,0); }
+    else if (r < 0.85){ d.stat.fail++; ev(G,"dip",`Contrat raté : ${a.kind} (${me}) capturé`,loc,[p,t.owner]); opFact(G,"kill",p,t.owner,loc,1); delete G.gangs[a.id]; addCompat(G,t.owner,p,-3); }
+    else { d.stat.crit++; ev(G,"dip",`Contrat raté, ${a.kind} (${me}) grillé, preuves laissées`,loc,[p,t.owner]); opFact(G,"kill",p,t.owner,loc,2); delete G.gangs[a.id]; cbSet(G,t.owner,p); repAdd(G,p,-0.8); addCompat(G,t.owner,p,-4); }
+  }
+}
 const sevOf = k => OP_KINDS[k]?.sev || 1;
 const dipLog = (G,text,players) => ev(G,"dip",text,null,players);
 
@@ -99,9 +147,9 @@ function dipEval(G, o){ // décision d'une IA (o.to) ; renvoie [accepte, raison]
   const sa = strength(G,a), sb = strength(G,b), ratio = sa/Math.max(1,sb);
   switch(o.kind){
     case "peace": { if (st !== "war") return [false,"pas en guerre"]; const w = (G.turn - d.since[a][b])*0.12;
-      return [cp*0.4 + w - (sb-sa)*0.15 + d.rep[a]*0.1 > 0.5, "refus"]; }
+      return [cp*0.4 + w - (sb-sa)*0.15 + streetCred(G,a)*0.1 > 0.5, "refus"]; }
     case "ally": { if (st !== "peace") return [false,"statut"]; const ce = warList(G,a).some(q => warList(G,b).includes(q)) ? 2 : 0;
-      return [cp + ce + 3*(tr.loy-0.4) >= G.P.ally_min && d.rep[a] > -4 && allyList(G,b).length < 2, "compatibilité insuffisante"]; }
+      return [cp + ce + 3*(tr.loy-0.4) >= G.P.ally_min && streetCred(G,a) > -4 && allyList(G,b).length < 2, "compatibilité insuffisante"]; }
     case "vassal": return [st !== "war" && sb >= sa*1.2 && cp >= -2, "refus"];
     case "demandvassal": return [ratio >= 1.8 && (st === "war" || cp < 4) && !allyList(G,b).includes(a), "refus"];
     case "tribute": return [o.amt >= 1 && (st !== "war" || true), "refus"];
@@ -234,7 +282,7 @@ function opTarget(G, g, o){ // renvoie {victim, loc, gid} ou null
   return {victim:s.owner, loc};
 }
 function opCheck(G, g, o){
-  if (!OP_KINDS[o[1]] || g.isNew) return false;
+  if (!OP_KINDS[o[1]] || OP_KINDS[o[1]].contract || g.isNew) return false;
   if (stat(G,g,"stl") < G.P.op_min_stl) return false;
   if (OP_KINDS[o[1]].once && g.spent) return false;
   if (!OP_KINDS[o[1]].once && g.opT != null && G.turn - g.opT < G.P.op_cd) return false;
@@ -358,7 +406,8 @@ const csActive = (G,o) => !!G.dip && (G.dip.csB[o]||0) > 0;
 // ---- hook de début de résolution (appelé depuis step après tirage des ordres) ----
 function dipStepBegin(G, og, orders){
   dipEnsure(G); const d = G.dip;
-  for (const g of gl(G)) g.away = false;
+  for (const g of gl(G)){ g.away = !!g.contract; if (g.contract) g.order = ["contract"]; }
+  for (const g of gl(G).filter(x => x.contract && G.turn >= x.contract.due)) contractResolve(G, g);
   d.csB = Array(G.n).fill(0);
   for (const g of og) if (g.order[0] === "investigate" && g.id in G.gangs && !g.isNew){
     g.away = true; if (g.order[1] === g.owner) d.csB[g.owner] += 2 + Math.floor(stat(G,g,"det")/6);

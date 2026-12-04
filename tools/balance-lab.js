@@ -19,7 +19,7 @@ function loadGame(){
   return vm.runInContext(`({
     newGame,step,AI,PROFILES,MODES,OVERLORD_RULES,DISTRICTS,gl,buildTopo,checkVictory,
     tol,hireCost,itemCost,sectorIncome,stat,influenceDice,researchDice,healAmount,actEquip,
-    dipPropose,dipReply,dossierAct,opPreview,declareWar,setRel,dipEnd,opCheck,opResolve,investigate,dipEval,dipInit,DIP_P,OP_KINDS,DIPAI,sectorCount,
+    dipPropose,dipReply,dossierAct,opPreview,declareWar,setRel,dipEnd,opCheck,opResolve,investigate,dipEval,contractList,contractQuote,contractSign,contractResolve,streetCred,overlordPower,gangPower,dipOnKill,dipInit,DIP_P,OP_KINDS,DIPAI,sectorCount,
     makeR,restore(G){ TOPO = buildTopo(G.map); G.r = makeR(G); },
     GANGS,ITEMS,SITES
   })`, context);
