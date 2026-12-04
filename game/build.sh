@@ -9,7 +9,8 @@ import json
 from pathlib import Path
 
 faces = [("Barlow","barlow",400),("Barlow","barlow",600),
-         ("Barlow Condensed","barlow-condensed",600)]
+         ("Barlow Condensed","barlow-condensed",600),
+         ("IBM Plex Mono","ibm-plex-mono",400),("IBM Plex Mono","ibm-plex-mono",600)]
 fonts = []
 for family, filename, weight in faces:
     encoded = base64.b64encode(Path(f'fonts/{filename}-{weight}.woff2').read_bytes()).decode()
