@@ -2304,7 +2304,7 @@ function mapSVG(){
     const hqOwn = G.hq.indexOf(loc), hqIc = isHq ? (svgIc("hq_marker_"+FLAGC[hqOwn], cx+10, cy-44, 30) || svgIc("status_hq", cx+16, cy-31, 20)) : "";
     const flagIc = own && !isHq ? svgIc("flag_"+FLAGC[s.owner], cx-40, cy-30, 22) : "";
     const myG = k ? myGangs().filter(g => g.loc===loc) : [];
-    const toks = myG.slice(0,4).map((g,i) => svgIc("token_"+tokenOf(g), cx-30+i*15, cy+27, 17, g.away?.4:1)).join("");
+    const toks = "";
     const hiddenMk = myG.some(g => g.order && g.order[0]==="hide") ? svgIc("marker_hidden_ghost", cx+20, cy-4, 20) : "";
     const awayMk = gl(G).some(g => g.owner===me() && g.away && g.opLoc===loc) ? svgIc("marker_away_case", cx+20, cy+16, 20) : "";
     const copMk = s.cops ? svgIc("marker_police", cx-44, cy+8, 22) : "";
@@ -2316,7 +2316,7 @@ function mapSVG(){
       ${s.cops?`<polygon points="${P}" fill="url(#cop)" pointer-events="none"/>`:""}
       <text x="${cx}" y="${cy-16}" text-anchor="middle" font-size="11" fill="${s.owner!==null?col:"#8a8578"}" opacity="${k?1:.6}">${sid(loc)}${hq}</text>${hqIc}${flagIc}${toks}${hiddenMk}${awayMk}${copMk}${ring}
       <text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="9.5" fill="#7d786d">${k?CLASS_CODES[s.cls]:"??"}</text>${sites}
-      <text x="${cx}" y="${toks?cy+54:cy+42}" text-anchor="middle" font-size="10.5">${mine&&!toks?`<tspan fill="#efe7d6">■${mine} </tspan>`:""}${en?`<tspan fill="#d8604c">▣${en} </tspan>`:""}${s.cops?`<tspan fill="#d8604c">✖${s.cops} </tspan>`:""}${pm?`<tspan fill="#e2a24a">▸</tspan>`:""}</text></g>`;
+      ${mine?svgIc("token_"+tokenOf(myG[0]), cx-(en?42:28), cy+22, 20):""}<text x="${cx+(mine?(en?12:10):0)}" y="${cy+38}" text-anchor="middle" font-size="17" font-weight="700" style="paint-order:stroke;stroke:#050505;stroke-width:3.5px;stroke-linejoin:round">${mine?`<tspan fill="#fff4d6" dx="${en?0:0}">×${mine}</tspan>`:""}${en?`<tspan fill="#ff7a62" dx="${mine?10:0}">▣${en}</tspan>`:""}${s.cops?`<tspan fill="#ff7a62" dx="6">✖${s.cops}</tspan>`:""}${pm?`<tspan fill="#e2a24a" dx="6">▸</tspan>`:""}</text></g>`;
   }
   return h + `</svg></div>${districtLegend()}<div class="legend">■ vos gangs · ▣ gangs rivaux repérés · ✖ police (tours) · ⌂ QG · carrés = sites (pleins : contrôlés)</div>`;
 }
