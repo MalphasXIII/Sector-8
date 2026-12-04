@@ -95,6 +95,14 @@ tr.clk{cursor:pointer}tr.clk:hover td{background:#17150f}
 .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:4px 0;font-size:11px}.slots>div{border:1px solid var(--line);background:#0e0e0d;padding:2px 5px;min-height:34px}.slots small{display:block;color:var(--dim);font-size:9px;letter-spacing:.08em;text-transform:uppercase}.slots .e{color:#4b483f}
 .cb{border:1px solid var(--line);background:#0e0e0d;margin:5px 0;padding:6px 9px}.cb.ret{margin-left:18px;border-left:3px solid #6b3b33}.dice{font-family:"IBM Plex Mono",monospace;letter-spacing:1px;font-size:13px;word-break:break-all}.dice .h{color:var(--red)}.dice .m{color:#4b483f}
 .modal.wide>div{max-width:min(1500px,96vw);width:96vw}.tnode{cursor:pointer}.tnode:hover rect.nb{stroke:#fff}
+#app.side-closed{grid-template-columns:168px minmax(0,1fr) 0}
+#app.side-closed #side{display:none}
+#app.side-left{grid-template-columns:clamp(380px,32vw,540px) 168px minmax(0,1fr);grid-template-areas:"side top map" "bot bot bot"}
+.sidectl{display:flex;gap:4px;justify-content:flex-end;margin-bottom:4px}
+.sidectl button{background:transparent;border:1px solid var(--line);color:var(--dim);cursor:pointer;padding:1px 8px;font-size:13px}
+.sidectl button:hover{color:var(--ph);border-color:var(--ph2)}
+.sidetab{position:fixed;top:10px;right:10px;z-index:20;background:#17160f;border:1px solid var(--line);color:var(--ph);cursor:pointer;padding:5px 10px;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+@media(max-width:900px){#app.side-left,#app.side-closed{grid-template-columns:1fr;grid-template-areas:"top" "map" "side" "bot"}#app.side-closed #side{display:none}}
 @media(max-height:820px){.sg div{padding:0}.sg b{font-size:11px}.sg small{font-size:8px}.qc{padding:4px 7px}.panel{padding:6px 9px}.sg{margin:2px 0}}
 @media(max-width:900px){.modal.gp>div.gpw{grid-template-columns:1fr}.gpa{position:static}html,body{overflow:auto;height:auto}#top{flex-direction:row;flex-wrap:wrap;overflow:visible}#app{height:auto;grid-template-columns:1fr;grid-template-rows:auto;grid-template-areas:"top" "map" "side" "bot"}.mapw{height:70vw}.panel.side{height:auto}.sbody{overflow:visible}#bot{max-height:none}.q{grid-template-columns:1fr}.info{margin-left:0}}
 .sp{display:inline-block;flex:none;vertical-align:middle;background-repeat:no-repeat}.sp.px{image-rendering:pixelated}
@@ -428,9 +436,22 @@ function cashForecast(){
 }
 
 // ---------- rendu ----------
+function sideMode(){ try{ return localStorage.getItem("co_side") || "right"; }catch(e){ return "right"; } }
+function setSide(m){ try{ localStorage.setItem("co_side", m); }catch(e){} render(); }
+function sideToggle(){
+  const m = sideMode();
+  return m==="closed"
+    ? `<button class="sidetab" title="Afficher le panneau" onclick="setSide('right')">◂ Panneau</button>`
+    : "";
+}
+function sideCtl(){
+  const m = sideMode();
+  return `<div class="sidectl"><button title="Déplacer le panneau de l'autre côté" onclick="setSide('${m==="left"?"right":"left"}')">⇄</button><button title="Replier le panneau" onclick="setSide('closed')">▸</button></div>`;
+}
 function render(){
   if (UI.setup){ renderSetup(); return; }
-  $("app").innerHTML = topHTML() + `<div id="map">${mapHTML()}</div><div id="side">${sideHTML()}</div><div id="bot">${botHTML()}</div>`;
+  $("app").className = "side-"+sideMode();
+  $("app").innerHTML = sideToggle() + topHTML() + `<div id="map">${mapHTML()}</div><div id="side">${sideHTML()}</div><div id="bot">${botHTML()}</div>`;
   renderModal();
 }
 function renderSetup(){
@@ -489,7 +510,7 @@ function mapSVG(){
     const s = G.sec[loc], k = known(loc), pts = TOPO.poly[loc], [cx,cy] = TOPO.cents[loc];
     const col = s.owner !== null ? OC[s.owner] : "#6b665a";
     const tint = district(s)?.color || "#6b665a";
-    const fill = tint + "29", stroke = s.owner !== null ? col : tint+"75";
+    const fill = (s.owner !== null && k ? col + "30" : tint + "29"), stroke = s.owner !== null ? col : tint+"75";
     const mine = myGangs().filter(g => g.loc===loc).length, en = visEnemies(loc).length;
     const pm = Object.values(UI.pend.gangs).some(o => o[0]==="move" && o[1]===loc);
     const sel = UI.sel===loc, tgt = tg.has(loc);
@@ -518,7 +539,7 @@ function mapHTML(){
       const loc = r*8+c, s = G.sec[loc], k = known(loc);
       const col = s.owner !== null ? OC[s.owner] : "#34322c";
       const tint = district(s)?.color;
-      const bg = `${tint ? "background:"+tint+"29;" : ""}${s.owner!==null ? "border-color:"+col+";color:"+col : ""}`;
+      const bg = `${s.owner!==null ? "background:"+col+"30;" : tint ? "background:"+tint+"29;" : ""}${s.owner!==null ? "border-color:"+col+";color:"+col : ""}`;
       const mine = myGangs().filter(g => g.loc===loc).length, en = visEnemies(loc).length;
       const sites = s.sites.map((n,i) => k ? (ic(SITE_ID(n),20,s.active[i]?"":"off",n) || `<i class="${s.active[i]?"a":""}" title="${esc(n)}"></i>`) : `<i style="opacity:.3"></i>`).join("");
       const pm = Object.values(UI.pend.gangs).some(o => o[0]==="move" && o[1]===loc) ? '<span class="amb">▸</span>' : "";
@@ -562,7 +583,7 @@ function sideHTML(){
   else body = helpHTML();
   const nav = ([k,l]) => `<button title="${esc(TABTIP[k])}" aria-pressed="${UI.tab===k}"
     class="${UI.tab===k?"on":""}" onclick="UI.tab='${k}';render()">${ic(TABIC[k],20)}<span>${l}</span></button>`;
-  return `<div class="panel side"><nav class="tabs" aria-label="Panneaux de jeu">
+  return `<div class="panel side">${sideCtl()}<nav class="tabs" aria-label="Panneaux de jeu">
     <div class="tab-group">${T.slice(0,4).map(nav).join("")}</div>
     <div class="tab-group secondary-tabs">${T.slice(4).map(nav).join("")}</div>
     </nav><div class="sbody">${body}</div></div>`;
