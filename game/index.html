@@ -1925,7 +1925,13 @@ function validOrder(g, o){
   return false;
 }
 function carryOrders(){
-  for (const id in UI.last){ const g = G.gangs[id]; if (g && g.owner===me() && !g.isNew && validOrder(g, UI.last[id])) UI.pend.gangs[id] = UI.last[id]; }
+  const dropped = [];
+  for (const id in UI.last){ const g = G.gangs[id]; if (!(g && g.owner===me() && !g.isNew && validOrder(g, UI.last[id]))) continue;
+    // prise de contrôle : si le secteur a changé de main pendant le tour, l'ordre est annulé (sinon on attaquerait le nouveau propriétaire sans l'avoir décidé)
+    if (UI.last[id][0]==="control" && UI.lastOwn && id in UI.lastOwn && G.sec[g.loc].owner !== UI.lastOwn[id]){
+      const o = G.sec[g.loc].owner; dropped.push(`Ordre de prise de contrôle en ${sid(g.loc)} annulé : le secteur est passé à ${o===null?"personne":pname(G,o)}. À vous de le relancer.`); continue; }
+    UI.pend.gangs[id] = UI.last[id]; }
+  return dropped;
 }
 function setOrder(gid, o){ if (o) UI.pend.gangs[gid] = o; else delete UI.pend.gangs[gid]; UI.move = false;
   if (UI.gpop === gid){ const g = G.gangs[gid]; const idle = (o && UI.autonext && g) ? gl(G).filter(x => x.owner===g.owner && x.id!==gid && !x.isNew && !UI.pend.gangs[x.id]).sort((a,b)=>a.id-b.id) : []; const nx = idle.find(x => x.loc===g.loc) || idle.find(x => x.id>gid) || idle[0] || null; if (nx){ openGang(nx.id); return; } UI.gpop = null; UI.gsel = null; }
@@ -2599,12 +2605,13 @@ function endTurn(abort){
     if (pv.length){ UI.pre = pv.map(x => Object.assign({go:true}, x)); UI.preOpen = true; render(); return; }
   } else orders.opAbort = abort;
   UI.last = Object.assign({}, UI.pend.gangs);
+  UI.lastOwn = {}; for (const id in UI.last){ const g = G.gangs[id]; if (g && UI.last[id] && UI.last[id][0]==="control") UI.lastOwn[id] = G.sec[g.loc].owner; }
   const cashBefore = G.cash[p];
   step(G, orders, AI);
   const mine = G.events.filter(e => e.players.includes(p) || ["crack","elim","lost","capture"].includes(e.kind));
   UI.adv = null; UI.advOpen = false; UI.preOpen = false; UI.pre = null;
   UI.report = {turn:G.turn, evs: mine, cash: G.cash[p]-cashBefore, combats: G.combats.filter(c => c.attOwner===p || c.tgtOwner===p)};
-  resetPend(); if (!G.over) carryOrders(); UI.hq = null; UI.move = false; UI.gpop = null; UI.note = G.mode==="elim"?"Cible : "+G.names[G.target[p]]:"";
+  resetPend(); if (!G.over){ const cx = carryOrders(); for (const t of cx) UI.report.evs.push({turn:G.turn, kind:"info", text:t, loc:null, players:[p]}); } UI.hq = null; UI.move = false; UI.gpop = null; UI.note = G.mode==="elim"?"Cible : "+G.names[G.target[p]]:"";
   if (G.over) { try{ localStorage.removeItem("co_save"); }catch(e){} } else save();
   render();
 }
