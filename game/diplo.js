@@ -1,18 +1,18 @@
 // ===== DIPLOMATIE · OPÉRATIONS CLANDESTINES · ENQUÊTE =====
 const DIP_P = {
   compat_peace:0.07, compat_border:-0.10, compat_ally:0.2, cb_turns:15,
-  vassal_pct:0.2, ally_min:3, integ_min:6, integ_turns:8, dom_share:0.28, coal_mid:0.5,
+  franchisé_pct:0.2, ally_min:3, integ_min:6, integ_turns:8, dom_share:0.28, coal_mid:0.5,
   sale_memory:20, offer_life:4, war_max:2, spy_mult:1, war_rate:1,
   op_min_stl:6, op_cost:{sabo:3, unrest:9, purge:22, kill:18}, op_cd:3, sabo_turns:6, sabo_mult:0.3, op_abort:0.34,
   inv_base:2, inv_step:2, inv_risk:0.10, dossier_life:25,
 };
 const OP_KINDS = {
-  sabo:   {name:"Sabotage",          sev:1, once:false, desc:"Chute des revenus et de la recherche du secteur et de ses voisins tenus par la cible (6 tours)"},
-  unrest: {name:"Soulèvement",       sev:2, once:false, desc:"Le secteur devient neutre (hors QG)"},
-  purge:  {name:"Vol de technologie",sev:3, once:true,  desc:"L'adversaire perd une technologie acquise ; vous la gagnez si vous ne l'aviez pas"},
-  kill:   {name:"Assassinat",        sev:4, once:true,  desc:"Élimine une unité adverse présente dans le secteur"},
+  sabo:   {name:"Brownout",          sev:1, once:false, desc:"Chute des revenus et de la recherche du secteur et de ses voisins tenus par la cible (6 tours)"},
+  unrest: {name:"Coup de force",       sev:2, once:false, desc:"Le secteur devient neutre (hors QG)"},
+  purge:  {name:"Datajack",sev:3, once:true,  desc:"L'adversaire perd une technologie acquise ; vous la gagnez si vous ne l'aviez pas"},
+  kill:   {name:"Flatline",        sev:4, once:true,  desc:"Élimine une unité adverse présente dans le secteur"},
 };
-const REL_FR = {peace:"Paix", war:"Guerre", ally:"Alliance", vassal:"Vassalité"};
+const REL_FR = {peace:"Paix", war:"Guerre", ally:"Pacte", vassal:"Franchise"};
 // traits diplomatiques par profil d'IA : loy=loyauté, treach=goût de la trahison, spy=appétit d'espionnage, greed=avidité, info=usage des dossiers
 const DIPT = {
   greedy:{loy:.4,treach:.5,spy:.3,greed:.9,info:"sell"}, raider:{loy:.3,treach:.6,spy:.2,greed:.5,info:"reveal"},
@@ -57,18 +57,18 @@ function declareWar(G, a, b, why){
   else if (!justified){ repAdd(G,a,-1); addCompat(G,b,a,-5); for (const q of alive(G)) if (q!==a&&q!==b) addCompat(G,q,a,-0.5); }
   else addCompat(G,b,a,-2);
   cbSet(G,b,a);
-  dipLog(G,`${pname(G,a)} entre en guerre contre ${pname(G,b)}${was==="ally"?" — TRAHISON":justified?" (motif légitime)":""}${why?" : "+why:""}`,[a,b]);
+  dipLog(G,`${pname(G,a)} entre en guerre contre ${pname(G,b)}${was==="ally"?" — DOUBLE-CROSS":justified?" (grief légitime)":""}${why?" : "+why:""}`,[a,b]);
   for (const q of allyList(G,b)) if (q !== a && d.rel[q][a] !== "war" && d.rel[q][a] !== "ally" && G.r() < 0.3 + 0.6*dtr(G,q).loy){
-    setRel(G,q,a,"war"); addCompat(G,q,a,-3); cbSet(G,q,a); dipLog(G,`${pname(G,q)} honore son alliance et déclare la guerre à ${pname(G,a)}`,[q,a,b]);
+    setRel(G,q,a,"war"); addCompat(G,q,a,-3); cbSet(G,q,a); dipLog(G,`${pname(G,q)} honore son pacte et déclare la guerre à ${pname(G,a)}`,[q,a,b]);
   }
 }
-// attaque ou prise de secteur : motif de guerre
+// attaque ou prise de secteur : grief
 function dipIncident(G, a, b, kind, loc){
   if (!G.dip || a === b || b == null || !G.alive[b]) return;
   const d = G.dip, st = d.rel[a][b];
   for (const s of d.sold) if (s.loc === loc && s.seller === a && s.buyer === b && s.until >= G.turn){
     d.stat.betray++; repAdd(G,a,-4); addCompat(G,b,a,-15); for (const q of alive(G)) if (q!==a&&q!==b) addCompat(G,q,a,-2);
-    dipLog(G,`${pname(G,a)} reprend ${sid(loc)} qu'il venait de vendre à ${pname(G,b)} : TRAHISON`,[a,b]); s.until = -1;
+    dipLog(G,`${pname(G,a)} reprend ${sid(loc)} qu'il venait de vendre à ${pname(G,b)} : DOUBLE-CROSS`,[a,b]); s.until = -1;
   }
   if (st !== "war") declareWar(G, a, b, kind === "capture" ? "prise de secteur" : "attaque");
 }
@@ -80,9 +80,9 @@ function offerText(G,o){
   const f = pname(G,o.from), t = pname(G,o.to);
   switch(o.kind){
     case "peace": return `${f} propose la paix`;
-    case "ally": return `${f} propose une alliance`;
-    case "vassal": return `${f} propose de devenir votre vassal`;
-    case "demandvassal": return `${f} exige votre vassalité`;
+    case "ally": return `${f} propose un pacte`;
+    case "vassal": return `${f} propose de devenir votre franchisé`;
+    case "demandvassal": return `${f} exige votre franchise`;
     case "tribute": return `${f} offre ${o.amt} ¤/tour pendant ${o.turns} tours contre la paix`;
     case "extort": return `${f} exige ${o.amt} ¤/tour pendant ${o.turns} tours pour ne pas vous attaquer`;
     case "sell": return `${f} vend ${sid(o.loc)} pour ${o.price} ¤`;
@@ -150,7 +150,7 @@ function absorb(G, m, v){
   const room = Math.max(0, G.P.max_gangs - gangCount(G,m));
   gl(G).filter(g => g.owner === v).forEach((g,i) => { if (i < room) g.owner = m; else delete G.gangs[g.id]; });
   G.cash[m] += Math.max(0, G.cash[v]); G.cash[v] = 0; G.alive[v] = false; d.master[v] = null;
-  dipLog(G, `${pname(G,v)} est intégré à ${pname(G,m)}`, [m,v]);
+  dipLog(G, `${pname(G,v)} est absorbé par ${pname(G,m)}`, [m,v]);
 }
 // proposition d'un overlord à un autre ; renvoie {ok, pending, msg}
 function dipPropose(G, from, to, spec){
@@ -188,16 +188,16 @@ function dossierAct(G, p, did, act, to, price){
   dipEnsure(G); const d = G.dip, e = d.dossiers[p].find(x => x.did === did); if (!e) return {ok:false, msg:"Dossier introuvable."};
   const f = d.facts.find(x => x.id === e.fid); if (!f) return {ok:false, msg:"Dossier périmé."};
   const sev = sevOf(f.kind);
-  if (act === "bury"){ dossierDrop(G,p,did); return {ok:true, msg:"Dossier enterré."}; }
+  if (act === "bury"){ dossierDrop(G,p,did); return {ok:true, msg:"Dossier purgé."}; }
   if (act === "reveal"){
     dossierDrop(G,p,did); d.stat.dossier++;
     if (e.level >= 1){
       repAdd(G, f.author, -sev*(e.level >= 2 ? 1.2 : 0.7)); cbSet(G, f.victim, f.author);
       for (const q of alive(G)) if (q !== f.author) addCompat(G, q, f.author, -sev*(e.level >= 2 ? 1.2 : 0.7));
       f.exposed = true;
-      dipLog(G, `${pname(G,p)} révèle un dossier : ${pname(G,f.author)} serait l'auteur de « ${OP_KINDS[f.kind].name} » contre ${pname(G,f.victim)} (${e.level >= 2 ? "preuve" : "faisceau d'indices"})`, [p, f.author, f.victim]);
-    } else dipLog(G, `${pname(G,p)} révèle un dossier : suspects ${suspects(G,p,e).map(q => pname(G,q)).join(", ")} (simples indices)`, [p, f.victim]);
-    return {ok:true, msg:"Dossier révélé."};
+      dipLog(G, `${pname(G,p)} leake un dossier : ${pname(G,f.author)} serait l'auteur de « ${OP_KINDS[f.kind].name} » contre ${pname(G,f.victim)} (${e.level >= 2 ? "preuve" : "faisceau d'indices"})`, [p, f.author, f.victim]);
+    } else dipLog(G, `${pname(G,p)} leake un dossier : suspects ${suspects(G,p,e).map(q => pname(G,q)).join(", ")} (simples indices)`, [p, f.victim]);
+    return {ok:true, msg:"Dossier leaké."};
   }
   if (act === "share"){
     if (d.rel[p][to] !== "ally") return {ok:false, msg:"Réservé aux alliés."};
@@ -215,7 +215,7 @@ function dossierAct(G, p, did, act, to, price){
   return {ok:false, msg:"Action inconnue."};
 }
 
-// ---- opérations clandestines ----
+// ---- black ops ----
 function csBonus(G, v){ return G.dip.csB[v] || 0; }
 function opDet(G, v, loc){ return Math.max(2, bestDet(G, loc, v)) + csBonus(G, v); }
 function opOdds(G, g, kind, loc, victim){
@@ -296,7 +296,7 @@ function opResolve(G, g, o, orders){
     } else if (kind === "kill"){
       const tg = G.gangs[t.gid]; if (!tg) return false;
       if (G.r() < 0.05*((tg.lvl||1)-1)) return false;
-      killGang(G, tg.id, "assassinat", []); giveXp(G, g, 3);
+      killGang(G, tg.id, "flatline", []); giveXp(G, g, 3);
     }
     return true;
   };
@@ -315,8 +315,8 @@ function opResolve(G, g, o, orders){
       ev(G,"dip",`${txt} : ${me} est repéré par ${vic}`,t.loc,[p,t.victim]);
       cbSet(G,t.victim,p); repAdd(G,p,-0.4*sev); addCompat(G,t.victim,p,-1.5*sev);
       for (const q of alive(G)) if (q!==p&&q!==t.victim) addCompat(G,q,p,-0.15*sev);
-      if (d.rel[p][t.victim] === "ally") declareWar(G,p,t.victim,"opération clandestine découverte");
-      else if (d.rel[p][t.victim] === "peace" && sev >= 3) declareWar(G,p,t.victim,"opération clandestine découverte");
+      if (d.rel[p][t.victim] === "ally") declareWar(G,p,t.victim,"opération black opse découverte");
+      else if (d.rel[p][t.victim] === "peace" && sev >= 3) declareWar(G,p,t.victim,"opération black opse découverte");
     }
     G.stat.ops = (G.stat.ops||0) + 1;
   } else if (res === "fail"){
@@ -329,7 +329,7 @@ function opResolve(G, g, o, orders){
   }
 }
 
-// ---- enquête / contre-espionnage ----
+// ---- enquête / ICE ----
 function revealLevel(G, g, f){
   const det = stat(G,g,"det"); let L = f.proof;
   if (G.r() < clampN((det-6)/8, 0.1, 0.9)) L++;
@@ -339,10 +339,10 @@ function revealLevel(G, g, f){
 function investigate(G, g, q){
   const P = G.P, p = g.owner, d = G.dip;
   g.invT = (g.invFor === q ? (g.invT||0) : 0) + 1; g.invFor = q;
-  if (q === p) return; // contre-espionnage : géré par csB et visible()
+  if (q === p) return; // ICE : géré par csB et visible()
   const det = Math.max(2, ...gl(G).filter(x => x.owner === q).map(x => stat(G,x,"det")), 2) + csBonus(G,q);
   if (G.r() < clampN(P.inv_risk + 0.04*(det - stat(G,g,"stl")), 0.02, 0.6)){
-    ev(G,"dip",`${g.kind} (${pname(G,p)}) surpris à enquêter chez ${pname(G,q)} : éliminé`,g.loc,[p,q]); delete G.gangs[g.id]; cbSet(G,q,p); addCompat(G,q,p,-2); return;
+    ev(G,"dip",`${g.kind} (${pname(G,p)}) surpris à traquer chez ${pname(G,q)} : éliminé`,g.loc,[p,q]); delete G.gangs[g.id]; cbSet(G,q,p); addCompat(G,q,p,-2); return;
   }
   for (const s of G.sec) if (s.owner === q) G.explored[p].add(s.loc);
   const horizon = P.inv_base + P.inv_step*g.invT; let n = 0;
@@ -351,7 +351,7 @@ function investigate(G, g, q){
     if (d.dossiers[p].some(e => e.fid === f.id)) continue;
     d.dossiers[p].push({did: ++d.nd, fid: f.id, level: revealLevel(G,g,f), t: G.turn, src: "enquête"}); n++;
   }
-  if (n) ev(G,"dip",`Enquête sur ${pname(G,q)} : ${n} fait(s) ajouté(s) au dossier`,null,[p]);
+  if (n) ev(G,"dip",`Traque sur ${pname(G,q)} : ${n} fait(s) ajouté(s) au dossier`,null,[p]);
 }
 const csActive = (G,o) => !!G.dip && (G.dip.csB[o]||0) > 0;
 
@@ -375,13 +375,13 @@ function dipEnd(G){
   for (const s of d.sold) if (s.until < G.turn) s.until = -1;
   d.sold = d.sold.filter(s => s.until >= G.turn);
   d.inbox = d.inbox.filter(o => o.until >= G.turn && G.alive[o.from]);
-  // tributs et vassalité
+  // taxe de protections et franchise
   for (const t of d.tribs.slice()){
     if (!G.alive[t.from] || !G.alive[t.to] || t.until < G.turn){ d.tribs.splice(d.tribs.indexOf(t),1); continue; }
     if (G.cash[t.from] >= t.amt){ G.cash[t.from] -= t.amt; G.cash[t.to] += t.amt; }
-    else { d.tribs.splice(d.tribs.indexOf(t),1); repAdd(G,t.from,-1); cbSet(G,t.to,t.from); addCompat(G,t.to,t.from,-3); dipLog(G,`${pname(G,t.from)} ne paie plus son tribut à ${pname(G,t.to)}`,[t.from,t.to]); }
+    else { d.tribs.splice(d.tribs.indexOf(t),1); repAdd(G,t.from,-1); cbSet(G,t.to,t.from); addCompat(G,t.to,t.from,-3); dipLog(G,`${pname(G,t.from)} ne paie plus son taxe de protection à ${pname(G,t.to)}`,[t.from,t.to]); }
   }
-  for (const v of A){ const m = d.master[v]; if (m != null && G.alive[m]){ const pay = Math.floor(incomeOf(G,v)*P.vassal_pct); if (pay > 0 && G.cash[v] >= pay){ G.cash[v] -= pay; G.cash[m] += pay; } } else if (m != null) d.master[v] = null; }
+  for (const v of A){ const m = d.master[v]; if (m != null && G.alive[m]){ const pay = Math.floor(incomeOf(G,v)*P.franchisé_pct); if (pay > 0 && G.cash[v] >= pay){ G.cash[v] -= pay; G.cash[m] += pay; } } else if (m != null) d.master[v] = null; }
   for (const a of A) for (const b of A) if (d.rel[a][b] === "vassal" && d.master[a] !== b && d.master[b] !== a) d.rel[a][b] = "peace";
   // compatibilité
   for (const a of A) for (const b of A){
@@ -394,7 +394,7 @@ function dipEnd(G){
     addCompat(G,a,b,dc);
   }
   for (const p of A) d.rep[p] = clampN(d.rep[p] + 0.05, -10, 5);
-  // coalition : le dominant attire la méfiance des moyens, l'allégeance des petits
+  // coalition : le hégémon attire la méfiance des moyens, l'allégeance des petits
   const sec = Array.from({length:G.n}, (_,p) => sectorCount(G,p)), tot = sec.reduce((x,y)=>x+y,0) || 1;
   const D = A.reduce((b,p) => (b == null || sec[p] > sec[b]) ? p : b, null);
   d.dom = (D != null && sec[D]/tot >= P.dom_share) ? D : null;

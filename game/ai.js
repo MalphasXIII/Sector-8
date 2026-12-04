@@ -3,15 +3,16 @@ const PROFILES = {
   greedy:    {label:"Spéculateur", hunt:0.1, w:[0.7,1.6,0.6,0.3,0.4,0.2], aggr:1.4, spread:0.6, research:0.3, equip:0.5, risk:-4, sites:{"CASINO":8,"CORPORATE TOWERS":7,"ARENA":6,"OFFICES":4,"MASS MEDIA STATION":5}},
   raider:    {label:"Pillard", hunt:1.0, w:[1.6,0.6,0.6,0.2,0.2,0.3], aggr:0.7, spread:0.7, research:0.2, equip:1.0, sites:{"FACTORY":6,"HOSPITAL":6,"CASINO":4,"GYM":4,"TEMPLE":3}},
   economist: {label:"Comptable", hunt:0.1, w:[0.5,1.8,0.6,0.3,0.3,0.2], aggr:1.6, spread:0.6, research:0.2, equip:0.4, sites:{"CASINO":8,"CORPORATE TOWERS":7,"ARENA":6,"OFFICES":4,"MASS MEDIA STATION":5,"HOSPITAL":3}},
-  scientist: {label:"Technocrate", hunt:0.2, w:[0.6,0.8,0.5,1.6,0.3,0.2], aggr:1.3, spread:0.5, research:1.0, equip:1.0, sites:{"RESEARCH LAB":9,"SCIENCE CENTER":7,"FACTORY":5,"CASINO":4,"HOSPITAL":3}},
+  scientist: {label:"Technocrate", techPref:true, hunt:0.2, w:[0.6,0.8,0.5,1.6,0.3,0.2], aggr:1.3, spread:0.5, research:1.0, equip:1.0, sites:{"RESEARCH LAB":9,"SCIENCE CENTER":7,"FACTORY":5,"CASINO":4,"HOSPITAL":3}},
   stealth:   {label:"Ombre", hunt:0.4, w:[0.6,0.8,0.6,0.3,1.6,0.2], aggr:1.1, spread:0.6, research:0.4, equip:0.5, sites:{"BACK ALLEY NETWORK":8,"CASINO":5,"HOUSING":4,"BAR/DANCE CLUB":4,"HOSPITAL":3}},
   balanced:  {label:"Opportuniste", hunt:0.3, w:[1.0,1.0,0.6,0.5,0.4,0.3], aggr:1.0, spread:0.6, research:0.5, equip:0.8, sites:{"CASINO":6,"HOSPITAL":5,"FACTORY":4,"TEMPLE":4,"CORPORATE TOWERS":5,"RESEARCH LAB":4}},
+  conqueror: {label:"Conquérant", hunt:0.4, w:[1.2,0.9,0.7,1.0,0.2,0.3], aggr:0.7, spread:0.6, research:0.8, equip:0.8, techPref:true, sites:{"RESEARCH LAB":10,"SCIENCE CENTER":8,"FACTORY":5,"CASINO":4,"HOSPITAL":3}},
   turtle:    {label:"Retranché", hunt:0.05, w:[0.8,1.0,0.5,0.3,0.4,1.2], aggr:1.5, spread:0.35, research:0.3, equip:0.8, sites:{"HOSPITAL":9,"TEMPLE":8,"CLINIC":5,"CASINO":5,"CONDOS":4,"CORPORATE TOWERS":4}},
 };
 
 const AI = {
   decide(G, p){
-    const pf = PROFILES[(G.prof && G.prof[p]) || "balanced"];
+    let pf = PROFILES[(G.prof && G.prof[p]) || "balanced"];
     const diff = G.diff;
     const noise = [0.35, 0.15, 0, 0][diff] || 0;
     const aggrMul = diff === 3 ? 0.85 : 1;
@@ -41,8 +42,17 @@ const AI = {
     let rtot = 0, infc = {}, resc = {};
     const cand = mine.filter(g => !g.isNew && g.force >= 6).sort((a,b) => (b.force+2*stat(G,b,"ctr")) - (a.force+2*stat(G,a,"ctr")));
     const kk = Math.max(mine.length >= 3 ? 1 : 0, Math.floor(cand.length * pf.spread * 0.5));
-    const explorers = new Set(cand.slice(0,kk).map(g => g.id));
-    const rcap = 1 + Math.floor(mine.length * pf.research * (faction(G,p)?.research ?? 1) * 0.3);
+    const rushOn = !!pf.rush && G.turn > 12 && mine.length >= 8;
+    if (rushOn) pf = Object.assign({}, pf, {hunt:0.6, spread:0.8, equip:0.9});
+    const domin = mysec.length >= 8 && mysec.length >= 1.25*Math.max(1,...G.sec.reduce((m,s) => { if (s.owner !== null && s.owner !== p) m[s.owner] = (m[s.owner]||0)+1; return m; }, []).filter(x => x)) ;
+    const explorers = new Set(cand.slice(0,kk + (rushOn ? 2 : 0) + (domin ? 2 : 0)).map(g => g.id));
+    let rushers = new Set(), lab = null;
+    if (rushOn){
+      lab = mysec.filter(s => s.sites.some((n,i) => s.active[i] && (SITES[n].res||0) >= 2)).sort((x,y) => siteSum(G,y,"res") - siteSum(G,x,"res"))[0] || null;
+      if (lab) rushers = new Set(mine.filter(g => !g.isNew && stat(G,g,"res") > 0).sort((x,y) => stat(G,y,"res") - stat(G,x,"res")).slice(0, G.turn > 20 ? 2 : 1).map(g => g.id));
+    }
+    let rcap = 1 + Math.floor(mine.length * pf.research * (faction(G,p)?.research ?? 1) * 0.3);
+    rcap = G.turn <= 15 ? Math.min(rcap, 1) : Math.min(rcap, Math.max(2, Math.floor(mine.length*0.25)));
     for (const g of mine){
       if (g.isNew) continue;
       if (noise && G.r() < noise){ orders[g.id] = ["hide"]; continue; }
@@ -50,6 +60,11 @@ const AI = {
       const enemies = here(G,loc).filter(e => e.owner !== p && visible(G,e,p) && atWar(G,p,e.owner));
       const allies = here(G,loc).filter(a => a.owner === p);
       let o = null;
+      if (rushers.has(g.id) && !enemies.length){
+        if (g.loc === lab.loc){ const it = AI.pickResearch(G,g,p); if (it) o = ["research", it]; }
+        else o = ["move", AI.stepToward(loc,lab.loc,moveRange(g))];
+        if (o){ orders[g.id] = o; continue; }
+      }
       if (enemies.length && s.cops === 0){
         let bt = null, bvv = -9;
         for (const e of enemies){
@@ -57,7 +72,7 @@ const AI = {
           const v = (md+0.1)/(th+0.1) + (e.kind === "RIGHT HANDS" ? 1 : 0);
           if (v > bvv){ bt = e; bvv = v; }
         }
-        if (bvv >= pf.aggr*aggrMul && g.force >= 4) o = ["attack", bt.id];
+        if (bvv >= pf.aggr*aggrMul*(domin ? 0.7 : 1) && g.force >= 4) o = ["attack", bt.id];
         else if (g.force < 5 && s.owner === p && healAmount(G,g) >= 3) o = ["heal"];
         else if (bvv < 0.5){
           const near = mysec.filter(t => t.loc !== loc && cheb(loc,t.loc) <= 2);
@@ -126,7 +141,8 @@ const AI = {
     const res = g.res * (g.tec >= 5 ? 1 : 0.4);
     const stl = g.stl*0.6 + (g.det-7)*0.2;
     const raw = wf*fight/4 + we*eco/2.5 + wc*ctr/2 + wr*res/2 + ws*stl/4 + wh*g.hel/3;
-    return raw - (g.hir + 8*g.upk)/14;
+    let bonusT = 0; if (pf.techPref && turn > 12) bonusT = (g.tec-6)*0.35;
+    return raw + bonusT - (g.hir + 8*g.upk)/14;
   },
   stepToward(a,b,r){ r = r||1; if (a===b) return a; let best=a, bd=TOPO.dist[a][b]; for (let n=0;n<TOPO.adj.length;n++) if (TOPO.dist[a][n] <= r && TOPO.dist[n][b] < bd){ bd = TOPO.dist[n][b]; best = n; } return best; },
   stepToward1(a,b){ if (a===b) return a; let best=a, bd=1e9; for (const n of TOPO.adj[a]) if (TOPO.dist[n][b] < bd){ bd = TOPO.dist[n][b]; best = n; } return best; },
@@ -164,7 +180,7 @@ const AI = {
       const d = ITEMS[it];
       if (G.researched[p].has(it) || !canResearch(G,g,it)) continue;
       const left = d.rc - (G.rprog[p][it]||0);
-      const val = (d.com + d.def + d.hel*0.8 + d.res*0.6 + d.stl*0.1 + d.inf*0.4 + d.cha*0.4)/Math.pow(Math.max(1,d.cos),0.5);
+      const val = (d.com + d.def + d.hel*0.8 + d.res*0.6 + d.stl*0.1 + d.inf*0.4 + d.cha*0.4 + (d.mov||0)*3 + (d.dbl ? 4 : 0))/Math.pow(Math.max(1,d.cos),0.5);
       const v = val/(1+Math.max(0,left)*0.3);
       if (v > bvv){ best = it; bvv = v; }
     }
@@ -248,7 +264,10 @@ const DIPAI = {
       }
     }
     // déclaration de guerre
-    if (warList(G,p).length < P.war_max && G.r() < 0.12*pf.aggr*(G.turn > 12 ? 1.5 : 0.6)*P.war_rate){
+    const dominant = me >= 8 && A.every(q => me >= 1.25*sec(q));
+    const rushOn = !!pf.rush && G.turn > 12 && gangCount(G,p) >= 8;
+    const wmax = P.war_max + (dominant ? 1 : 0);
+    if (warList(G,p).length < wmax && G.r() < (dominant ? 0.5 : 0.12*pf.aggr*(G.turn > 12 ? 1.5 : 0.6))*P.war_rate){
       let best = null, bs = 2.0;
       for (const q of A){
         const r = d.rel[p][q]; if (r === "war" || r === "vassal") continue;
@@ -256,6 +275,7 @@ const DIPAI = {
         let s = (hasCb(G,p,q) ? 2.2 : 0) - d.compat[p][q]*0.35 + Math.min(c,4)*0.35 + (me+1)/(sec(q)+1)*0.4 - (sec(q)/(me+1))*0.3;
         if (d.dom === q && d.dom !== p && sec(p) >= sec(q)*P.coal_mid) s += 1.8;
         if (G.target?.[p] === q) s += 2;
+        if (dominant) s += 1.5 - Math.min(2, sec(q)/Math.max(1,me)*3); // écraser le plus faible d'abord
         s += clampN((G.cash[q]-G.cash[p])/60, -0.5, 1.2)*(0.5+tr.greed); // les riches pacifiques attirent les convoitises
         if (r === "ally") s = tr.treach > 0.5 && G.r() < 0.1 ? s - 1 : -9;
         s += (G.r()-0.5)*0.8;

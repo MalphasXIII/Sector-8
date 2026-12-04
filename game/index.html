@@ -867,18 +867,18 @@ function actTerminate(G, p, gid){
 // ===== DIPLOMATIE · OPÉRATIONS CLANDESTINES · ENQUÊTE =====
 const DIP_P = {
   compat_peace:0.07, compat_border:-0.10, compat_ally:0.2, cb_turns:15,
-  vassal_pct:0.2, ally_min:3, integ_min:6, integ_turns:8, dom_share:0.28, coal_mid:0.5,
+  franchisé_pct:0.2, ally_min:3, integ_min:6, integ_turns:8, dom_share:0.28, coal_mid:0.5,
   sale_memory:20, offer_life:4, war_max:2, spy_mult:1, war_rate:1,
   op_min_stl:6, op_cost:{sabo:3, unrest:9, purge:22, kill:18}, op_cd:3, sabo_turns:6, sabo_mult:0.3, op_abort:0.34,
   inv_base:2, inv_step:2, inv_risk:0.10, dossier_life:25,
 };
 const OP_KINDS = {
-  sabo:   {name:"Sabotage",          sev:1, once:false, desc:"Chute des revenus et de la recherche du secteur et de ses voisins tenus par la cible (6 tours)"},
-  unrest: {name:"Soulèvement",       sev:2, once:false, desc:"Le secteur devient neutre (hors QG)"},
-  purge:  {name:"Vol de technologie",sev:3, once:true,  desc:"L'adversaire perd une technologie acquise ; vous la gagnez si vous ne l'aviez pas"},
-  kill:   {name:"Assassinat",        sev:4, once:true,  desc:"Élimine une unité adverse présente dans le secteur"},
+  sabo:   {name:"Brownout",          sev:1, once:false, desc:"Chute des revenus et de la recherche du secteur et de ses voisins tenus par la cible (6 tours)"},
+  unrest: {name:"Coup de force",       sev:2, once:false, desc:"Le secteur devient neutre (hors QG)"},
+  purge:  {name:"Datajack",sev:3, once:true,  desc:"L'adversaire perd une technologie acquise ; vous la gagnez si vous ne l'aviez pas"},
+  kill:   {name:"Flatline",        sev:4, once:true,  desc:"Élimine une unité adverse présente dans le secteur"},
 };
-const REL_FR = {peace:"Paix", war:"Guerre", ally:"Alliance", vassal:"Vassalité"};
+const REL_FR = {peace:"Paix", war:"Guerre", ally:"Pacte", vassal:"Franchise"};
 // traits diplomatiques par profil d'IA : loy=loyauté, treach=goût de la trahison, spy=appétit d'espionnage, greed=avidité, info=usage des dossiers
 const DIPT = {
   greedy:{loy:.4,treach:.5,spy:.3,greed:.9,info:"sell"}, raider:{loy:.3,treach:.6,spy:.2,greed:.5,info:"reveal"},
@@ -923,18 +923,18 @@ function declareWar(G, a, b, why){
   else if (!justified){ repAdd(G,a,-1); addCompat(G,b,a,-5); for (const q of alive(G)) if (q!==a&&q!==b) addCompat(G,q,a,-0.5); }
   else addCompat(G,b,a,-2);
   cbSet(G,b,a);
-  dipLog(G,`${pname(G,a)} entre en guerre contre ${pname(G,b)}${was==="ally"?" — TRAHISON":justified?" (motif légitime)":""}${why?" : "+why:""}`,[a,b]);
+  dipLog(G,`${pname(G,a)} entre en guerre contre ${pname(G,b)}${was==="ally"?" — DOUBLE-CROSS":justified?" (grief légitime)":""}${why?" : "+why:""}`,[a,b]);
   for (const q of allyList(G,b)) if (q !== a && d.rel[q][a] !== "war" && d.rel[q][a] !== "ally" && G.r() < 0.3 + 0.6*dtr(G,q).loy){
-    setRel(G,q,a,"war"); addCompat(G,q,a,-3); cbSet(G,q,a); dipLog(G,`${pname(G,q)} honore son alliance et déclare la guerre à ${pname(G,a)}`,[q,a,b]);
+    setRel(G,q,a,"war"); addCompat(G,q,a,-3); cbSet(G,q,a); dipLog(G,`${pname(G,q)} honore son pacte et déclare la guerre à ${pname(G,a)}`,[q,a,b]);
   }
 }
-// attaque ou prise de secteur : motif de guerre
+// attaque ou prise de secteur : grief
 function dipIncident(G, a, b, kind, loc){
   if (!G.dip || a === b || b == null || !G.alive[b]) return;
   const d = G.dip, st = d.rel[a][b];
   for (const s of d.sold) if (s.loc === loc && s.seller === a && s.buyer === b && s.until >= G.turn){
     d.stat.betray++; repAdd(G,a,-4); addCompat(G,b,a,-15); for (const q of alive(G)) if (q!==a&&q!==b) addCompat(G,q,a,-2);
-    dipLog(G,`${pname(G,a)} reprend ${sid(loc)} qu'il venait de vendre à ${pname(G,b)} : TRAHISON`,[a,b]); s.until = -1;
+    dipLog(G,`${pname(G,a)} reprend ${sid(loc)} qu'il venait de vendre à ${pname(G,b)} : DOUBLE-CROSS`,[a,b]); s.until = -1;
   }
   if (st !== "war") declareWar(G, a, b, kind === "capture" ? "prise de secteur" : "attaque");
 }
@@ -946,9 +946,9 @@ function offerText(G,o){
   const f = pname(G,o.from), t = pname(G,o.to);
   switch(o.kind){
     case "peace": return `${f} propose la paix`;
-    case "ally": return `${f} propose une alliance`;
-    case "vassal": return `${f} propose de devenir votre vassal`;
-    case "demandvassal": return `${f} exige votre vassalité`;
+    case "ally": return `${f} propose un pacte`;
+    case "vassal": return `${f} propose de devenir votre franchisé`;
+    case "demandvassal": return `${f} exige votre franchise`;
     case "tribute": return `${f} offre ${o.amt} ¤/tour pendant ${o.turns} tours contre la paix`;
     case "extort": return `${f} exige ${o.amt} ¤/tour pendant ${o.turns} tours pour ne pas vous attaquer`;
     case "sell": return `${f} vend ${sid(o.loc)} pour ${o.price} ¤`;
@@ -1016,7 +1016,7 @@ function absorb(G, m, v){
   const room = Math.max(0, G.P.max_gangs - gangCount(G,m));
   gl(G).filter(g => g.owner === v).forEach((g,i) => { if (i < room) g.owner = m; else delete G.gangs[g.id]; });
   G.cash[m] += Math.max(0, G.cash[v]); G.cash[v] = 0; G.alive[v] = false; d.master[v] = null;
-  dipLog(G, `${pname(G,v)} est intégré à ${pname(G,m)}`, [m,v]);
+  dipLog(G, `${pname(G,v)} est absorbé par ${pname(G,m)}`, [m,v]);
 }
 // proposition d'un overlord à un autre ; renvoie {ok, pending, msg}
 function dipPropose(G, from, to, spec){
@@ -1054,16 +1054,16 @@ function dossierAct(G, p, did, act, to, price){
   dipEnsure(G); const d = G.dip, e = d.dossiers[p].find(x => x.did === did); if (!e) return {ok:false, msg:"Dossier introuvable."};
   const f = d.facts.find(x => x.id === e.fid); if (!f) return {ok:false, msg:"Dossier périmé."};
   const sev = sevOf(f.kind);
-  if (act === "bury"){ dossierDrop(G,p,did); return {ok:true, msg:"Dossier enterré."}; }
+  if (act === "bury"){ dossierDrop(G,p,did); return {ok:true, msg:"Dossier purgé."}; }
   if (act === "reveal"){
     dossierDrop(G,p,did); d.stat.dossier++;
     if (e.level >= 1){
       repAdd(G, f.author, -sev*(e.level >= 2 ? 1.2 : 0.7)); cbSet(G, f.victim, f.author);
       for (const q of alive(G)) if (q !== f.author) addCompat(G, q, f.author, -sev*(e.level >= 2 ? 1.2 : 0.7));
       f.exposed = true;
-      dipLog(G, `${pname(G,p)} révèle un dossier : ${pname(G,f.author)} serait l'auteur de « ${OP_KINDS[f.kind].name} » contre ${pname(G,f.victim)} (${e.level >= 2 ? "preuve" : "faisceau d'indices"})`, [p, f.author, f.victim]);
-    } else dipLog(G, `${pname(G,p)} révèle un dossier : suspects ${suspects(G,p,e).map(q => pname(G,q)).join(", ")} (simples indices)`, [p, f.victim]);
-    return {ok:true, msg:"Dossier révélé."};
+      dipLog(G, `${pname(G,p)} leake un dossier : ${pname(G,f.author)} serait l'auteur de « ${OP_KINDS[f.kind].name} » contre ${pname(G,f.victim)} (${e.level >= 2 ? "preuve" : "faisceau d'indices"})`, [p, f.author, f.victim]);
+    } else dipLog(G, `${pname(G,p)} leake un dossier : suspects ${suspects(G,p,e).map(q => pname(G,q)).join(", ")} (simples indices)`, [p, f.victim]);
+    return {ok:true, msg:"Dossier leaké."};
   }
   if (act === "share"){
     if (d.rel[p][to] !== "ally") return {ok:false, msg:"Réservé aux alliés."};
@@ -1081,7 +1081,7 @@ function dossierAct(G, p, did, act, to, price){
   return {ok:false, msg:"Action inconnue."};
 }
 
-// ---- opérations clandestines ----
+// ---- black ops ----
 function csBonus(G, v){ return G.dip.csB[v] || 0; }
 function opDet(G, v, loc){ return Math.max(2, bestDet(G, loc, v)) + csBonus(G, v); }
 function opOdds(G, g, kind, loc, victim){
@@ -1162,7 +1162,7 @@ function opResolve(G, g, o, orders){
     } else if (kind === "kill"){
       const tg = G.gangs[t.gid]; if (!tg) return false;
       if (G.r() < 0.05*((tg.lvl||1)-1)) return false;
-      killGang(G, tg.id, "assassinat", []); giveXp(G, g, 3);
+      killGang(G, tg.id, "flatline", []); giveXp(G, g, 3);
     }
     return true;
   };
@@ -1181,8 +1181,8 @@ function opResolve(G, g, o, orders){
       ev(G,"dip",`${txt} : ${me} est repéré par ${vic}`,t.loc,[p,t.victim]);
       cbSet(G,t.victim,p); repAdd(G,p,-0.4*sev); addCompat(G,t.victim,p,-1.5*sev);
       for (const q of alive(G)) if (q!==p&&q!==t.victim) addCompat(G,q,p,-0.15*sev);
-      if (d.rel[p][t.victim] === "ally") declareWar(G,p,t.victim,"opération clandestine découverte");
-      else if (d.rel[p][t.victim] === "peace" && sev >= 3) declareWar(G,p,t.victim,"opération clandestine découverte");
+      if (d.rel[p][t.victim] === "ally") declareWar(G,p,t.victim,"opération black opse découverte");
+      else if (d.rel[p][t.victim] === "peace" && sev >= 3) declareWar(G,p,t.victim,"opération black opse découverte");
     }
     G.stat.ops = (G.stat.ops||0) + 1;
   } else if (res === "fail"){
@@ -1195,7 +1195,7 @@ function opResolve(G, g, o, orders){
   }
 }
 
-// ---- enquête / contre-espionnage ----
+// ---- enquête / ICE ----
 function revealLevel(G, g, f){
   const det = stat(G,g,"det"); let L = f.proof;
   if (G.r() < clampN((det-6)/8, 0.1, 0.9)) L++;
@@ -1205,10 +1205,10 @@ function revealLevel(G, g, f){
 function investigate(G, g, q){
   const P = G.P, p = g.owner, d = G.dip;
   g.invT = (g.invFor === q ? (g.invT||0) : 0) + 1; g.invFor = q;
-  if (q === p) return; // contre-espionnage : géré par csB et visible()
+  if (q === p) return; // ICE : géré par csB et visible()
   const det = Math.max(2, ...gl(G).filter(x => x.owner === q).map(x => stat(G,x,"det")), 2) + csBonus(G,q);
   if (G.r() < clampN(P.inv_risk + 0.04*(det - stat(G,g,"stl")), 0.02, 0.6)){
-    ev(G,"dip",`${g.kind} (${pname(G,p)}) surpris à enquêter chez ${pname(G,q)} : éliminé`,g.loc,[p,q]); delete G.gangs[g.id]; cbSet(G,q,p); addCompat(G,q,p,-2); return;
+    ev(G,"dip",`${g.kind} (${pname(G,p)}) surpris à traquer chez ${pname(G,q)} : éliminé`,g.loc,[p,q]); delete G.gangs[g.id]; cbSet(G,q,p); addCompat(G,q,p,-2); return;
   }
   for (const s of G.sec) if (s.owner === q) G.explored[p].add(s.loc);
   const horizon = P.inv_base + P.inv_step*g.invT; let n = 0;
@@ -1217,7 +1217,7 @@ function investigate(G, g, q){
     if (d.dossiers[p].some(e => e.fid === f.id)) continue;
     d.dossiers[p].push({did: ++d.nd, fid: f.id, level: revealLevel(G,g,f), t: G.turn, src: "enquête"}); n++;
   }
-  if (n) ev(G,"dip",`Enquête sur ${pname(G,q)} : ${n} fait(s) ajouté(s) au dossier`,null,[p]);
+  if (n) ev(G,"dip",`Traque sur ${pname(G,q)} : ${n} fait(s) ajouté(s) au dossier`,null,[p]);
 }
 const csActive = (G,o) => !!G.dip && (G.dip.csB[o]||0) > 0;
 
@@ -1241,13 +1241,13 @@ function dipEnd(G){
   for (const s of d.sold) if (s.until < G.turn) s.until = -1;
   d.sold = d.sold.filter(s => s.until >= G.turn);
   d.inbox = d.inbox.filter(o => o.until >= G.turn && G.alive[o.from]);
-  // tributs et vassalité
+  // taxe de protections et franchise
   for (const t of d.tribs.slice()){
     if (!G.alive[t.from] || !G.alive[t.to] || t.until < G.turn){ d.tribs.splice(d.tribs.indexOf(t),1); continue; }
     if (G.cash[t.from] >= t.amt){ G.cash[t.from] -= t.amt; G.cash[t.to] += t.amt; }
-    else { d.tribs.splice(d.tribs.indexOf(t),1); repAdd(G,t.from,-1); cbSet(G,t.to,t.from); addCompat(G,t.to,t.from,-3); dipLog(G,`${pname(G,t.from)} ne paie plus son tribut à ${pname(G,t.to)}`,[t.from,t.to]); }
+    else { d.tribs.splice(d.tribs.indexOf(t),1); repAdd(G,t.from,-1); cbSet(G,t.to,t.from); addCompat(G,t.to,t.from,-3); dipLog(G,`${pname(G,t.from)} ne paie plus son taxe de protection à ${pname(G,t.to)}`,[t.from,t.to]); }
   }
-  for (const v of A){ const m = d.master[v]; if (m != null && G.alive[m]){ const pay = Math.floor(incomeOf(G,v)*P.vassal_pct); if (pay > 0 && G.cash[v] >= pay){ G.cash[v] -= pay; G.cash[m] += pay; } } else if (m != null) d.master[v] = null; }
+  for (const v of A){ const m = d.master[v]; if (m != null && G.alive[m]){ const pay = Math.floor(incomeOf(G,v)*P.franchisé_pct); if (pay > 0 && G.cash[v] >= pay){ G.cash[v] -= pay; G.cash[m] += pay; } } else if (m != null) d.master[v] = null; }
   for (const a of A) for (const b of A) if (d.rel[a][b] === "vassal" && d.master[a] !== b && d.master[b] !== a) d.rel[a][b] = "peace";
   // compatibilité
   for (const a of A) for (const b of A){
@@ -1260,7 +1260,7 @@ function dipEnd(G){
     addCompat(G,a,b,dc);
   }
   for (const p of A) d.rep[p] = clampN(d.rep[p] + 0.05, -10, 5);
-  // coalition : le dominant attire la méfiance des moyens, l'allégeance des petits
+  // coalition : le hégémon attire la méfiance des moyens, l'allégeance des petits
   const sec = Array.from({length:G.n}, (_,p) => sectorCount(G,p)), tot = sec.reduce((x,y)=>x+y,0) || 1;
   const D = A.reduce((b,p) => (b == null || sec[p] > sec[b]) ? p : b, null);
   d.dom = (D != null && sec[D]/tot >= P.dom_share) ? D : null;
@@ -1278,15 +1278,16 @@ const PROFILES = {
   greedy:    {label:"Spéculateur", hunt:0.1, w:[0.7,1.6,0.6,0.3,0.4,0.2], aggr:1.4, spread:0.6, research:0.3, equip:0.5, risk:-4, sites:{"CASINO":8,"CORPORATE TOWERS":7,"ARENA":6,"OFFICES":4,"MASS MEDIA STATION":5}},
   raider:    {label:"Pillard", hunt:1.0, w:[1.6,0.6,0.6,0.2,0.2,0.3], aggr:0.7, spread:0.7, research:0.2, equip:1.0, sites:{"FACTORY":6,"HOSPITAL":6,"CASINO":4,"GYM":4,"TEMPLE":3}},
   economist: {label:"Comptable", hunt:0.1, w:[0.5,1.8,0.6,0.3,0.3,0.2], aggr:1.6, spread:0.6, research:0.2, equip:0.4, sites:{"CASINO":8,"CORPORATE TOWERS":7,"ARENA":6,"OFFICES":4,"MASS MEDIA STATION":5,"HOSPITAL":3}},
-  scientist: {label:"Technocrate", hunt:0.2, w:[0.6,0.8,0.5,1.6,0.3,0.2], aggr:1.3, spread:0.5, research:1.0, equip:1.0, sites:{"RESEARCH LAB":9,"SCIENCE CENTER":7,"FACTORY":5,"CASINO":4,"HOSPITAL":3}},
+  scientist: {label:"Technocrate", techPref:true, hunt:0.2, w:[0.6,0.8,0.5,1.6,0.3,0.2], aggr:1.3, spread:0.5, research:1.0, equip:1.0, sites:{"RESEARCH LAB":9,"SCIENCE CENTER":7,"FACTORY":5,"CASINO":4,"HOSPITAL":3}},
   stealth:   {label:"Ombre", hunt:0.4, w:[0.6,0.8,0.6,0.3,1.6,0.2], aggr:1.1, spread:0.6, research:0.4, equip:0.5, sites:{"BACK ALLEY NETWORK":8,"CASINO":5,"HOUSING":4,"BAR/DANCE CLUB":4,"HOSPITAL":3}},
   balanced:  {label:"Opportuniste", hunt:0.3, w:[1.0,1.0,0.6,0.5,0.4,0.3], aggr:1.0, spread:0.6, research:0.5, equip:0.8, sites:{"CASINO":6,"HOSPITAL":5,"FACTORY":4,"TEMPLE":4,"CORPORATE TOWERS":5,"RESEARCH LAB":4}},
+  conqueror: {label:"Conquérant", hunt:0.4, w:[1.2,0.9,0.7,1.0,0.2,0.3], aggr:0.7, spread:0.6, research:0.8, equip:0.8, techPref:true, sites:{"RESEARCH LAB":10,"SCIENCE CENTER":8,"FACTORY":5,"CASINO":4,"HOSPITAL":3}},
   turtle:    {label:"Retranché", hunt:0.05, w:[0.8,1.0,0.5,0.3,0.4,1.2], aggr:1.5, spread:0.35, research:0.3, equip:0.8, sites:{"HOSPITAL":9,"TEMPLE":8,"CLINIC":5,"CASINO":5,"CONDOS":4,"CORPORATE TOWERS":4}},
 };
 
 const AI = {
   decide(G, p){
-    const pf = PROFILES[(G.prof && G.prof[p]) || "balanced"];
+    let pf = PROFILES[(G.prof && G.prof[p]) || "balanced"];
     const diff = G.diff;
     const noise = [0.35, 0.15, 0, 0][diff] || 0;
     const aggrMul = diff === 3 ? 0.85 : 1;
@@ -1316,8 +1317,17 @@ const AI = {
     let rtot = 0, infc = {}, resc = {};
     const cand = mine.filter(g => !g.isNew && g.force >= 6).sort((a,b) => (b.force+2*stat(G,b,"ctr")) - (a.force+2*stat(G,a,"ctr")));
     const kk = Math.max(mine.length >= 3 ? 1 : 0, Math.floor(cand.length * pf.spread * 0.5));
-    const explorers = new Set(cand.slice(0,kk).map(g => g.id));
-    const rcap = 1 + Math.floor(mine.length * pf.research * (faction(G,p)?.research ?? 1) * 0.3);
+    const rushOn = !!pf.rush && G.turn > 12 && mine.length >= 8;
+    if (rushOn) pf = Object.assign({}, pf, {hunt:0.6, spread:0.8, equip:0.9});
+    const domin = mysec.length >= 8 && mysec.length >= 1.25*Math.max(1,...G.sec.reduce((m,s) => { if (s.owner !== null && s.owner !== p) m[s.owner] = (m[s.owner]||0)+1; return m; }, []).filter(x => x)) ;
+    const explorers = new Set(cand.slice(0,kk + (rushOn ? 2 : 0) + (domin ? 2 : 0)).map(g => g.id));
+    let rushers = new Set(), lab = null;
+    if (rushOn){
+      lab = mysec.filter(s => s.sites.some((n,i) => s.active[i] && (SITES[n].res||0) >= 2)).sort((x,y) => siteSum(G,y,"res") - siteSum(G,x,"res"))[0] || null;
+      if (lab) rushers = new Set(mine.filter(g => !g.isNew && stat(G,g,"res") > 0).sort((x,y) => stat(G,y,"res") - stat(G,x,"res")).slice(0, G.turn > 20 ? 2 : 1).map(g => g.id));
+    }
+    let rcap = 1 + Math.floor(mine.length * pf.research * (faction(G,p)?.research ?? 1) * 0.3);
+    rcap = G.turn <= 15 ? Math.min(rcap, 1) : Math.min(rcap, Math.max(2, Math.floor(mine.length*0.25)));
     for (const g of mine){
       if (g.isNew) continue;
       if (noise && G.r() < noise){ orders[g.id] = ["hide"]; continue; }
@@ -1325,6 +1335,11 @@ const AI = {
       const enemies = here(G,loc).filter(e => e.owner !== p && visible(G,e,p) && atWar(G,p,e.owner));
       const allies = here(G,loc).filter(a => a.owner === p);
       let o = null;
+      if (rushers.has(g.id) && !enemies.length){
+        if (g.loc === lab.loc){ const it = AI.pickResearch(G,g,p); if (it) o = ["research", it]; }
+        else o = ["move", AI.stepToward(loc,lab.loc,moveRange(g))];
+        if (o){ orders[g.id] = o; continue; }
+      }
       if (enemies.length && s.cops === 0){
         let bt = null, bvv = -9;
         for (const e of enemies){
@@ -1332,7 +1347,7 @@ const AI = {
           const v = (md+0.1)/(th+0.1) + (e.kind === "HOLLOW HANDS" ? 1 : 0);
           if (v > bvv){ bt = e; bvv = v; }
         }
-        if (bvv >= pf.aggr*aggrMul && g.force >= 4) o = ["attack", bt.id];
+        if (bvv >= pf.aggr*aggrMul*(domin ? 0.7 : 1) && g.force >= 4) o = ["attack", bt.id];
         else if (g.force < 5 && s.owner === p && healAmount(G,g) >= 3) o = ["heal"];
         else if (bvv < 0.5){
           const near = mysec.filter(t => t.loc !== loc && cheb(loc,t.loc) <= 2);
@@ -1401,7 +1416,8 @@ const AI = {
     const res = g.res * (g.tec >= 5 ? 1 : 0.4);
     const stl = g.stl*0.6 + (g.det-7)*0.2;
     const raw = wf*fight/4 + we*eco/2.5 + wc*ctr/2 + wr*res/2 + ws*stl/4 + wh*g.hel/3;
-    return raw - (g.hir + 8*g.upk)/14;
+    let bonusT = 0; if (pf.techPref && turn > 12) bonusT = (g.tec-6)*0.35;
+    return raw + bonusT - (g.hir + 8*g.upk)/14;
   },
   stepToward(a,b,r){ r = r||1; if (a===b) return a; let best=a, bd=TOPO.dist[a][b]; for (let n=0;n<TOPO.adj.length;n++) if (TOPO.dist[a][n] <= r && TOPO.dist[n][b] < bd){ bd = TOPO.dist[n][b]; best = n; } return best; },
   stepToward1(a,b){ if (a===b) return a; let best=a, bd=1e9; for (const n of TOPO.adj[a]) if (TOPO.dist[n][b] < bd){ bd = TOPO.dist[n][b]; best = n; } return best; },
@@ -1439,7 +1455,7 @@ const AI = {
       const d = ITEMS[it];
       if (G.researched[p].has(it) || !canResearch(G,g,it)) continue;
       const left = d.rc - (G.rprog[p][it]||0);
-      const val = (d.com + d.def + d.hel*0.8 + d.res*0.6 + d.stl*0.1 + d.inf*0.4 + d.cha*0.4)/Math.pow(Math.max(1,d.cos),0.5);
+      const val = (d.com + d.def + d.hel*0.8 + d.res*0.6 + d.stl*0.1 + d.inf*0.4 + d.cha*0.4 + (d.mov||0)*3 + (d.dbl ? 4 : 0))/Math.pow(Math.max(1,d.cos),0.5);
       const v = val/(1+Math.max(0,left)*0.3);
       if (v > bvv){ best = it; bvv = v; }
     }
@@ -1523,7 +1539,10 @@ const DIPAI = {
       }
     }
     // déclaration de guerre
-    if (warList(G,p).length < P.war_max && G.r() < 0.12*pf.aggr*(G.turn > 12 ? 1.5 : 0.6)*P.war_rate){
+    const dominant = me >= 8 && A.every(q => me >= 1.25*sec(q));
+    const rushOn = !!pf.rush && G.turn > 12 && gangCount(G,p) >= 8;
+    const wmax = P.war_max + (dominant ? 1 : 0);
+    if (warList(G,p).length < wmax && G.r() < (dominant ? 0.5 : 0.12*pf.aggr*(G.turn > 12 ? 1.5 : 0.6))*P.war_rate){
       let best = null, bs = 2.0;
       for (const q of A){
         const r = d.rel[p][q]; if (r === "war" || r === "vassal") continue;
@@ -1531,6 +1550,7 @@ const DIPAI = {
         let s = (hasCb(G,p,q) ? 2.2 : 0) - d.compat[p][q]*0.35 + Math.min(c,4)*0.35 + (me+1)/(sec(q)+1)*0.4 - (sec(q)/(me+1))*0.3;
         if (d.dom === q && d.dom !== p && sec(p) >= sec(q)*P.coal_mid) s += 1.8;
         if (G.target?.[p] === q) s += 2;
+        if (dominant) s += 1.5 - Math.min(2, sec(q)/Math.max(1,me)*3); // écraser le plus faible d'abord
         s += clampN((G.cash[q]-G.cash[p])/60, -0.5, 1.2)*(0.5+tr.greed); // les riches pacifiques attirent les convoitises
         if (r === "ally") s = tr.treach > 0.5 && G.r() < 0.1 ? s - 1 : -9;
         s += (G.r()-0.5)*0.8;
@@ -1748,7 +1768,7 @@ function orderLabel(o){
   if (t==="research") return "Recherche : "+o[1];
   if (t==="equip") return "Équiper : "+o[1];
   if (t==="op") return "Opération : "+(OP_KINDS[o[1]]?.name||o[1])+(o[2]&&G.gangs[o[2]]?" → "+nm(G.gangs[o[2]].kind):"");
-  if (t==="investigate") return o[1]===me() ? "Contre-espionnage (hors carte)" : "Enquête sur "+G.names[o[1]]+" (hors carte)";
+  if (t==="investigate") return o[1]===me() ? "ICE (hors carte)" : "Traque sur "+G.names[o[1]]+" (hors carte)";
   return {chaos:"Semer le chaos",heal:"Se soigner",hide:"Se cacher",snitch:"Dénoncer (tolérance −3)"}[t]||t;
 }
 function inflabel(g, i){ const s = G.sec[g.loc]; return s.sites[i]; }
@@ -1908,11 +1928,11 @@ function clickCell(loc){
   UI.sel = loc; UI.gsel = null; render();
 }
 
-const TABTIP = {dip:"Diplomatie : guerres, alliances, tributs, ventes de territoires, dossiers d'enquête.",sector:"Détails du secteur sélectionné : sites, chaos, contrôle, vos gangs et adversaires.",gangs:"Liste de tous vos gangs avec leur ordre en cours.",arsenal:"Objets : recherchés, coûts et effets.",tree:"Arbre de recherche : filières d'objets par niveau de technologie.",rank:"Classement des overlords et progression vers la victoire.",log:"Journal des événements des tours passés.",help:"Règles du jeu."};
+const TABTIP = {dip:"Diplomatie : guerres, pactes, taxe de protections, ventes de territoires, dossiers d'enquête.",sector:"Détails du secteur sélectionné : sites, chaos, contrôle, vos gangs et adversaires.",gangs:"Liste de tous vos gangs avec leur ordre en cours.",arsenal:"Objets : recherchés, coûts et effets.",tree:"Arbre de recherche : filières d'objets par niveau de technologie.",rank:"Classement des overlords et progression vers la victoire.",log:"Journal des événements des tours passés.",help:"Règles du jeu."};
 const TABIC = {sector:"tab_sector",gangs:"tab_gangs",arsenal:"tab_arsenal",tree:"tab_research",dip:"tab_diplomacy",rank:"tab_ranking",log:"tab_log",help:"tab_rules"};
 function sideHTML(){
   const idleN = myGangs().filter(g => !g.isNew && !UI.pend.gangs[g.id]).length;
-  const T = [["sector","Secteur"],["gangs","Gangs"+(idleN?` (${idleN})`:"")],["arsenal","Arsenal"],["tree","Recherche"],["dip","Diplomatie"+(dipPending()?` (${dipPending()})`:"")],["rank","Classement"],["log","Journal"],["help","Règles"]];
+  const T = [["sector","Secteur"],["gangs","Gangs"+(idleN?` (${idleN})`:"")],["arsenal","Arsenal"],["tree","Recherche"],["dip","Back-channels"+(dipPending()?` (${dipPending()})`:"")],["rank","Classement"],["log","Journal"],["help","Règles"]];
   let body = "";
   if (UI.tab==="sector") body = sectorHTML();
   else if (UI.tab==="gangs") body = gangsHTML();
@@ -2113,7 +2133,7 @@ function orderPanel(g){
   h += `<button title="${esc(TIP.cancel)}" onclick="setOrder(${g.id}, null)" ${o?"":"disabled"}>${ic("action_cancel",20)} Annuler l'ordre</button>`;
   h += `</div>`;
   { const canOp = stat(G,g,"stl") >= G.P.op_min_stl;
-    h += `<div class="dim" style="margin-top:4px">Clandestin${canOp?"":` (furtivité ${stat(G,g,"stl")} < ${G.P.op_min_stl} : opérations impossibles)`}</div><div class="order-actions">`;
+    h += `<div class="dim" style="margin-top:4px">Black ops${canOp?"":` (furtivité ${stat(G,g,"stl")} < ${G.P.op_min_stl} : opérations impossibles)`}</div><div class="order-actions">`;
     if (canOp){
       const foes = here(G,g.loc).filter(x => x.owner !== p);
       for (const k of Object.keys(OP_KINDS)){
@@ -2123,11 +2143,11 @@ function orderPanel(g){
         const tgt = k==="kill" ? (UI.killT && G.gangs[UI.killT] && G.gangs[UI.killT].loc===g.loc ? UI.killT : foes.sort((a,b)=>(b.lvl||1)-(a.lvl||1))[0]?.id) : null;
         h += `<button ${why?"disabled":""} class="${o&&o[0]==="op"&&o[1]===k?"on":""}" title="${esc(K.desc+" · coût ¤"+G.P.op_cost[k]+(K.once?" · usage unique":"")+(why?" · "+why:""))}" onclick='setOrder(${g.id}, ${JSON.stringify(k==="kill"?["op",k,tgt]:["op",k])})'>${K.name} ¤${G.P.op_cost[k]}</button>`;
       }
-      if (here(G,g.loc).some(x => x.owner !== p)) h += `<select title="Cible de l'assassinat" onchange="UI.killT=+this.value">${here(G,g.loc).filter(x=>x.owner!==p).map(x=>`<option value="${x.id}" ${UI.killT===x.id?"selected":""}>${nm(x.kind)} (${G.names[x.owner]})</option>`).join("")}</select>`;
+      if (here(G,g.loc).some(x => x.owner !== p)) h += `<select title="Cible de l'flatline" onchange="UI.killT=+this.value">${here(G,g.loc).filter(x=>x.owner!==p).map(x=>`<option value="${x.id}" ${UI.killT===x.id?"selected":""}>${nm(x.kind)} (${G.names[x.owner]})</option>`).join("")}</select>`;
     }
     if (stat(G,g,"det") > 0){
-      h += `<button class="${o&&o[0]==="investigate"&&o[1]===p?"on":""}" title="L'unité quitte la carte et parcourt votre territoire : révèle les unités furtives adverses et gêne leurs opérations." onclick='setOrder(${g.id}, ["investigate",${p}])'>Contre-espionnage</button>`;
-      h += `<select title="Enquêter sur un overlord (hors carte, remonte les faits récents)" onchange="if(this.value!=='')setOrder(${g.id},['investigate',+this.value])"><option value="">Enquêter sur…</option>${[...Array(G.n).keys()].filter(q=>q!==p&&G.alive[q]).map(q=>`<option value="${q}" ${o&&o[0]==="investigate"&&o[1]===q?"selected":""}>${esc(G.names[q])}</option>`).join("")}</select>`;
+      h += `<button class="${o&&o[0]==="investigate"&&o[1]===p?"on":""}" title="L'unité quitte la carte et parcourt votre territoire : révèle les unités furtives adverses et gêne leurs opérations." onclick='setOrder(${g.id}, ["investigate",${p}])'>ICE</button>`;
+      h += `<select title="Traquer sur un overlord (hors carte, remonte les faits récents)" onchange="if(this.value!=='')setOrder(${g.id},['investigate',+this.value])"><option value="">Traque…</option>${[...Array(G.n).keys()].filter(q=>q!==p&&G.alive[q]).map(q=>`<option value="${q}" ${o&&o[0]==="investigate"&&o[1]===q?"selected":""}>${esc(G.names[q])}</option>`).join("")}</select>`;
     }
     h += `</div>`; }
   // influence
@@ -2207,33 +2227,33 @@ function rankHTML(){
   return h;
 }
 function dipPending(){ try{ return G.dip ? G.dip.inbox.filter(o => o.to===me()).length : 0; }catch(e){ return 0; } }
-const LVL_FR = ["indices","faisceau","preuve"];
+const LVL_FR = ["fragment","corrélation","source vérifiée"];
 function dipHTML(){
   if (!G.dip) return '<div class="dim">Diplomatie indisponible sur cette sauvegarde.</div>';
   const p = me(), d = G.dip, A = [...Array(G.n).keys()];
   let h = `<div class="scroll">`;
-  h += `<div class="dgrid"><div class="h">Compat.</div>${A.map(q=>`<div class="h" style="color:${OC[q]}">${esc((G.names[q]||"").split(" ").pop().slice(0,6))}</div>`).join("")}`;
+  h += `<div class="dgrid"><div class="h">Affinité</div>${A.map(q=>`<div class="h" style="color:${OC[q]}">${esc((G.names[q]||"").split(" ").pop().slice(0,6))}</div>`).join("")}`;
   for (const a of A){ h += `<div class="h" style="color:${OC[a]}">${esc((G.names[a]||"").split(" ").pop().slice(0,7))}</div>`;
     for (const b of A){ if (a===b || !G.alive[a] || !G.alive[b]){ h += `<div>·</div>`; continue; } const c = d.compat[a][b], r = d.rel[a][b];
       h += `<div title="${esc(G.names[a]+" → "+G.names[b]+" : "+REL_FR[r])}" class="${r==="war"?"dbad":r==="ally"?"dgood":""}" style="${r==="vassal"?"color:#b6a6d6":""}">${c>0?"+":""}${c.toFixed(0)}</div>`; } }
-  h += `</div><div class="dim" style="font-size:11px">Ligne = ce que pense l'overlord de la colonne. Rouge guerre · vert alliance · violet vassalité.${d.dom!=null?` Dominant : <b style="color:${OC[d.dom]}">${esc(G.names[d.dom])}</b> (les moyens se liguent, les petits se soumettent).`:""}</div>`;
+  h += `</div><div class="dim" style="font-size:11px">Ligne = ce que pense l'overlord de la colonne. Rouge guerre · vert pacte · violet franchise.${d.dom!=null?` Hégémon : <b style="color:${OC[d.dom]}">${esc(G.names[d.dom])}</b> (les moyens se liguent, les petits se soumettent).`:""}</div>`;
   const inbox = d.inbox.filter(o => o.to===p);
   if (inbox.length) h += `<h3>Propositions reçues</h3>` + inbox.map(o => `<div class="dpanel"><span style="color:${OC[o.from]}">${esc(offerText(G,o))}</span> <span class="dim">(expire T${o.until})</span><br><button class="hot" onclick="dipDo('reply',${o.id},true)">Accepter</button> <button onclick="dipDo('reply',${o.id},false)">Refuser</button></div>`).join("");
   h += `<h3>Rivaux</h3>`;
   for (const q of A) if (q!==p){
     const r = d.rel[p][q], dead = !G.alive[q];
-    h += `<div class="dpanel" style="${dead?"opacity:.4":""}"><div class="row" style="justify-content:space-between"><span><b style="color:${OC[q]}">${esc(G.names[q])}</b> <span class="${r==="war"?"dbad":r==="ally"?"dgood":"dim"}">${dead?"éliminé":REL_FR[r]}</span>${d.master[q]===p?" · votre vassal":d.master[p]===q?" · votre suzerain":""}</span><span class="dim">${sectorCount(G,q)} sect. · compat ${d.compat[q][p].toFixed(1)} · rép. ${d.rep[q].toFixed(1)}${hasCbUI(p,q)?" · <span class='dgood'>motif de guerre</span>":""}</span></div>`;
-    if (!dead) h += `<div class="order-actions" style="margin-top:3px">` + [["peace","Paix",r==="war"],["ally","Alliance",r==="peace"],["vassal","Se soumettre",r==="peace"||r==="war"],["demandvassal","Exiger soumission",r!=="ally"&&r!=="vassal"],["war","Guerre",r!=="war"]].filter(x=>x[2]).map(x => `<button onclick="dipDo('${x[0]==="war"?"war":"p"}',${q},'${x[0]}')">${x[1]}</button>`).join("") + (d.master[q]===p?`<button onclick="dipDo('p',${q},'integrate')">Intégrer</button>`:"") + `</div>`;
+    h += `<div class="dpanel" style="${dead?"opacity:.4":""}"><div class="row" style="justify-content:space-between"><span><b style="color:${OC[q]}">${esc(G.names[q])}</b> <span class="${r==="war"?"dbad":r==="ally"?"dgood":"dim"}">${dead?"éliminé":REL_FR[r]}</span>${d.master[q]===p?" · votre franchisé":d.master[p]===q?" · votre franchiseur":""}</span><span class="dim">${sectorCount(G,q)} sect. · affinité ${d.compat[q][p].toFixed(1)} · street cred ${d.rep[q].toFixed(1)}${hasCbUI(p,q)?" · <span class='dgood'>grief</span>":""}</span></div>`;
+    if (!dead) h += `<div class="order-actions" style="margin-top:3px">` + [["peace","Paix",r==="war"],["ally","Pacte",r==="peace"],["vassal","Passer sous franchise",r==="peace"||r==="war"],["demandvassal","Imposer une franchise",r!=="ally"&&r!=="vassal"],["war","Guerre",r!=="war"]].filter(x=>x[2]).map(x => `<button onclick="dipDo('${x[0]==="war"?"war":"p"}',${q},'${x[0]}')">${x[1]}</button>`).join("") + (d.master[q]===p?`<button onclick="dipDo('p',${q},'integrate')">Fusion-acquisition</button>`:"") + `</div>`;
     h += `</div>`;
   }
   h += `<h3>Négocier</h3><div class="dpanel"><div class="row">Avec <select id="dn_q">${A.filter(q=>q!==p&&G.alive[q]).map(q=>`<option value="${q}">${esc(G.names[q])}</option>`).join("")}</select>
-    <select id="dn_k"><option value="tribute">Offrir un tribut</option><option value="extort">Exiger un tribut</option><option value="sell">Vendre un secteur</option><option value="buy">Acheter un secteur</option><option value="joint">Guerre commune contre…</option></select></div>
+    <select id="dn_k"><option value="tribute">Offrir un taxe de protection</option><option value="extort">Exiger un taxe de protection</option><option value="sell">Céder un secteur</option><option value="buy">Acheter un secteur</option><option value="joint">Contrat conjoint contre…</option></select></div>
     <div class="row" style="margin-top:3px">Montant <input id="dn_a" type="number" min="1" value="3"> ¤ · Durée <input id="dn_t" type="number" min="1" value="8"> tours<br>Secteur <input id="dn_l" placeholder="ex. D5" size="4"> · Cible <select id="dn_g">${A.filter(q=>q!==p).map(q=>`<option value="${q}">${esc(G.names[q])}</option>`).join("")}</select></div>
     <p><button class="hot" onclick="dipNegotiate()">Proposer</button> <span id="dn_msg" class="amb">${esc(UI.dmsg||"")}</span></p></div>`;
   const dos = d.dossiers[p];
-  h += `<h3>Dossiers (${dos.length})</h3>` + (dos.length ? dos.map(e => { const f = d.facts.find(x => x.id === e.fid); if (!f) return ""; const sus = suspects(G,p,e);
+  h += `<h3>Dossiers noirs (${dos.length})</h3>` + (dos.length ? dos.map(e => { const f = d.facts.find(x => x.id === e.fid); if (!f) return ""; const sus = suspects(G,p,e);
     return `<div class="dpanel"><b>${esc(OP_KINDS[f.kind].name)}</b> en ${sid(f.loc)} contre <span style="color:${OC[f.victim]}">${esc(G.names[f.victim])}</span> · T${f.t} · <span class="${e.level>=2?"dgood":"amb"}">${LVL_FR[e.level]}</span><br>Suspect(s) : ${sus.map(q=>`<span style="color:${OC[q]}">${esc(G.names[q])}</span>`).join(", ")}<br>
-    <div class="order-actions" style="margin-top:3px"><button onclick="dipDo('d',${e.did},'reveal')">Révéler</button>${e.level>=1&&f.author!==p?`<button onclick="dipDo('d',${e.did},'ransom')">Rançon</button>`:""}<select id="ds_${e.did}">${A.filter(q=>q!==p&&G.alive[q]).map(q=>`<option value="${q}">${esc(G.names[q])}</option>`).join("")}</select><input id="dp_${e.did}" type="number" min="1" value="${Math.max(2,sevOf(f.kind)*(e.level+1)*2)}"><button onclick="dipDo('d',${e.did},'sell')">Vendre</button><button onclick="dipDo('d',${e.did},'share')">Partager (allié)</button><button onclick="dipDo('d',${e.did},'bury')">Enterrer</button></div></div>`; }).join("") : '<div class="dim">Aucun dossier. Envoyez des unités enquêter (ordre « Enquêter sur… »).</div>');
+    <div class="order-actions" style="margin-top:3px"><button onclick="dipDo('d',${e.did},'reveal')">Leak</button>${e.level>=1&&f.author!==p?`<button onclick="dipDo('d',${e.did},'ransom')">Shakedown</button>`:""}<select id="ds_${e.did}">${A.filter(q=>q!==p&&G.alive[q]).map(q=>`<option value="${q}">${esc(G.names[q])}</option>`).join("")}</select><input id="dp_${e.did}" type="number" min="1" value="${Math.max(2,sevOf(f.kind)*(e.level+1)*2)}"><button onclick="dipDo('d',${e.did},'sell')">Revendre</button><button onclick="dipDo('d',${e.did},'share')">Canal sûr (allié)</button><button onclick="dipDo('d',${e.did},'bury')">Purge</button></div></div>`; }).join("") : '<div class="dim">Aucun dossier. Envoyez des unités traquer (ordre « Traque… »).</div>');
   return h + `</div>`;
 }
 function hasCbUI(p,q){ return G.dip && G.dip.cb[p][q] >= G.turn; }
@@ -2265,8 +2285,8 @@ function logHTML(){
 function helpHTML(){
   return `<div class="help scroll"><p><b class="ph">Boucle d'un tour.</b> Vous donnez des ordres à vos gangs, recrutez un des 3 gangs proposés, puis FIN DE TOUR : les IA jouent, tout se résout, vous lisez le rapport.</p>
   <p><b class="ph">Ordre de résolution :</b> recrutement → entretien → pots-de-vin → déplacements/cachettes → combats → contrôle → influence → recherche → soin → chaos/descentes → police → revenus → faillite → victoire. Un gang recruté ce tour n'agit pas.</p>
-  <p><b class="ph">Diplomatie.</b> Attaquer une unité ou prendre un secteur d'un overlord en paix déclenche la guerre et lui donne un motif légitime ; trahir un allié ou reprendre un secteur qu'on vient de vendre coûte réputation et compatibilité. On peut proposer paix, alliance, vassalité (tribut automatique de 20 % des revenus, intégration possible), tribut, vente et achat de secteurs, guerre commune. Le dominant attire la méfiance des moyens (qui se liguent) et l'allégeance des petits.</p>
-  <p><b class="ph">Clandestin.</b> Un gang assez furtif peut saboter (revenus et recherche −50 % 5 tours), soulever un secteur (il redevient neutre), voler une technologie ou assassiner une unité (usage unique). Résultat : réussite discrète, réussite repérée (auteur identifié, motif de guerre), échec (agent récupéré ou capturé) ou échec critique (agent détruit, preuves). Un avertissement vous prévient si l'agent se croit repéré. « Enquêter » retire l'unité de la carte et remonte les faits récents en dossier (indices, faisceau, preuve) : à révéler, monnayer, vendre, partager ou enterrer. « Contre-espionnage » révèle les furtifs adverses sur votre territoire.</p>
+  <p><b class="ph">Diplomatie.</b> Attaquer une unité ou prendre un secteur d'un overlord en paix déclenche la guerre et lui donne un grief légitime ; trahir un allié ou reprendre un secteur qu'on vient de vendre coûte réputation et compatibilité. On peut proposer paix, pacte, franchise (taxe de protection automatique de 20 % des revenus, intégration possible), taxe de protection, vente et achat de secteurs, contrat conjoint. Le hégémon attire la méfiance des moyens (qui se liguent) et l'allégeance des petits.</p>
+  <p><b class="ph">Black ops.</b> Un gang assez furtif peut saboter (revenus et recherche −50 % 5 tours), lancer un coup de force (le secteur redevient neutre), voler une technologie ou flatliner une unité (usage unique). Résultat : réussite discrète, réussite repérée (auteur identifié, grief), échec (agent récupéré ou capturé) ou échec critique (agent détruit, preuves). Un avertissement vous prévient si l'agent se croit repéré. « Traque » retire l'unité de la carte et remonte les faits récents en dossier (indices, faisceau, preuve) : à révéler, monnayer, vendre, partager ou enterrer. « ICE » révèle les furtifs adverses sur votre territoire.</p>
   <p><b class="ph">Dés.</b> Chaque dé réussit 1 fois sur 3. Combat : (Combat + arme + Force du gang − Défense adverse) dés, chaque succès retire 1 point de Force. Un gang attaqué qui n'attaquait pas riposte une fois.</p>
   <ul><li><b>Cartes</b> : pentagonale (pavage de Cairo, 5 voisins) ou carrée (8 voisins). Un déplacement = un secteur voisin.</li>
   <li><b>Contrôler</b> : prend un secteur neutre ou rival (attaque A² contre défense : 8 neutre / 6 tenu + 1,5× gangs présents + 2× soutien).</li>
