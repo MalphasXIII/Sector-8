@@ -2,6 +2,9 @@
 
 ## Décembre 2026
 
+- Anti-abus : plancher du prix d'équipement (plus de pompe à cash achat/revente avec les usines), ordres et propositions diplomatiques validés, extorsion plafonnée à 25 % des revenus et unique par couple, objet remplacé lors d'un don revendu. Nouveaux tests : `exploits.test.js` (fuzz d'actions) et `browser_monkey.py` (clics aléatoires).
+- IA : correction du blocage introduit par le plafond « 1 gang par secteur ». Les six overlords restaient à 1 secteur et 1 gang ; l'IA sort maintenant son gang pour s'étendre.
+- Refactorisation : `ui.html` découpé en modules (`game/ui/`), fonctions mortes supprimées, README mis à jour.
 - Vague 2 des assets (134) intégrée : icônes de diplomatie, d'événements, de jauges et d'interface ; marqueurs d'ordres sur la carte ; vignettes du rapport de tour ; illustration de victoire par mode et écran de défaite ; fond de création ; curseurs contextuels ; favicon. Chrome 9-slice, cadres de niveau, anneaux et bordures de faction, états de site et effets sont dans l'atlas mais pas encore utilisés.
 - Plafond de recrutement : un gang par secteur contrôlé. Sur 150 parties IA, plus aucun profil ne dépasse 17 % de victoires (Turtle passait de 31 % à 15 %).
 - Corruption à coût croissant selon les pots-de-vin déjà versés dans le secteur.

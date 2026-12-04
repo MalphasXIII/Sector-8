@@ -638,7 +638,6 @@ function atkInfo(G, g){
 }
 function moveRange(g){ let m = 1; for (const it of g.items) m = Math.max(m, ITEMS[it].mov||1); return m; }
 function dblAtk(g){ return g.items.some(it => ITEMS[it].dbl); }
-function weapon(g){ return g.items.find(it => ITEMS[it].typ <= 2); }
 function atk(G, g){ return atkInfo(G,g).val; }
 // pot-de-vin : plus un secteur est déjà arrosé, plus c'est cher, et l'effet s'érode plus vite
 const bribeCost = (G,s) => G.P.bribe_cost + Math.floor((s.bribe||0) / (G.P.bribe_step||3));
@@ -2201,14 +2200,6 @@ function statGrid(v, atq, lab){
 }
 function baseVals(k){ const g = GANGS[k], o = {}; for (const [s] of SG) o[s] = g[s]; return o; }
 function totVals(g){ const o = {}; for (const [s] of SG) o[s] = s==="tec" ? GANGS[g.kind].tec : stat(G,g,s); return o; }
-function statLine(k, items){
-  const g = GANGS[k], out = [];
-  for (const s of ["com","def","stl","det","cha","ctr","hel","inf","res"]) if (g[s]) out.push(`${STAT_FR[s]} <b>${g[s]}</b>`);
-  const a = Math.max(g.str+g.fig, g.mar);
-  if (g.str||g.fig||g.mar) out.push(`Mêlée <b>${a}</b>`);
-  if (g.bla) out.push(`Lame <b>+${g.bla}</b>`); if (g.ran) out.push(`Tir <b>${g.ran}</b>`);
-  return out.join(" · ");
-}
 
 // ---------- état de partie ----------
 function startGame(opt){
@@ -2302,7 +2293,6 @@ function orderLabel(o){
   if (t==="investigate") return o[1]===me() ? "ICE (hors carte)" : "Traque sur "+G.names[o[1]]+" (hors carte)";
   return {chaos:"Semer le chaos",heal:"Se soigner",hide:"Se cacher",snitch:"Dénoncer (tolérance −3)"}[t]||t;
 }
-function inflabel(g, i){ const s = G.sec[g.loc]; return s.sites[i]; }
 
 // ---------- prévisions ----------
 function binomTail(N, p, k){ // P(X > k)

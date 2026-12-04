@@ -2,7 +2,8 @@
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 python3 - <<'P'
-t=open('ui.html').read()
+from pathlib import Path
+t=''.join(Path('ui',n).read_text() for n in Path('ui/ORDER').read_text().split())   # modules de l'interface, dans l'ordre de ORDER
 d=open('data.min.json').read()
 import base64
 import json

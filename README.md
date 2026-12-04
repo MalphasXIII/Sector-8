@@ -39,11 +39,29 @@ La partie est sauvegardée automatiquement dans le navigateur.
 
 ## Développement
 
-Sources dans `game/` ; `bash game/build.sh` assemble `game/index.html`. Tests : `node --test tests/*.test.js`. Simulations d'équilibrage : `node tools/balance-lab.js --games 24 --seed 8000 --modes dom,greed`.
+`bash game/build.sh` assemble `game/index.html`, le fichier unique jouable hors ligne.
 
----
+**Structure de `game/`**
 
-- `game/` : sources du jeu. `bash build.sh` assemble `index.html` (fichier unique jouable hors ligne).
+| Élément | Rôle |
+|---|---|
+| `engine.js` | règles : carte, tours, combats, économie, équipement, victoire |
+| `diplo.js` | diplomatie, dossiers, black ops, contrats |
+| `ai.js` | profils et décisions des IA |
+| `bios.js`, `tips.js` | biographies des gangs, conseils du jeu |
+| `data.min.json`, `names.json` | gangs, objets, sites |
+| `ui/` | interface, assemblée dans l'ordre de `ui/ORDER` : `page.*.html` (squelette), `style/*.css`, `js/*.js` (cœur et widgets, état et sauvegarde, ordres, prévisions, coque et HUD, carte, panneaux, onglets, déroulement du tour, recherche, conseils, rapport) |
+| `assets.js` | images en base64 (généré par `tools/build_atlas.py`) |
+
+**Tests**
+
+- `node --test tests/*.test.js` : moteur, diplomatie, IA, rythme, abus (`exploits.test.js` : pompes à cash, ordres mal formés, fuzz d'actions) ;
+- `SECTOR_CHROMIUM=<chrome> python3 tests/browser_smoke.py` : parcours complet de l'interface ;
+- `SECTOR_CHROMIUM=<chrome> python3 tests/browser_monkey.py` : clics aléatoires, invariants vérifiés à chaque pas (`MONKEY_STEPS` pour la durée) ;
+- `node tools/balance-lab.js --games 24 --seed 8000 --modes dom,greed` : simulations d'équilibrage entre IA.
+
+**Règles anti-abus** : prix d'équipement plancher à 60 % du prix de base (revente à 50 %), ordres et propositions diplomatiques validés dans le moteur, extorsion limitée à 25 % des revenus de la cible et unique par couple.
+
 - `catalog/` : catalogue JSON des assets graphiques (`data/`) et scripts qui le génèrent (`src/`).
 - `assets/` : images finales réduites (64/128/256). `assets/raw/` : originaux 1024, ignorés par Git.
 

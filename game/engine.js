@@ -277,7 +277,6 @@ function atkInfo(G, g){
 }
 function moveRange(g){ let m = 1; for (const it of g.items) m = Math.max(m, ITEMS[it].mov||1); return m; }
 function dblAtk(g){ return g.items.some(it => ITEMS[it].dbl); }
-function weapon(g){ return g.items.find(it => ITEMS[it].typ <= 2); }
 function atk(G, g){ return atkInfo(G,g).val; }
 // pot-de-vin : plus un secteur est déjà arrosé, plus c'est cher, et l'effet s'érode plus vite
 const bribeCost = (G,s) => G.P.bribe_cost + Math.floor((s.bribe||0) / (G.P.bribe_step||3));
