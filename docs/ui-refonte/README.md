@@ -44,6 +44,8 @@
 
 Génération identique à la v1 : Z-Image Turbo, rendu 1024 px (1024×576 pour les scènes), réduction `box`, quantification 16 couleurs, détourage `chroma_key #ff00ff` quand le fond est transparent. `batch_ui_v2.jsonl` contient une ligne par asset (`id`, `path`, `prompt`, `negative_prompt`, `width`, `height`, `final`, `priority`) : filtrer sur `priority` pour lancer d'abord les 73 prioritaires.
 
+Textures procédurales : `python3 tools/gen_procedural.py` produit directement brouillards, pluie, smog et grille de fond (5 assets, sans modèle d'image, tuilables garantis).
+
 Après génération : déposer les PNG dans `assets/originals/<path>`, puis `python3 tools/process_assets.py`. Textures et scènes (`transparent_background: false`) gardent leur fond. Les éléments `nine_slice: true` et `tiling` demandent un traitement au moment de l'intégration dans l'interface, pas à la génération.
 
 Régénérer le catalogue : `python3 catalog/src/build_ui_v2.py`.

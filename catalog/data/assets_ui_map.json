@@ -191,13 +191,9 @@
    "subcategory": "terrain",
    "description": "Remplace les « ?? » : secteur jamais vu. Rendu : an abstract flat pattern of dark digital static: tiny scattered square pixels of dark grey and dim cyan on a near-black field, faint horizontal scanlines, completely uniform density, no buildings, no streets, no vehicles, no map, no objects, no light beams.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art seamless tileable ground texture, top-down view, muted desaturated roofs and pavement, no brightly colored roofs, very few vehicles, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, low contrast so sprites stay readable on top, Subject: an abstract flat pattern of dark digital static: tiny scattered square pixels of dark grey and dim cyan on a near-black field, faint horizontal scanlines, completely uniform density, no buildings, no streets, no vehicles, no map, no objects, no light beams. Composition: seamless tile, edges wrap perfectly, uniform density, no central focal point, no border, no horizon. All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of consistent size, 1990s strategy game aesthetic modernized. Amber key light from the upper left with cold cyan fill light. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet. No text, no letters, no watermark, no signature.",
-    "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, spotlight cone, volumetric light, vignette, gradient background, skyline, city background, color swatches, rainbow colors, palette chart, grid of cells, perspective, horizon, single focal object, vignette, border",
-    "seed": null,
-    "model": "z-image-turbo",
+    "model": "procedural",
     "style_id": "chaos_dark_texture",
-    "render_width": 1024,
-    "render_height": 1024
+    "source": "tools/gen_procedural.py"
    },
    "output": {
     "width": 128,
@@ -227,13 +223,9 @@
    "subcategory": "terrain",
    "description": "Secteur connu mais sans vision actuelle (assombri). Rendu : an abstract flat pattern of dark blue-grey haze with very faint thin grid lines and sparse dim amber pixel specks, completely uniform density, no buildings, no streets, no vehicles, no objects, no light beams.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art seamless tileable ground texture, top-down view, muted desaturated roofs and pavement, no brightly colored roofs, very few vehicles, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, low contrast so sprites stay readable on top, Subject: an abstract flat pattern of dark blue-grey haze with very faint thin grid lines and sparse dim amber pixel specks, completely uniform density, no buildings, no streets, no vehicles, no objects, no light beams. Composition: seamless tile, edges wrap perfectly, uniform density, no central focal point, no border, no horizon. All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of consistent size, 1990s strategy game aesthetic modernized. Amber key light from the upper left with cold cyan fill light. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet. No text, no letters, no watermark, no signature.",
-    "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, spotlight cone, volumetric light, vignette, gradient background, skyline, city background, color swatches, rainbow colors, palette chart, grid of cells, perspective, horizon, single focal object, vignette, border",
-    "seed": null,
-    "model": "z-image-turbo",
+    "model": "procedural",
     "style_id": "chaos_dark_texture",
-    "render_width": 1024,
-    "render_height": 1024
+    "source": "tools/gen_procedural.py"
    },
    "output": {
     "width": 128,
@@ -263,13 +255,9 @@
    "subcategory": "terrain",
    "description": "Surcouche animable de pluie sur toute la carte. Rendu : diagonal rain streaks over pure black, thin cyan-grey lines of varied length, very sparse.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art seamless tileable ground texture, top-down view, muted desaturated roofs and pavement, no brightly colored roofs, very few vehicles, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, low contrast so sprites stay readable on top, Subject: diagonal rain streaks over pure black, thin cyan-grey lines of varied length, very sparse. Composition: seamless tile, edges wrap perfectly, uniform density, no central focal point, no border, no horizon. All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of consistent size, 1990s strategy game aesthetic modernized. Amber key light from the upper left with cold cyan fill light. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet. No text, no letters, no watermark, no signature.",
-    "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, spotlight cone, volumetric light, vignette, gradient background, skyline, city background, color swatches, rainbow colors, palette chart, grid of cells, perspective, horizon, single focal object, vignette, border",
-    "seed": null,
-    "model": "z-image-turbo",
+    "model": "procedural",
     "style_id": "chaos_dark_texture",
-    "render_width": 1024,
-    "render_height": 1024
+    "source": "tools/gen_procedural.py"
    },
    "output": {
     "width": 256,
@@ -300,13 +288,9 @@
    "subcategory": "terrain",
    "description": "Brume basse animable. Rendu : soft layered smog banks in dark amber-grey over pure black, pixel clusters, drifting wisps.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art seamless tileable ground texture, top-down view, muted desaturated roofs and pavement, no brightly colored roofs, very few vehicles, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, low contrast so sprites stay readable on top, Subject: soft layered smog banks in dark amber-grey over pure black, pixel clusters, drifting wisps. Composition: seamless tile, edges wrap perfectly, uniform density, no central focal point, no border, no horizon. All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of consistent size, 1990s strategy game aesthetic modernized. Amber key light from the upper left with cold cyan fill light. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet. No text, no letters, no watermark, no signature.",
-    "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, spotlight cone, volumetric light, vignette, gradient background, skyline, city background, color swatches, rainbow colors, palette chart, grid of cells, perspective, horizon, single focal object, vignette, border",
-    "seed": null,
-    "model": "z-image-turbo",
+    "model": "procedural",
     "style_id": "chaos_dark_texture",
-    "render_width": 1024,
-    "render_height": 1024
+    "source": "tools/gen_procedural.py"
    },
    "output": {
     "width": 256,
@@ -372,13 +356,9 @@
    "subcategory": "terrain",
    "description": "Fond alternatif plus sobre. Rendu : dark holographic city blueprint grid with faint cyan contour lines and tiny amber tick marks, almost black.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art seamless tileable ground texture, top-down view, muted desaturated roofs and pavement, no brightly colored roofs, very few vehicles, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, low contrast so sprites stay readable on top, Subject: dark holographic city blueprint grid with faint cyan contour lines and tiny amber tick marks, almost black. Composition: seamless tile, edges wrap perfectly, uniform density, no central focal point, no border, no horizon. All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of consistent size, 1990s strategy game aesthetic modernized. Amber key light from the upper left with cold cyan fill light. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet. No text, no letters, no watermark, no signature.",
-    "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, spotlight cone, volumetric light, vignette, gradient background, skyline, city background, color swatches, rainbow colors, palette chart, grid of cells, perspective, horizon, single focal object, vignette, border",
-    "seed": null,
-    "model": "z-image-turbo",
+    "model": "procedural",
     "style_id": "chaos_dark_texture",
-    "render_width": 1024,
-    "render_height": 1024
+    "source": "tools/gen_procedural.py"
    },
    "output": {
     "width": 256,

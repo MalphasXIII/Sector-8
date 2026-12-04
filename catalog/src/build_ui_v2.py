@@ -235,6 +235,11 @@ for k, n, v in [("explosion","Explosion","a pixel explosion burst, white-hot cor
     ("glitch","Glitch de piratage","a violet-green digital corruption burst with fragmented squares"),("smoke_hide","Fumée de disparition","a puff of grey smoke with cyan edge glow")]:
     add("scene","fx","fx_"+k,"FX — "+n,"Effet visuel (image fixe, à animer en CSS) : "+n.lower()+".",v,"chaos_dark_fx",64,64,"low","effets")
 
+PROC = {"terrain_fog_unexplored","terrain_fog_remembered","terrain_rain_overlay","terrain_smog_overlay","map_backdrop_grid"}
+for items in A.values():
+    for a in items:
+        if a["id"] in PROC:
+            a["generation"] = {"model": "procedural", "style_id": a["generation"]["style_id"], "source": "tools/gen_procedural.py"}
 # ---------------------------------------------------------------- écriture
 tot = 0; batch = []; summary = {}
 for key, items in A.items():
@@ -244,6 +249,7 @@ for key, items in A.items():
     json.dump(doc, open(os.path.join(OUT, "assets_ui_%s.json" % key), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     tot += len(items)
     for a in items:
+        if a["generation"]["model"] == "procedural": summary.setdefault((a["category"], a["subcategory"]), 0); summary[(a["category"], a["subcategory"])] += 1; continue
         summary.setdefault((a["category"], a["subcategory"]), 0); summary[(a["category"], a["subcategory"])] += 1
         batch.append({"id": a["id"], "path": a["output"]["path"], "prompt": a["generation"]["prompt"], "negative_prompt": a["generation"]["negative_prompt"],
                       "width": a["generation"]["render_width"], "height": a["generation"]["render_height"], "final": "%dx%d" % (a["output"]["width"], a["output"]["height"]),
