@@ -155,7 +155,9 @@ function dipEval(G, o){ // décision d'une IA (o.to) ; renvoie [accepte, raison]
     case "vassal": return [st !== "war" && sb >= sa*1.2 && cp >= -2, "refus"];
     case "demandvassal": return [ratio >= 1.8 && (st === "war" || cp < 4) && !allyList(G,b).includes(a), "refus"];
     case "tribute": return [o.amt >= 1 && (st !== "war" || true), "refus"];
-    case "extort": { const ok = ratio >= 1.5 && st !== "ally"; if (!ok) addCompat(G,b,a,-2); return [ok, "refus"]; }
+    case "extort": { // exigence acceptée si le rapport de force le permet ET si le montant reste supportable (≤ 25 % des revenus), un seul tribut par couple
+      const ok = ratio >= 1.5 && st !== "ally" && o.amt <= 1 + Math.floor(incomeOf(G,b)/4) && !d.tribs.some(t => t.from === b && t.to === a);
+      if (!ok) addCompat(G,b,a,-2); return [ok, o.amt > 1 + Math.floor(incomeOf(G,b)/4) ? "montant intenable" : "refus"]; }
     case "sell": { const s = G.sec[o.loc]; return [s && s.owner === a && G.cash[b] >= o.price + 8 && o.price <= dipValue(G,s)*(0.7+0.5*tr.greed) && st !== "war", "prix"]; }
     case "buy": { const s = G.sec[o.loc]; if (!s || s.owner !== b || o.loc === G.hq[b] || st === "war") return [false,"refus"];
       const mine = gl(G).some(g => g.owner===b && g.loc===o.loc);

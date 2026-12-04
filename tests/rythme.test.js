@@ -33,7 +33,7 @@ test("double attaque : deux jets, une seule riposte ; blessure sous 50 % = mort"
   const G = mk(); const a = own(G,0)[0], t = own(G,1)[0];
   a.isNew = false; t.isNew = false; t.loc = a.loc; t.hide = false;
   a.items = ["BODY STABILIZER"]; a.force = 10; t.force = 9;
-  E.step(G,{gangs:{[a.id]:["attack",t.id]}},E.AI);
+  E.step(G,{gangs:{[a.id]:["attack",t.id]}},{decide:() => ({gangs:{}})});   // les autres overlords restent immobiles : la cible ne s'éloigne pas
   const recs = G.combats.filter(c => c.att === a.id && c.tgt === t.id);
   assert.equal(recs.length, 2);
   assert.equal(recs.filter(c => c.second).length, 1);

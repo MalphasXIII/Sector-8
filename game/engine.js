@@ -395,7 +395,7 @@ function cleanOrder(G, o){
   if (!Array.isArray(o) || !ORDER_KINDS.has(o[0])) return null;
   switch (o[0]){
     case "move": return Number.isInteger(o[1]) && o[1] >= 0 && o[1] < G.sec.length ? o : null;
-    case "attack": return typeof o[1] === "number" && Object.hasOwn(G.gangs, o[1]) ? o : null;
+    case "attack": return (typeof o[1] === "number" || typeof o[1] === "string") && Object.hasOwn(G.gangs, o[1]) ? o : null;
     case "equip": case "research": return typeof o[1] === "string" && Object.hasOwn(ITEMS, o[1]) ? o : null;
     case "op": return typeof o[1] === "string" && typeof OP_KINDS !== "undefined" && Object.hasOwn(OP_KINDS, o[1]) ? o : null;
     default: return o;

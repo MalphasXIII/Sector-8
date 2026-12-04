@@ -756,7 +756,7 @@ function cleanOrder(G, o){
   if (!Array.isArray(o) || !ORDER_KINDS.has(o[0])) return null;
   switch (o[0]){
     case "move": return Number.isInteger(o[1]) && o[1] >= 0 && o[1] < G.sec.length ? o : null;
-    case "attack": return typeof o[1] === "number" && Object.hasOwn(G.gangs, o[1]) ? o : null;
+    case "attack": return (typeof o[1] === "number" || typeof o[1] === "string") && Object.hasOwn(G.gangs, o[1]) ? o : null;
     case "equip": case "research": return typeof o[1] === "string" && Object.hasOwn(ITEMS, o[1]) ? o : null;
     case "op": return typeof o[1] === "string" && typeof OP_KINDS !== "undefined" && Object.hasOwn(OP_KINDS, o[1]) ? o : null;
     default: return o;
@@ -1179,7 +1179,9 @@ function dipEval(G, o){ // décision d'une IA (o.to) ; renvoie [accepte, raison]
     case "vassal": return [st !== "war" && sb >= sa*1.2 && cp >= -2, "refus"];
     case "demandvassal": return [ratio >= 1.8 && (st === "war" || cp < 4) && !allyList(G,b).includes(a), "refus"];
     case "tribute": return [o.amt >= 1 && (st !== "war" || true), "refus"];
-    case "extort": { const ok = ratio >= 1.5 && st !== "ally"; if (!ok) addCompat(G,b,a,-2); return [ok, "refus"]; }
+    case "extort": { // exigence acceptée si le rapport de force le permet ET si le montant reste supportable (≤ 25 % des revenus), un seul tribut par couple
+      const ok = ratio >= 1.5 && st !== "ally" && o.amt <= 1 + Math.floor(incomeOf(G,b)/4) && !d.tribs.some(t => t.from === b && t.to === a);
+      if (!ok) addCompat(G,b,a,-2); return [ok, o.amt > 1 + Math.floor(incomeOf(G,b)/4) ? "montant intenable" : "refus"]; }
     case "sell": { const s = G.sec[o.loc]; return [s && s.owner === a && G.cash[b] >= o.price + 8 && o.price <= dipValue(G,s)*(0.7+0.5*tr.greed) && st !== "war", "prix"]; }
     case "buy": { const s = G.sec[o.loc]; if (!s || s.owner !== b || o.loc === G.hq[b] || st === "war") return [false,"refus"];
       const mine = gl(G).some(g => g.owner===b && g.loc===o.loc);
@@ -1750,7 +1752,7 @@ const AI = {
     mine.sort((a,b) => a.force - b.force);
     let rtot = 0, infc = {}, resc = {};
     const cand = mine.filter(g => !g.isNew && g.force >= 6).sort((a,b) => (b.force+2*stat(G,b,"ctr")) - (a.force+2*stat(G,a,"ctr")));
-    const kk = Math.max(mine.length >= 3 ? 1 : 0, Math.floor(cand.length * pf.spread * 0.5));
+    const kk = Math.max(mine.length >= 3 || mysec.length <= 3 ? 1 : 0, Math.floor(cand.length * pf.spread * 0.5));
     const rushOn = !!pf.rush && G.turn > 12 && mine.length >= 8;
     if (rushOn) pf = Object.assign({}, pf, {hunt:0.6, spread:0.8, equip:0.9});
     const domin = mysec.length >= 8 && mysec.length >= 1.25*Math.max(1,...G.sec.reduce((m,s) => { if (s.owner !== null && s.owner !== p) m[s.owner] = (m[s.owner]||0)+1; return m; }, []).filter(x => x)) ;
