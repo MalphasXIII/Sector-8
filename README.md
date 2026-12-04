@@ -1,5 +1,5 @@
 <h1 align="center">SECTOR 8</h1>
-<p align="center"><b>La ville a éteint ses lumières, pas ses dettes.</b><br>
+<p align="center"><b>La ville qui a éteint ses lumières.</b><br>
 Six overlords, une mégapole, un seul fichier HTML. Aucune installation, aucun compte, hors ligne.</p>
 
 ![Carte de Sector 8](docs/screens/02-carte.png)
