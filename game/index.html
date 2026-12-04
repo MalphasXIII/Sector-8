@@ -2294,7 +2294,7 @@ function mapSVG(){
   const [W,Hh] = TOPO.size, tg = new Set();
   if (UI.move && UI.gsel && G.gangs[UI.gsel]) for (let n=0;n<TOPO.adj.length;n++) if (n!==G.gangs[UI.gsel].loc && cheb(G.gangs[UI.gsel].loc,n) <= moveRange(G.gangs[UI.gsel])) tg.add(n);
   const order = [...Array(64).keys()].sort((a,b) => (UI.sel===a)-(UI.sel===b) || tg.has(a)-tg.has(b));
-  let h = `<div class="mapw"><svg class="cairo" viewBox="${UI.view?[UI.view.x,UI.view.y,UI.view.w,UI.view.h].map(v=>+v.toFixed(1)).join(" "):`0 0 ${W} ${Hh}`}" preserveAspectRatio="xMidYMid meet"><defs>${terrainDefs()}<pattern id="cop" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="10" fill="rgba(216,96,76,.28)"/></pattern></defs>`;
+  let h = `<div class="mapw"><svg class="cairo" style="--z:${UI.view?+(UI.view.w/TOPO.size[0]).toFixed(4):1}" viewBox="${UI.view?[UI.view.x,UI.view.y,UI.view.w,UI.view.h].map(v=>+v.toFixed(1)).join(" "):`0 0 ${W} ${Hh}`}" preserveAspectRatio="xMidYMid meet"><defs>${terrainDefs()}<pattern id="cop" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="10" fill="rgba(216,96,76,.28)"/></pattern></defs>`;
   for (const loc of order){
     const s = G.sec[loc], k = known(loc), pts = TOPO.poly[loc], [cx,cy] = TOPO.cents[loc];
     const col = s.owner !== null ? OC[s.owner] : "#6b665a";
@@ -2317,11 +2317,11 @@ function mapSVG(){
     const hq = isHq && !hqIc ? " ⌂" : "";
     h += `<g class="t" onclick="clickCell(${loc})"><title>${sid(loc)} — ${district(s)?.name || ""} · ${k?esc(s.name):"Inexploré"}</title>
       ${k && HAS_ART && SPR["terrain_"+TERR[s.cls]] ? `<polygon points="${P}" fill="url(#tr_${TERR[s.cls]})" opacity=".62" pointer-events="none"/>` : ""}
-      <polygon class="b" points="${P}" fill="${fill}" stroke="${sel?"#d9b25a":tgt?"#e2a24a":stroke}" stroke-width="${sel?3:tgt?2.5:own?2:1.1}" ${tgt?'stroke-dasharray="6 4"':""} stroke-linejoin="round"/>
-      ${s.cops?`<polygon points="${P}" fill="url(#cop)" pointer-events="none"/>`:""}
-      <text x="${cx}" y="${cy-16}" text-anchor="middle" font-size="11" fill="${s.owner!==null?col:"#8a8578"}" opacity="${k?1:.6}">${sid(loc)}${hq}</text>${hqIc}${flagIc}${toks}${hiddenMk}${awayMk}${copMk}${ring}
-      <text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="9.5" fill="#7d786d">${k?CLASS_CODES[s.cls]:"??"}</text>${sites}
-      ${mine?svgIc("token_"+tokenOf(myG[0]), cx-(en?42:28), cy+22, 20):""}<text x="${cx+(mine?(en?12:10):0)}" y="${cy+38}" text-anchor="middle" font-size="19" font-weight="600" style="font-family:'Barlow Condensed',sans-serif;paint-order:stroke;stroke:#050505;stroke-width:3.5px;stroke-linejoin:round">${mine?`<tspan fill="#fff4d6" dx="${en?0:0}">×${mine}</tspan>`:""}${en?`<tspan fill="#ff7a62" dx="${mine?10:0}">▣${en}</tspan>`:""}${s.cops?`<tspan fill="#ff7a62" dx="6">✖${s.cops}</tspan>`:""}${pm?`<tspan fill="#e2a24a" dx="6">▸</tspan>`:""}</text></g>`;
+      <polygon class="b" vector-effect="non-scaling-stroke" points="${P}" fill="${fill}" stroke="${sel?"#d9b25a":tgt?"#e2a24a":stroke}" stroke-width="${sel?3:tgt?2.5:own?2:1.1}" ${tgt?'stroke-dasharray="6 4"':""} stroke-linejoin="round"/>
+      ${s.cops?`<polygon vector-effect="non-scaling-stroke" points="${P}" fill="url(#cop)" pointer-events="none"/>`:""}
+      <text x="${cx}" y="${cy-16}" text-anchor="middle" style="font-size:calc(11px*var(--z,1))" fill="${s.owner!==null?col:"#8a8578"}" opacity="${k?1:.6}">${sid(loc)}${hq}</text>${hqIc}${flagIc}${toks}${hiddenMk}${awayMk}${copMk}${ring}
+      <text x="${cx}" y="${cy-4}" text-anchor="middle" style="font-size:calc(9.5px*var(--z,1))" fill="#7d786d">${k?CLASS_CODES[s.cls]:"??"}</text>${sites}
+      ${mine?svgIc("token_"+tokenOf(myG[0]), cx-(en?42:28), cy+22, 20):""}<text x="${cx+(mine?(en?12:10):0)}" y="${cy+38}" text-anchor="middle" font-weight="600" style="font-size:calc(19px*var(--z,1));font-family:'Barlow Condensed',sans-serif;paint-order:stroke;stroke:#050505;stroke-width:calc(3.5px*var(--z,1));stroke-linejoin:round">${mine?`<tspan fill="#fff4d6" dx="${en?0:0}">×${mine}</tspan>`:""}${en?`<tspan fill="#ff7a62" dx="${mine?10:0}">▣${en}</tspan>`:""}${s.cops?`<tspan fill="#ff7a62" dx="6">✖${s.cops}</tspan>`:""}${pm?`<tspan fill="#e2a24a" dx="6">▸</tspan>`:""}</text></g>`;
   }
   return h + `</svg><div class="mapctl"><button title="Zoom avant (molette)" onclick="mapZoom(1.35)">+</button><button title="Zoom arrière (molette)" onclick="mapZoom(1/1.35)">−</button><button title="Vue d'ensemble : tout le plan" onclick="mapReset()">⌂</button></div></div>${districtLegend()}<div class="legend">■ vos gangs · ▣ gangs rivaux repérés · ✖ police (tours) · ⌂ QG · carrés = sites (pleins : contrôlés) · molette : zoom · glisser : déplacer la carte</div>`;
 }
@@ -2355,7 +2355,8 @@ function mapSetView(v){
   const F = mapFull(); v.w = Math.min(F.w, Math.max(F.w/8, v.w)); v.h = v.w * F.h / F.w;
   v.x = Math.min(F.w - v.w, Math.max(0, v.x)); v.y = Math.min(F.h - v.h, Math.max(0, v.y));
   UI.view = v.w >= F.w - 0.5 ? null : v;
-  const s = mapSvg(); if (s) s.setAttribute("viewBox", UI.view ? `${v.x.toFixed(1)} ${v.y.toFixed(1)} ${v.w.toFixed(1)} ${v.h.toFixed(1)}` : `0 0 ${F.w} ${F.h}`);
+  const s = mapSvg(); if (s) s.style.setProperty("--z", UI.view ? (v.w / F.w).toFixed(4) : 1);
+  if (s) s.setAttribute("viewBox", UI.view ? `${v.x.toFixed(1)} ${v.y.toFixed(1)} ${v.w.toFixed(1)} ${v.h.toFixed(1)}` : `0 0 ${F.w} ${F.h}`);
 }
 function mapZoom(k, cx, cy){
   const F = mapFull(), v = Object.assign({}, UI.view || F);
