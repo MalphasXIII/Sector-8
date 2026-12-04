@@ -303,6 +303,26 @@ h3{font-size:16px;letter-spacing:.10em}
 #app.hud .legend{position:absolute;z-index:3;left:calc(var(--lw) + 24px);bottom:92px;padding:0;font-size:10px;opacity:.7}
 #app.hud .sidetab{top:8px}
 }
+
+/* ===== Style global : verre transparent, bordures fines, coins coupés ===== */
+:root{--glass:rgba(9,14,17,.50);--glassb:rgba(150,185,195,.18);--chamf:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.fw{border-width:1px;background:transparent}
+.biotip{background:rgba(9,14,17,.82)!important;border:0!important;box-shadow:inset 0 0 0 1px rgba(190,205,210,.16);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);clip-path:var(--chamf);padding:8px 14px!important;color:#d6d2c4}
+.biotip b{font:600 13px/1.2 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.modal{background:rgba(4,7,9,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.modal>div{background:var(--glass)!important;background-image:none!important;border:0!important;box-shadow:inset 0 0 0 1px var(--glassb)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);clip-path:var(--chamf)}
+.modal button:not(.hot):not(.on),.setup button:not(.hot){background:rgba(255,255,255,.025);border-color:rgba(150,185,195,.18)}
+.modal button:hover:not(:disabled):not(.hot){background:rgba(231,182,95,.10);border-color:rgba(231,182,95,.6)}
+.modal select,.modal input,.setup select,.setup input{background:rgba(255,255,255,.03);border-color:rgba(150,185,195,.2)}
+.modal .gcard,.modal .qc,.modal .ord,.modal .cb,.modal .slots>div,.modal .sg div,.modal .dpanel,.modal .operative,.setup .operative,.setup .roster{background:rgba(255,255,255,.025)!important;border-color:rgba(150,185,195,.12)!important;border-width:1px}
+.modal .operative.on,.setup .operative.on,.modal .gcard.sel{border-color:rgba(231,182,95,.6)!important}
+.modal h2,.modal .title{border-bottom-color:rgba(150,185,195,.18)}
+.setup.panel,#app .panel.setup{background:var(--glass);background-image:none;border:0;box-shadow:inset 0 0 0 1px var(--glassb);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);clip-path:var(--chamf)}
+.setup legend{border:0}.setup fieldset{border:1px solid rgba(150,185,195,.14)}
+.mm{background:rgba(9,14,17,.4)!important;border-color:rgba(150,185,195,.14)!important}
+.slots>div,.sg,.sg div{border-color:rgba(150,185,195,.12)}
+table th,table td{border-color:rgba(150,185,195,.1)}
+.gcard,.qc,.ord,.cb,.dpanel{border-width:1px;border-color:rgba(150,185,195,.14)}
 </style>
 </head>
 <body>
@@ -331,7 +351,7 @@ const HAS_ART = typeof SPR !== "undefined" && typeof ATLAS !== "undefined";
 if (HAS_ART){
   document.head.insertAdjacentHTML("beforeend","<style>"+Object.keys(ATLAS).map(n=>`.a-${n}{background-image:url(${ATLAS[n]})}`).join("")+"</style>");
   if (typeof IMG !== "undefined"){ let c = ""; if (IMG.skyline) c += `body{background:linear-gradient(rgba(10,10,10,.86),rgba(10,10,10,.93)),url(${IMG.skyline}) center bottom/cover no-repeat #0b0b0c;image-rendering:auto}`;
-    if (IMG.btnp) c += `button.hot{border:6px solid transparent;border-image:url(${IMG.btnp}) 8 fill/6px stretch;background:none;image-rendering:pixelated;color:#f3dfae}`;
+    if (IMG.btnp) c += `button.hot{border:3px solid transparent;border-image:url(${IMG.btnp}) 8 fill/3px stretch;background:none;image-rendering:pixelated;color:#f3dfae}`;
     if (c) document.head.appendChild(Object.assign(document.createElement("style"),{textContent:c})); }
   document.body.insertAdjacentHTML("beforeend",`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${Object.keys(ATLAS).map(n=>`<image id="atl-${n}" href="${ATLAS[n]}" width="${ATLAS_SZ[n][0]}" height="${ATLAS_SZ[n][1]}" style="image-rendering:pixelated"/>`).join("")}</defs></svg>`);
 }
@@ -357,12 +377,18 @@ function face(kind, col, sz){
 }
 (function(){
   let tip; const T = () => tip || (tip = Object.assign(document.body.appendChild(document.createElement("div")), {className:"biotip"}));
-  document.addEventListener("mouseover", e => { const f = e.target.closest && e.target.closest("[data-bio]"); if (!f) return;
-    const t = T(); t.innerHTML = `<b>${f.dataset.bn}</b>${f.dataset.bio}`; t.style.display = "block";
-    const r = f.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight;
+  const place = (t, f) => { const r = f.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight;
     let x = Math.min(innerWidth - w - 8, Math.max(8, r.left + r.width/2 - w/2)), y = r.top - h - 8; if (y < 8) y = r.bottom + 8;
-    t.style.left = x+"px"; t.style.top = y+"px"; });
-  document.addEventListener("mouseout", e => { const f = e.target.closest && e.target.closest("[data-bio]"); if (f && tip && !f.contains(e.relatedTarget)) tip.style.display = "none"; });
+    t.style.left = x+"px"; t.style.top = y+"px"; };
+  document.addEventListener("mouseover", e => {
+    if (!e.target.closest) return;
+    const f = e.target.closest("[data-bio],[title],[data-tt]"); if (!f){ if (tip) tip.style.display = "none"; return; }
+    const t = T();
+    if (f.dataset.bio) t.innerHTML = `<b>${f.dataset.bn}</b>${f.dataset.bio}`;
+    else { if (f.hasAttribute("title")){ f.dataset.tt = f.getAttribute("title"); f.removeAttribute("title"); } if (!f.dataset.tt){ t.style.display = "none"; return; } t.textContent = f.dataset.tt; }
+    t.style.display = "block"; place(t, f); });
+  document.addEventListener("mouseout", e => { const f = e.target.closest && e.target.closest("[data-bio],[data-tt]"); if (f && tip && !f.contains(e.relatedTarget)) tip.style.display = "none"; });
+  document.addEventListener("mousedown", () => { if (tip) tip.style.display = "none"; });
 })();
 const fmt = v => (Math.round(v*100)/100).toString().replace(".",",");
 
