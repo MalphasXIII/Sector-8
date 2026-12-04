@@ -169,7 +169,8 @@ h3{font-size:16px;letter-spacing:.10em}
 .setup-actions .hot{padding-inline:22px}
 .tabs{display:grid;gap:4px;margin-bottom:10px;padding-bottom:7px}
 .tab-group{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
-.secondary-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.secondary-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ev.k-dip{color:#b6a6d6}.dbad{color:var(--red)}.dgood{color:#93b886}.dgrid{display:grid;grid-template-columns:74px repeat(6,1fr);gap:1px;font-size:11px;margin:4px 0}.dgrid div{padding:2px;text-align:center;background:#12110f}.dgrid .h{color:var(--dim)}.dpanel{border:1px solid var(--line);padding:5px;margin:5px 0}.dpanel input,.dpanel select{max-width:110px}
 .tabs button{display:flex;align-items:center;justify-content:center;gap:4px;background:#1a2226;border-color:#344650;color:var(--txt);padding-inline:3px;font-size:15px;letter-spacing:0;text-transform:none}
 .tabs button.on{background:#30302a;border-color:var(--gold);color:var(--ph)}
 .secondary-tabs button{min-height:27px;background:transparent;color:var(--dim);font-size:13px}
@@ -362,6 +363,7 @@ function validOrder(g, o){
     case "control": return s.owner !== p && s.cops === 0;
     case "influence": return s.owner === p && !s.active[o[1]];
     case "research": return !G.researched[p].has(o[1]) && canResearch(G,g,o[1]);
+    case "investigate": return G.alive[o[1]] && stat(G,g,"det") > 0;
   }
   return false;
 }
@@ -380,6 +382,8 @@ function orderLabel(o){
   if (t==="influence"){ return "Influence : "+(G.sec[UI.sel]?nm(G.sec[UI.sel].sites[o[1]]):"site"); }
   if (t==="research") return "Recherche : "+o[1];
   if (t==="equip") return "Équiper : "+o[1];
+  if (t==="op") return "Opération : "+(OP_KINDS[o[1]]?.name||o[1])+(o[2]&&G.gangs[o[2]]?" → "+nm(G.gangs[o[2]].kind):"");
+  if (t==="investigate") return o[1]===me() ? "Contre-espionnage (hors carte)" : "Enquête sur "+G.names[o[1]]+" (hors carte)";
   return {chaos:"Semer le chaos",heal:"Se soigner",hide:"Se cacher",snitch:"Dénoncer (tolérance −3)"}[t]||t;
 }
 function inflabel(g, i){ const s = G.sec[g.loc]; return s.sites[i]; }
@@ -539,16 +543,17 @@ function clickCell(loc){
   UI.sel = loc; UI.gsel = null; render();
 }
 
-const TABTIP = {sector:"Détails du secteur sélectionné : sites, chaos, contrôle, vos gangs et adversaires.",gangs:"Liste de tous vos gangs avec leur ordre en cours.",arsenal:"Objets : recherchés, coûts et effets.",tree:"Arbre de recherche : filières d'objets par niveau de technologie.",rank:"Classement des overlords et progression vers la victoire.",log:"Journal des événements des tours passés.",help:"Règles du jeu."};
-const TABIC = {sector:"tab_sector",gangs:"tab_gangs",arsenal:"tab_arsenal",tree:"tab_research",rank:"tab_ranking",log:"tab_log",help:"tab_rules"};
+const TABTIP = {dip:"Diplomatie : guerres, alliances, tributs, ventes de territoires, dossiers d'enquête.",sector:"Détails du secteur sélectionné : sites, chaos, contrôle, vos gangs et adversaires.",gangs:"Liste de tous vos gangs avec leur ordre en cours.",arsenal:"Objets : recherchés, coûts et effets.",tree:"Arbre de recherche : filières d'objets par niveau de technologie.",rank:"Classement des overlords et progression vers la victoire.",log:"Journal des événements des tours passés.",help:"Règles du jeu."};
+const TABIC = {sector:"tab_sector",gangs:"tab_gangs",arsenal:"tab_arsenal",tree:"tab_research",dip:"tab_diplomacy",rank:"tab_ranking",log:"tab_log",help:"tab_rules"};
 function sideHTML(){
   const idleN = myGangs().filter(g => !g.isNew && !UI.pend.gangs[g.id]).length;
-  const T = [["sector","Secteur"],["gangs","Gangs"+(idleN?` (${idleN})`:"")],["arsenal","Arsenal"],["tree","Recherche"],["rank","Classement"],["log","Journal"],["help","Règles"]];
+  const T = [["sector","Secteur"],["gangs","Gangs"+(idleN?` (${idleN})`:"")],["arsenal","Arsenal"],["tree","Recherche"],["dip","Diplomatie"+(dipPending()?` (${dipPending()})`:"")],["rank","Classement"],["log","Journal"],["help","Règles"]];
   let body = "";
   if (UI.tab==="sector") body = sectorHTML();
   else if (UI.tab==="gangs") body = gangsHTML();
   else if (UI.tab==="arsenal") body = arsenalHTML();
   else if (UI.tab==="rank") body = rankHTML();
+  else if (UI.tab==="dip") body = dipHTML();
   else if (UI.tab==="tree") body = treeSummaryHTML();
   else if (UI.tab==="log") body = logHTML();
   else body = helpHTML();
@@ -742,6 +747,24 @@ function orderPanel(g){
   h += B(`Se soigner (+${Math.min(10-g.force,healAmount(G,g))} Force)`, ["heal"]) + B("Se cacher", ["hide"]) + B("Dénoncer", ["snitch"]);
   h += `<button title="${esc(TIP.cancel)}" onclick="setOrder(${g.id}, null)" ${o?"":"disabled"}>${ic("action_cancel",20)} Annuler l'ordre</button>`;
   h += `</div>`;
+  { const canOp = stat(G,g,"stl") >= G.P.op_min_stl;
+    h += `<div class="dim" style="margin-top:4px">Clandestin${canOp?"":` (furtivité ${stat(G,g,"stl")} < ${G.P.op_min_stl} : opérations impossibles)`}</div><div class="order-actions">`;
+    if (canOp){
+      const foes = here(G,g.loc).filter(x => x.owner !== p);
+      for (const k of Object.keys(OP_KINDS)){
+        const K = OP_KINDS[k], ok = k==="kill" ? foes.length > 0 : (s.owner != null && s.owner !== p && !(k==="unrest" && g.loc===G.hq[s.owner]));
+        const cd = !K.once && g.opT != null && G.turn - g.opT < G.P.op_cd, used = K.once && g.spent, cash = G.cash[p] < G.P.op_cost[k];
+        const why = !ok ? "Cible absente" : used ? "Déjà utilisée" : cd ? "En attente" : cash ? "Fonds insuffisants" : "";
+        const tgt = k==="kill" ? (UI.killT && G.gangs[UI.killT] && G.gangs[UI.killT].loc===g.loc ? UI.killT : foes.sort((a,b)=>(b.lvl||1)-(a.lvl||1))[0]?.id) : null;
+        h += `<button ${why?"disabled":""} class="${o&&o[0]==="op"&&o[1]===k?"on":""}" title="${esc(K.desc+" · coût ¤"+G.P.op_cost[k]+(K.once?" · usage unique":"")+(why?" · "+why:""))}" onclick='setOrder(${g.id}, ${JSON.stringify(k==="kill"?["op",k,tgt]:["op",k])})'>${K.name} ¤${G.P.op_cost[k]}</button>`;
+      }
+      if (here(G,g.loc).some(x => x.owner !== p)) h += `<select title="Cible de l'assassinat" onchange="UI.killT=+this.value">${here(G,g.loc).filter(x=>x.owner!==p).map(x=>`<option value="${x.id}" ${UI.killT===x.id?"selected":""}>${nm(x.kind)} (${G.names[x.owner]})</option>`).join("")}</select>`;
+    }
+    if (stat(G,g,"det") > 0){
+      h += `<button class="${o&&o[0]==="investigate"&&o[1]===p?"on":""}" title="L'unité quitte la carte et parcourt votre territoire : révèle les unités furtives adverses et gêne leurs opérations." onclick='setOrder(${g.id}, ["investigate",${p}])'>Contre-espionnage</button>`;
+      h += `<select title="Enquêter sur un overlord (hors carte, remonte les faits récents)" onchange="if(this.value!=='')setOrder(${g.id},['investigate',+this.value])"><option value="">Enquêter sur…</option>${[...Array(G.n).keys()].filter(q=>q!==p&&G.alive[q]).map(q=>`<option value="${q}" ${o&&o[0]==="investigate"&&o[1]===q?"selected":""}>${esc(G.names[q])}</option>`).join("")}</select>`;
+    }
+    h += `</div>`; }
   // influence
   if (s.owner === p){
     const io = s.sites.map((n,i)=> s.active[i] ? null : [String(i), `${nm(n)} (${s.prog[i]}/${SITES[n].resist})`]).filter(Boolean);
@@ -818,6 +841,58 @@ function rankHTML(){
   if (G.mode==="elim") h += `<p class="amb">Cible : ${esc(G.names[G.target[me()]])}</p>`;
   return h;
 }
+function dipPending(){ try{ return G.dip ? G.dip.inbox.filter(o => o.to===me()).length : 0; }catch(e){ return 0; } }
+const LVL_FR = ["indices","faisceau","preuve"];
+function dipHTML(){
+  if (!G.dip) return '<div class="dim">Diplomatie indisponible sur cette sauvegarde.</div>';
+  const p = me(), d = G.dip, A = [...Array(G.n).keys()];
+  let h = `<div class="scroll">`;
+  h += `<div class="dgrid"><div class="h">Compat.</div>${A.map(q=>`<div class="h" style="color:${OC[q]}">${esc((G.names[q]||"").split(" ").pop().slice(0,6))}</div>`).join("")}`;
+  for (const a of A){ h += `<div class="h" style="color:${OC[a]}">${esc((G.names[a]||"").split(" ").pop().slice(0,7))}</div>`;
+    for (const b of A){ if (a===b || !G.alive[a] || !G.alive[b]){ h += `<div>·</div>`; continue; } const c = d.compat[a][b], r = d.rel[a][b];
+      h += `<div title="${esc(G.names[a]+" → "+G.names[b]+" : "+REL_FR[r])}" class="${r==="war"?"dbad":r==="ally"?"dgood":""}" style="${r==="vassal"?"color:#b6a6d6":""}">${c>0?"+":""}${c.toFixed(0)}</div>`; } }
+  h += `</div><div class="dim" style="font-size:11px">Ligne = ce que pense l'overlord de la colonne. Rouge guerre · vert alliance · violet vassalité.${d.dom!=null?` Dominant : <b style="color:${OC[d.dom]}">${esc(G.names[d.dom])}</b> (les moyens se liguent, les petits se soumettent).`:""}</div>`;
+  const inbox = d.inbox.filter(o => o.to===p);
+  if (inbox.length) h += `<h3>Propositions reçues</h3>` + inbox.map(o => `<div class="dpanel"><span style="color:${OC[o.from]}">${esc(offerText(G,o))}</span> <span class="dim">(expire T${o.until})</span><br><button class="hot" onclick="dipDo('reply',${o.id},true)">Accepter</button> <button onclick="dipDo('reply',${o.id},false)">Refuser</button></div>`).join("");
+  h += `<h3>Rivaux</h3>`;
+  for (const q of A) if (q!==p){
+    const r = d.rel[p][q], dead = !G.alive[q];
+    h += `<div class="dpanel" style="${dead?"opacity:.4":""}"><div class="row" style="justify-content:space-between"><span><b style="color:${OC[q]}">${esc(G.names[q])}</b> <span class="${r==="war"?"dbad":r==="ally"?"dgood":"dim"}">${dead?"éliminé":REL_FR[r]}</span>${d.master[q]===p?" · votre vassal":d.master[p]===q?" · votre suzerain":""}</span><span class="dim">${sectorCount(G,q)} sect. · compat ${d.compat[q][p].toFixed(1)} · rép. ${d.rep[q].toFixed(1)}${hasCbUI(p,q)?" · <span class='dgood'>motif de guerre</span>":""}</span></div>`;
+    if (!dead) h += `<div class="order-actions" style="margin-top:3px">` + [["peace","Paix",r==="war"],["ally","Alliance",r==="peace"],["vassal","Se soumettre",r==="peace"||r==="war"],["demandvassal","Exiger soumission",r!=="ally"&&r!=="vassal"],["war","Guerre",r!=="war"]].filter(x=>x[2]).map(x => `<button onclick="dipDo('${x[0]==="war"?"war":"p"}',${q},'${x[0]}')">${x[1]}</button>`).join("") + (d.master[q]===p?`<button onclick="dipDo('p',${q},'integrate')">Intégrer</button>`:"") + `</div>`;
+    h += `</div>`;
+  }
+  h += `<h3>Négocier</h3><div class="dpanel"><div class="row">Avec <select id="dn_q">${A.filter(q=>q!==p&&G.alive[q]).map(q=>`<option value="${q}">${esc(G.names[q])}</option>`).join("")}</select>
+    <select id="dn_k"><option value="tribute">Offrir un tribut</option><option value="extort">Exiger un tribut</option><option value="sell">Vendre un secteur</option><option value="buy">Acheter un secteur</option><option value="joint">Guerre commune contre…</option></select></div>
+    <div class="row" style="margin-top:3px">Montant <input id="dn_a" type="number" min="1" value="3"> ¤ · Durée <input id="dn_t" type="number" min="1" value="8"> tours<br>Secteur <input id="dn_l" placeholder="ex. D5" size="4"> · Cible <select id="dn_g">${A.filter(q=>q!==p).map(q=>`<option value="${q}">${esc(G.names[q])}</option>`).join("")}</select></div>
+    <p><button class="hot" onclick="dipNegotiate()">Proposer</button> <span id="dn_msg" class="amb">${esc(UI.dmsg||"")}</span></p></div>`;
+  const dos = d.dossiers[p];
+  h += `<h3>Dossiers (${dos.length})</h3>` + (dos.length ? dos.map(e => { const f = d.facts.find(x => x.id === e.fid); if (!f) return ""; const sus = suspects(G,p,e);
+    return `<div class="dpanel"><b>${esc(OP_KINDS[f.kind].name)}</b> en ${sid(f.loc)} contre <span style="color:${OC[f.victim]}">${esc(G.names[f.victim])}</span> · T${f.t} · <span class="${e.level>=2?"dgood":"amb"}">${LVL_FR[e.level]}</span><br>Suspect(s) : ${sus.map(q=>`<span style="color:${OC[q]}">${esc(G.names[q])}</span>`).join(", ")}<br>
+    <div class="order-actions" style="margin-top:3px"><button onclick="dipDo('d',${e.did},'reveal')">Révéler</button>${e.level>=1&&f.author!==p?`<button onclick="dipDo('d',${e.did},'ransom')">Rançon</button>`:""}<select id="ds_${e.did}">${A.filter(q=>q!==p&&G.alive[q]).map(q=>`<option value="${q}">${esc(G.names[q])}</option>`).join("")}</select><input id="dp_${e.did}" type="number" min="1" value="${Math.max(2,sevOf(f.kind)*(e.level+1)*2)}"><button onclick="dipDo('d',${e.did},'sell')">Vendre</button><button onclick="dipDo('d',${e.did},'share')">Partager (allié)</button><button onclick="dipDo('d',${e.did},'bury')">Enterrer</button></div></div>`; }).join("") : '<div class="dim">Aucun dossier. Envoyez des unités enquêter (ordre « Enquêter sur… »).</div>');
+  return h + `</div>`;
+}
+function hasCbUI(p,q){ return G.dip && G.dip.cb[p][q] >= G.turn; }
+function dipDo(t, a, b){
+  const p = me(); let r = null;
+  if (t === "reply"){ r = {ok:dipReply(G,p,a,b), msg:b?"Accord conclu.":"Refusé."}; }
+  else if (t === "war"){ declareWar(G,p,a,""); r = {ok:true, msg:"Guerre déclarée."}; }
+  else if (t === "p"){ const spec = {kind:b}; r = dipPropose(G,p,a,spec); }
+  else if (t === "d"){
+    const to = +(document.getElementById("ds_"+a)||{}).value, price = +(document.getElementById("dp_"+a)||{}).value;
+    r = dossierAct(G,p,a,b,to,price);
+  }
+  UI.dmsg = r ? r.msg : ""; save(); render();
+}
+function dipNegotiate(){
+  const g = id => document.getElementById(id), q = +g("dn_q").value, k = g("dn_k").value, amt = Math.max(1,+g("dn_a").value|0), turns = Math.max(1,+g("dn_t").value|0);
+  let spec = {kind:k};
+  if (k === "tribute" || k === "extort"){ spec.amt = amt; spec.turns = turns; }
+  else if (k === "sell" || k === "buy"){
+    const lab = (g("dn_l").value||"").trim().toUpperCase(), loc = TOPO.labels.findIndex(x => x.toUpperCase() === lab);
+    if (loc < 0){ UI.dmsg = "Secteur inconnu."; render(); return; } spec.loc = loc; spec.price = amt;
+  } else if (k === "joint"){ spec.tgt = +g("dn_g").value; if (spec.tgt === q || spec.tgt === me()){ UI.dmsg = "Cible invalide."; render(); return; } }
+  const r = dipPropose(G,me(),q,spec); UI.dmsg = r.msg; save(); render();
+}
 function logHTML(){
   const me_ = me(); const evs = G.evHist.filter(e => e.players.includes(me_) || ["crack","elim","lost"].includes(e.kind) || (e.kind==="capture")).slice(-120).reverse();
   return `<div class="scroll">` + (evs.map(e => `<div class="ev k-${e.kind}"><span class="dim">T${e.turn}</span> ${esc(e.text)}</div>`).join("") || '<div class="dim">Rien à signaler.</div>') + `</div>`;
@@ -825,6 +900,8 @@ function logHTML(){
 function helpHTML(){
   return `<div class="help scroll"><p><b class="ph">Boucle d'un tour.</b> Vous donnez des ordres à vos gangs, recrutez un des 3 gangs proposés, puis FIN DE TOUR : les IA jouent, tout se résout, vous lisez le rapport.</p>
   <p><b class="ph">Ordre de résolution :</b> recrutement → entretien → pots-de-vin → déplacements/cachettes → combats → contrôle → influence → recherche → soin → chaos/descentes → police → revenus → faillite → victoire. Un gang recruté ce tour n'agit pas.</p>
+  <p><b class="ph">Diplomatie.</b> Attaquer une unité ou prendre un secteur d'un overlord en paix déclenche la guerre et lui donne un motif légitime ; trahir un allié ou reprendre un secteur qu'on vient de vendre coûte réputation et compatibilité. On peut proposer paix, alliance, vassalité (tribut automatique de 20 % des revenus, intégration possible), tribut, vente et achat de secteurs, guerre commune. Le dominant attire la méfiance des moyens (qui se liguent) et l'allégeance des petits.</p>
+  <p><b class="ph">Clandestin.</b> Un gang assez furtif peut saboter (revenus et recherche −50 % 5 tours), soulever un secteur (il redevient neutre), voler une technologie ou assassiner une unité (usage unique). Résultat : réussite discrète, réussite repérée (auteur identifié, motif de guerre), échec (agent récupéré ou capturé) ou échec critique (agent détruit, preuves). Un avertissement vous prévient si l'agent se croit repéré. « Enquêter » retire l'unité de la carte et remonte les faits récents en dossier (indices, faisceau, preuve) : à révéler, monnayer, vendre, partager ou enterrer. « Contre-espionnage » révèle les furtifs adverses sur votre territoire.</p>
   <p><b class="ph">Dés.</b> Chaque dé réussit 1 fois sur 3. Combat : (Combat + arme + Force du gang − Défense adverse) dés, chaque succès retire 1 point de Force. Un gang attaqué qui n'attaquait pas riposte une fois.</p>
   <ul><li><b>Cartes</b> : pentagonale (pavage de Cairo, 5 voisins) ou carrée (8 voisins). Un déplacement = un secteur voisin.</li>
   <li><b>Contrôler</b> : prend un secteur neutre ou rival (attaque A² contre défense : 8 neutre / 6 tenu + 1,5× gangs présents + 2× soutien).</li>
@@ -925,14 +1002,18 @@ function keepPlaying(){
   G.free = true; G.over = null; UI.report = null; UI.note = "Partie prolongée : plus de limite de tours.";
   carryOrders(); save(); render();
 }
-function endTurn(){
+function endTurn(abort){
   const p = me();
-  UI.last = Object.assign({}, UI.pend.gangs);
   const orders = {hire: UI.pend.hire, dismiss: UI.pend.dismiss, gangs: UI.pend.gangs, bribe:[...UI.pend.bribe]};
+  if (!abort){
+    const pv = opPreview(G, p, orders).filter(x => x.flagged);
+    if (pv.length){ UI.pre = pv.map(x => Object.assign({go:true}, x)); UI.preOpen = true; render(); return; }
+  } else orders.opAbort = abort;
+  UI.last = Object.assign({}, UI.pend.gangs);
   const cashBefore = G.cash[p];
   step(G, orders, AI);
   const mine = G.events.filter(e => e.players.includes(p) || ["crack","elim","lost","capture"].includes(e.kind));
-  UI.adv = null; UI.advOpen = false;
+  UI.adv = null; UI.advOpen = false; UI.preOpen = false; UI.pre = null;
   UI.report = {turn:G.turn, evs: mine, cash: G.cash[p]-cashBefore, combats: G.combats.filter(c => c.attOwner===p || c.tgtOwner===p)};
   resetPend(); if (!G.over) carryOrders(); UI.hq = null; UI.move = false; UI.gpop = null; UI.note = G.mode==="elim"?"Cible : "+G.names[G.target[p]]:"";
   if (G.over) { try{ localStorage.removeItem("co_save"); }catch(e){} } else save();
@@ -1043,9 +1124,16 @@ function adviceHTML(){
 }
 function openAdv(id){ UI.advOpen = false; openGang(id); }
 
+function preflightHTML(){
+  return `<div class="modal"><div onclick="event.stopPropagation()"><h2>Opérations compromises ?</h2><div class="dim" style="font-size:12px">Vos agents pensent avoir été repérés. Annuler coûte un tiers de l'opération, sans exposition. Poursuivre : le résultat reste incertain.</div>
+  ${UI.pre.map((x,i) => { const g = G.gangs[x.gid]; return `<div class="dpanel"><b>${esc(OP_KINDS[x.kind].name)}</b> — ${g?nm(g.kind):"?"} en ${sid(x.loc)} contre <span style="color:${OC[x.victim]}">${esc(G.names[x.victim])}</span> <span class="dim">· risque d'être repéré ${Math.round(x.risk*100)} %</span><br>
+  <button class="${x.go?"hot":""}" onclick="UI.pre[${i}].go=true;render()">Poursuivre</button> <button class="${x.go?"":"hot"}" onclick="UI.pre[${i}].go=false;render()">Annuler</button></div>`; }).join("")}
+  <p><button class="hot" onclick="endTurn(UI.pre.filter(x=>!x.go).map(x=>x.gid))">Valider et finir le tour</button> <button onclick="UI.preOpen=false;UI.pre=null;render()">Retour</button></p></div></div>`;
+}
 function renderModal(){
   const m = $("modal");
   if (UI.helpOpen){ renderHelpModal(); return; }
+  if (G && !UI.setup && !G.over && UI.preOpen && UI.pre){ m.innerHTML = preflightHTML(); return; }
   if (G && !UI.setup && !G.over && !UI.report && UI.treeOpen){ m.innerHTML = treeHTML(); return; }
   if (G && !UI.setup && !G.over && !UI.report && UI.advOpen && UI.adv){ m.innerHTML = adviceHTML(); return; }
   if (G && !UI.setup && !G.over && !UI.report && UI.gpop && !UI.move){ m.innerHTML = gangPopupHTML(); return; }
