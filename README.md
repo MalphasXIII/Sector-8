@@ -14,11 +14,20 @@ Aucune installation. Le jeu tient dans **un seul fichier HTML**, hors ligne :
 
 La partie est sauvegardée automatiquement dans le navigateur.
 
-| Création de partie | Recrutement |
+| Création de partie | Recrutement et commandement |
 |---|---|
 | ![Setup](docs/screens/01-setup.png) | ![Recrutement](docs/screens/05-recrutement.png) |
 
+| Fiche de gang (biographie au survol du portrait) | Classement |
+|---|---|
+| ![Gang](docs/screens/03-gang.png) | ![Classement](docs/screens/06-classement.png) |
+
 ## Ce qu'il y a dedans
+
+- **Un gang par secteur contrôlé, pas plus.** On garde ceux qu'on a en trop, mais on ne peut plus en embaucher. Les pots-de-vin coûtent de plus en plus cher quand on les répète dans un même secteur.
+- **Lisibilité** : la teinte de chaque case indique son propriétaire, la guerre ou la paix et une estimation de puissance militaire s'affichent pour chaque faction, le panneau de droite se replie ou passe à gauche, chaque bouton a une infobulle, et une fenêtre de 110 conseils (un nouveau par tour) explique le jeu.
+- **Conseils d'ordres** : le bouton Conseils propose des ordres (influence sur les sites libres, attaques seulement contre les factions en guerre).
+- **Sauvegarde** : automatique dans le navigateur, avec un export en fichier JSON (bouton ⭳ en haut à gauche).
 
 - **Gangs et équipement** : une vingtaine de profils, 4 emplacements d'objets, recherche technologique, armures de mouvement, amplificateurs à double attaque.
 - **Combat sans pitié** : un squad touché de plus de la moitié de sa Force en une attaque meurt sur le coup.
