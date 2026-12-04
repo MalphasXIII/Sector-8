@@ -1002,6 +1002,8 @@ function actGive(G, p, from, to, it){
   const a = G.gangs[from], b = G.gangs[to];
   if (!a||!b||a.owner!==p||b.owner!==p||a.loc!==b.loc||!a.items.includes(it)||!canUse(b,it)) return false;
   const keep = b.items.filter(x => slotOf(x) !== slotOf(it));
+  const lost = b.items.find(x => slotOf(x) === slotOf(it));   // l'objet remplacé est revendu, pas détruit en silence
+  if (lost) G.cash[p] += sellValue(lost);
   a.items = a.items.filter(x => x!==it); b.items = keep.concat([it]); return true;
 }
 function actEquip(G, p, gid, it){
