@@ -817,8 +817,8 @@ function gangCard(g, mineFlag){
    ${mineFlag&&!g.isNew?`<div style="margin-top:3px">${orderLabel(o)}</div>`:""}</div></div>`;
 }
 function selGang(id){ openGang(id); }
-function openGang(id){ const g = G.gangs[id]; if (!g) return; UI.eqSlot = null; UI.itemPop = null; UI.gpop = id; UI.gsel = id; UI.sel = g.loc; UI.move = false; render(); }
-function closeGang(){ UI.eqSlot = null; UI.itemPop = null; UI.gpop = null; UI.gsel = null; UI.move = false; render(); }
+function openGang(id){ const g = G.gangs[id]; if (!g) return; UI.secPop = null; UI.eqSlot = null; UI.itemPop = null; UI.gpop = id; UI.gsel = id; UI.sel = g.loc; UI.move = false; render(); }
+function closeGang(){ UI.secPop = null; UI.eqSlot = null; UI.itemPop = null; UI.gpop = null; UI.gsel = null; UI.move = false; render(); }
 function nextGang(dir, idleOnly){
   const g = G.gangs[UI.gpop]; if (!g) return;
   let list = gl(G).filter(x => x.owner===g.owner && x.loc===g.loc).sort((a,b)=>a.id-b.id);
@@ -885,10 +885,12 @@ function secStat(l){
 }
 function miniMap(g){
   const loc = g.loc, ids = [loc, ...TOPO.adj[loc]];
+  const mv = UI.move && g.owner === me() && !g.isNew, rng = mv ? moveRange(g) : 1;
+  if (mv && rng > 1 && TOPO.dist) for (let n=0;n<TOPO.adj.length;n++) if (n!==loc && !ids.includes(n) && TOPO.dist[loc][n] <= rng) ids.push(n);
   const sq = !TOPO.poly, S = 60;
   const poly = l => sq ? [[cc(l)*S,rr(l)*S],[cc(l)*S+S,rr(l)*S],[cc(l)*S+S,rr(l)*S+S],[cc(l)*S,rr(l)*S+S]] : TOPO.poly[l];
   const cen = l => sq ? [cc(l)*S+S/2, rr(l)*S+S/2] : TOPO.cents[l];
-  if (sq){ ids.length = 0; ids.push(loc); for (const n of TOPO.adj[loc]) ids.push(n); }
+  if (sq){ const keep = ids.slice(); ids.length = 0; ids.push(loc); for (const n of TOPO.adj[loc]) ids.push(n); for (const n of keep) if (!ids.includes(n)) ids.push(n); }
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   for (const l of ids) for (const p of poly(l)){ x0=Math.min(x0,p[0]); y0=Math.min(y0,p[1]); x1=Math.max(x1,p[0]); y1=Math.max(y1,p[1]); }
   const w = x1-x0, h = y1-y0, f = Math.max(w,h)/20, pad = f;
@@ -898,23 +900,50 @@ function miniMap(g){
     const t = secStat(l), s = t.s, col = s.owner !== null ? OC[s.owner] : "#6b665a", c = l===loc;
     const P = poly(l).map(p => p[0].toFixed(1)+","+p[1].toFixed(1)).join(" "), [cx,cy] = cen(l);
     const sites = t.kn ? `${t.a}/${t.n}` : "??";
-    svg += `<polygon points="${P}" fill="${s.owner!==null?col+"2b":"#141413"}" stroke="${c?"#d9b25a":s.owner!==null?col+"b0":"#3a372f"}" stroke-width="${(c?f*.28:f*.14).toFixed(2)}" stroke-linejoin="round"/>`
+    const reach = mv && l !== loc && cheb(loc,l) <= rng;
+    svg += `<g class="mmc ${reach?"reach":""}" onclick="mmClick(${l})" style="cursor:pointer"><polygon points="${P}" fill="${reach?"#d9b25a30":s.owner!==null?col+"2b":"#141413"}" stroke="${c?"#d9b25a":reach?"#e2a24a":s.owner!==null?col+"b0":"#3a372f"}" stroke-width="${(c?f*.28:reach?f*.28:f*.14).toFixed(2)}" ${reach?`stroke-dasharray="${(f*.8).toFixed(1)} ${(f*.5).toFixed(1)}"`:""} stroke-linejoin="round"/>`
       + (s.cops ? `<polygon points="${P}" fill="url(#cop)" pointer-events="none"/>` : "")
       + `<text x="${cx}" y="${(cy-f*.9).toFixed(1)}" text-anchor="middle" font-size="${(f*1.15).toFixed(1)}" fill="${s.owner!==null?col:"#8a8578"}">${sid(l)}${G.hq.includes(l)&&G.alive[G.hq.indexOf(l)]?" ⌂":""}</text>`
       + `<text x="${cx}" y="${(cy+f*.35).toFixed(1)}" text-anchor="middle" font-size="${f.toFixed(1)}" fill="#a8a294">${t.kn?CLASS_CODES[s.cls]:"??"} · ▪${sites}</text>`
       + `<text x="${cx}" y="${(cy+f*1.7).toFixed(1)}" text-anchor="middle" font-size="${f.toFixed(1)}">${t.mine?`<tspan fill="#efe7d6">■${t.mine} </tspan>`:""}${t.en?`<tspan fill="#d8604c">▣${t.en} </tspan>`:""}${s.cops?`<tspan fill="#d8604c">✖${s.cops}</tspan>`:""}</text>`;
+    svg += `</g>`;
   }
   svg += `</svg>`;
   const ct = secStat(loc);
   const rows = TOPO.adj[loc].map(l => { const t = secStat(l); const o = t.s.owner !== null ? `<span style="color:${OC[t.s.owner]}">${esc(G.names[t.s.owner])}</span>` : '<span class="dim">neutre</span>'; return `<tr><td>${sid(l)}</td><td>${o}</td><td>${t.kn?`${t.a}/${t.n}`:"??"}</td><td>${t.mine?`■${t.mine}`:""}</td><td class="red">${t.en?`▣${t.en}`:""}</td></tr>`; }).join("");
   const sumSites = ids.reduce((a,l)=>{ const t=secStat(l); return t.kn && t.s.owner===me() ? a+t.a : a; },0);
   const sumMine = ids.reduce((a,l)=>a+secStat(l).mine,0), sumEn = ids.reduce((a,l)=>a+secStat(l).en,0);
-  return `<div class="dim" style="font-size:11px;letter-spacing:.08em;margin-bottom:3px">ENVIRONS DE ${sid(loc)}</div>${svg}
+  return `<div class="dim" style="font-size:11px;letter-spacing:.08em;margin-bottom:3px">ENVIRONS DE ${sid(loc)}</div>${mv?`<div class="amb" style="font-size:12px;margin-bottom:3px">Mode déplacement : cliquez un secteur en pointillés pour y envoyer ce gang.</div>`:`<div class="dim" style="font-size:11px;margin-bottom:3px">Cliquez un secteur pour voir qui s'y trouve.</div>`}${svg}
    <div class="mono" style="font-size:11px;margin-top:4px">Ici : sites contrôlés <b class="gold">${ct.kn?`${ct.a}/${ct.n}`:"??"}</b> · vos gangs <b>${ct.mine}</b> · ennemis <b class="red">${ct.en}</b></div>
    <div class="mono dim" style="font-size:11px">Zone : ${sumSites} site(s) à vous · ${sumMine} gang(s) à vous · ${sumEn} ennemi(s) repéré(s)</div>
    <table class="mmt mono"><tr class="dim"><td>Sect.</td><td>Maître</td><td>Sites</td><td>Vous</td><td>Eux</td></tr>${rows}</table>`;
 }
-function gangPopupHTML(){ return gangPopupBase() + itemPopHTML(); }
+function mmClick(l){
+  const g = G.gangs[UI.gpop]; if (!g) return;
+  if (UI.move && g.owner === me() && l !== g.loc && cheb(g.loc,l) <= moveRange(g)){ UI.note = ""; setOrder(g.id, ["move", l]); return; }
+  if (!known(l)){ UI.note = "Secteur inexploré : brouillard de guerre."; return; }
+  UI.secPop = l; render();
+}
+function secPopHTML(){
+  if (UI.secPop == null) return "";
+  const l = UI.secPop, s = G.sec[l]; if (!s || !known(l)){ UI.secPop = null; return ""; }
+  const p = me(), d = district(s), all = here(G,l), vis = all.filter(g => g.owner===p || visible(G,g,p));
+  const hid = all.length - vis.length;
+  const rel = o => { if (o===p) return ["vous","#efe7d6"]; const r = G.dip ? relOf(G,p,o) : "war"; return [REL_FR[r]||r, {war:"#d8604c",peace:"#8fb58a",ally:"#6fb4d8",vassal:"#c79adb"}[r]||"#aaa"]; };
+  const line = g => { const [lab,c] = rel(g.owner); return `<div class="row" style="gap:8px;margin:3px 0">${face(g.kind,OC[g.owner],34)}<div><b>${esc(nm(g.kind))}</b> <span class="dim">N${g.lvl||1}</span><br><span style="color:${OC[g.owner]}">${esc(G.names[g.owner])}</span> · <span style="color:${c}">${lab}</span> · Force ${g.force}/10 · Atq ${atk(G,g)+g.force}</div></div>`; };
+  const mine = vis.filter(g => g.owner===p), allies = vis.filter(g => g.owner!==p && G.dip && ["ally","vassal"].includes(relOf(G,p,g.owner))), others = vis.filter(g => g.owner!==p && !allies.includes(g));
+  const sec = (t,a,c) => a.length ? `<h3 style="color:${c||"inherit"}">${t} (${a.length})</h3>${a.map(line).join("")}` : "";
+  const own = s.owner !== null ? `<span style="color:${OC[s.owner]}">${esc(G.names[s.owner])}</span> <span class="dim">(${rel(s.owner)[0]})</span>` : '<span class="dim">neutre</span>';
+  const sites = s.sites.map((n,i) => `<div class="row" style="gap:6px;margin:2px 0">${ic(SITE_ID(n),24)||""}<span>${esc(n)}</span><span class="dim">${s.active[i]?"activé":"non activé"}</span></div>`).join("");
+  return `<div class="modal sub" onclick="UI.secPop=null;render()"><div class="subw" style="max-width:460px;max-height:80vh;overflow:auto" onclick="event.stopPropagation()">
+   <div class="row" style="justify-content:space-between"><h2 style="margin:0">${sid(l)} — ${esc(s.name)}</h2><button onclick="UI.secPop=null;render()">✕</button></div>
+   <div class="dim" style="margin:3px 0">${d?esc(d.name)+" · ":""}${CLASS_NAMES[s.cls]} (${CLASS_CODES[s.cls]}) · tolérance ${tol(G,s)} · Maître : ${own}</div>
+   ${sites?`<h3>Sites</h3>${sites}`:""}
+   ${sec("Vos gangs",mine,"#efe7d6")}${sec("Alliés et vassaux",allies,"#6fb4d8")}${sec("Autres overlords",others,"#d8604c")}
+   ${!vis.length?'<div class="dim" style="margin:8px 0">Aucun gang repéré ici.</div>':""}${hid>0?`<div class="dim" style="margin:6px 0">${hid} gang(s) caché(s) : votre Détection ne bat pas leur Furtivité.</div>`:""}
+   <div class="row" style="margin-top:8px"><button onclick="UI.secPop=null;render()">Fermer</button></div></div></div>`;
+}
+function gangPopupHTML(){ return gangPopupBase() + itemPopHTML() + secPopHTML(); }
 function gangPopupBase(){
   const g = G.gangs[UI.gpop]; if (!g){ UI.gpop = null; return ""; }
   const mine = g.owner === me(), col = OC[g.owner], k = GANGS[g.kind];
@@ -981,7 +1010,7 @@ function orderPanel(g){
   const s = G.sec[g.loc], p = me(), o = UI.pend.gangs[g.id];
   const B = (lab, ord, cls) => `<button title="${esc(TIP[ord[0]]||"")}" class="${o&&o[0]===ord[0]&&(ord.length<2||o[1]===ord[1])?"on":""} ${cls||""}" onclick='setOrder(${g.id}, ${JSON.stringify(ord)})'>${ic("action_"+ord[0],20)} ${lab}</button>`;
   let h = `<div class="ord"><b class="amb">ORDRES — ${nm(g.kind)}</b> <span class="dim">(en ${sid(g.loc)})</span><div class="order-actions">`;
-  h += `<button title="${esc(TIP.move)}" class="${UI.move?"on":""}" onclick="UI.move=!UI.move;UI.note=UI.move?'Cliquez un secteur voisin sur la carte (Échap pour annuler).':'';render()">${ic("action_move",16)} Déplacer…</button>`;
+  h += `<button title="${esc(TIP.move)}" class="${UI.move?"on":""}" onclick="UI.move=!UI.move;UI.note=UI.move?'Cliquez un secteur voisin dans la minimap (Échap pour annuler).':'';render()">${ic("action_move",16)} Déplacer…</button>`;
   if (s.owner !== p) h += B("Prendre le contrôle", ["control"]);
   h += B("Chaos", ["chaos"]);
   h += B(`Se soigner (+${Math.min(10-g.force,healAmount(G,g))} Force)`, ["heal"]) + B("Se cacher", ["hide"]) + B("Dénoncer", ["snitch"]);
@@ -1404,7 +1433,7 @@ function renderModal(){
   if (G && !UI.setup && !G.over && UI.preOpen && UI.pre){ m.innerHTML = preflightHTML(); return; }
   if (G && !UI.setup && !G.over && !UI.report && UI.treeOpen){ m.innerHTML = treeHTML(); return; }
   if (G && !UI.setup && !G.over && !UI.report && UI.advOpen && UI.adv){ m.innerHTML = adviceHTML(); return; }
-  if (G && !UI.setup && !G.over && !UI.report && UI.gpop && !UI.move){ m.innerHTML = gangPopupHTML(); return; }
+  if (G && !UI.setup && !G.over && !UI.report && UI.gpop){ m.innerHTML = gangPopupHTML(); return; }
   if (G && !UI.setup && G.over){
     const w = G.over.winner, win = w === me();
     m.innerHTML = `<div class="modal"><div>${typeof IMG!=="undefined"&&IMG.victory&&!G.over.lost?`<img class="splash" alt="" src="${IMG.victory}">`:""}<div class="title" style="font-size:20px">${G.over.lost?"VOUS ÊTES MORT":win?"VOUS RÉGNEZ SUR LES RUINES":"UN AUTRE RÈGNE"}</div>
