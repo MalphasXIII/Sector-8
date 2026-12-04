@@ -507,6 +507,14 @@ function chaosForecast(loc){
   return {N, t, mean:N/3, risk: binomTail(N, P.p, t), cash: N/3*P.class_mult[s.cls]*k, n:gs.length};
 }
 function cancelAllOrders(){ for (const g of myGangs()) delete UI.pend.gangs[g.id]; UI.move=false; render(); }
+function contactMark(g){
+  const en = visEnemies(g.loc); if (!en.length) return "";
+  const rel = o => G.dip ? relOf(G,me(),o) : "war";
+  const worst = en.some(e => rel(e.owner)==="war") ? "war" : en.some(e => rel(e.owner)==="peace") ? "peace" : "ally";
+  const id = {war:"icon_rel_war",peace:"icon_rel_peace",ally:"icon_rel_ally",vassal:"icon_rel_vassal"}[worst];
+  const tip = en.map(e => nm(e.kind)+" ("+G.names[e.owner]+", "+(REL_FR[rel(e.owner)]||"")+")").join(", ");
+  return ` <span class="ib" title="Troupe adverse sur ce secteur : ${esc(tip)}" style="${worst==="war"?"filter:drop-shadow(0 0 3px #d8604c)":""}">${ic(id,18)}<b class="${worst==="war"?"red":"amb"}">${en.length}</b></span>`;
+}
 function chaosGauge(g){
   const o = UI.pend.gangs[g.id]; if (!o || o[0]!=="chaos") return "";
   const f = chaosForecast(g.loc); if (!f) return "";
@@ -1077,7 +1085,7 @@ function gangsHTML(){
   return `<div class="row">${btn("all","Tous",gs.length)}${btn("idle","Sans ordre",idle)}${btn("done","Avec ordre",done)}
     <button class="${UI.gsort==="loc"?"on":""}" onclick="UI.gsort=UI.gsort==='loc'?'':'loc';render()">Tri : ${UI.gsort==="loc"?"secteur":"inactifs d'abord"}</button></div>
     <div class="${idle?"amb":"ph"}" style="margin:6px 0">${idle?`${idle} gang(s) sans ordre`:"Tous les gangs ont un ordre"}${nw?` · ${nw} nouveau(x) (ne peuvent pas agir ce tour)`:""}</div>
-    <div class="scroll"><table><tr><th>État</th><th>Gang</th><th>Sect.</th><th>F</th><th>Équip.</th><th>Ent.</th><th>Ordre</th></tr>` + rows.map(g => `<tr class="clk" onclick="UI.tab='sector';selGang(${g.id})" style="${st(g)===1?"background:#1b1311":""}"><td>${badge(g)}</td><td style="color:${OC[me()]}"><span class="ib">${face(g.kind,OC[me()],24)}${esc(nm(g.kind))}</span></td><td>${sid(g.loc)}</td><td class="${g.force<=3?"red":""}">${g.force}</td><td class="dim">${g.items.length}</td><td>${GANGS[g.kind].upk}</td><td>${g.isNew?'<span class="dim">—</span>':orderLabel(UI.pend.gangs[g.id])+chaosGauge(g)}${UI.pend.gangs[g.id]&&!g.isNew?` <button class="ib" title="Annuler l'ordre de ce gang" style="padding:0 6px;margin-left:4px" onclick="event.stopPropagation();setOrder(${g.id},null)">✕</button>`:""}</td></tr>`).join("") + `</table></div>`
+    <div class="scroll"><table><tr><th>État</th><th>Gang</th><th>Sect.</th><th>F</th><th>Équip.</th><th>Ent.</th><th>Ordre</th></tr>` + rows.map(g => `<tr class="clk" onclick="UI.tab='sector';selGang(${g.id})" style="${st(g)===1?"background:#1b1311":""}"><td>${badge(g)}</td><td style="color:${OC[me()]}"><span class="ib">${face(g.kind,OC[me()],24)}${esc(nm(g.kind))}</span></td><td>${sid(g.loc)}${contactMark(g)}</td><td class="${g.force<=3?"red":""}">${g.force}</td><td class="dim">${g.items.length}</td><td>${GANGS[g.kind].upk}</td><td>${g.isNew?'<span class="dim">—</span>':orderLabel(UI.pend.gangs[g.id])+chaosGauge(g)}${UI.pend.gangs[g.id]&&!g.isNew?` <button class="ib" title="Annuler l'ordre de ce gang" style="padding:0 6px;margin-left:4px" onclick="event.stopPropagation();setOrder(${g.id},null)">✕</button>`:""}</td></tr>`).join("") + `</table></div>`
     + `<div class="row" style="margin-top:6px"><button title="Retire tous les ordres donnés ce tour" onclick="cancelAllOrders()">Annuler tous les ordres</button><button onclick="repeatOrders()">Réappliquer les ordres du tour précédent</button><span class="dim">entretien total ${fmt(upkeepOf(G,me()))}/t</span></div>`;
 }
 function arsenalHTML(){
