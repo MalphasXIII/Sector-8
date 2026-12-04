@@ -143,6 +143,7 @@ function districtLayout(G, topo){
     seeds.reduce((best,seed,i) => topo.dist[c][seed] < topo.dist[c][seeds[best]] ? i : best, 0));
 }
 
+const hireRoom = (G,p) => gangCount(G,p) < Math.min(G.P.max_gangs, G.sec.reduce((n,s)=>n+(s.owner===p?1:0),0));
 function hireCost(G,p,kind,loc){
   return Math.round(GANGS[kind].hir * bonus(G,p,G.sec[loc],"hire"));
 }
@@ -404,7 +405,7 @@ function step(G, human, AI){
       const [slot, loc] = od.hire; const kind = G.queue[pi][slot];
       if (!GANGS[kind] || G.sec[loc]?.owner !== pi) continue;
       const gh = hireCost(G,pi,kind,loc);
-      if (G.cash[pi] >= gh && gangCount(G,pi) < P.max_gangs && G.sec[loc].owner === pi && countOwner(G,loc,pi) < P.max_per_sector){
+      if (G.cash[pi] >= gh && hireRoom(G,pi) && G.sec[loc].owner === pi && countOwner(G,loc,pi) < P.max_per_sector){
         G.cash[pi] -= gh; addGang(G, pi, kind, loc); G.queue[pi][slot] = drawGang(G);
         ev(G,"hire",`${pname(G,pi)} recrute ${kind} en ${sid(loc)} (−${gh})`, loc, [pi]);
       }

@@ -26,7 +26,7 @@ const AI = {
     const scores = G.queue[p].map(k => AI.gangScore(pf, k, G.turn));
     const pool = mysec.filter(s => countOwner(G,s.loc,p) < P.max_per_sector);
     let quality = 0.3;
-    if (mine.length < P.max_gangs) for (const s of pool) for (const [i,k] of G.queue[p].entries()){
+    if (hireRoom(G,p)) for (const s of pool) for (const [i,k] of G.queue[p].entries()){
       const cost = hireCost(G,p,k,s.loc);
       const value = scores[i] + (GANGS[k].hir-cost)/14 + siteSum(G,s,"hel")*.12;
       if (value > quality && spend >= cost){ quality = value; res.hire = [i,s.loc]; }
