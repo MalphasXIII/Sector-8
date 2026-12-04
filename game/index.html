@@ -2717,7 +2717,28 @@ function advise(){
   const p = me(), rs = G.rs; let od;
   try { od = AI.decide(G, p); } finally { G.rs = rs; }
   const gangs = {};
-  for (const g of myGangs()){ if (g.isNew || UI.pend.gangs[g.id]) continue; const o = od.gangs && od.gangs[g.id]; if (o && (o[0]!=="equip" || true)) gangs[g.id] = o; }
+  const hostile = o => { // jamais conseiller une agression contre une faction avec laquelle on n'est pas en guerre
+    if (!o || !G.dip) return false;
+    let tgt = null;
+    if (o[0]==="attack"){ const t = G.gangs[o[1]]; tgt = t ? t.owner : null; }
+    else if (o[0]==="control"){ tgt = null; }
+    return tgt !== null && tgt !== p && !atWar(G, p, tgt);
+  };
+  const ctl = (g,o) => o && o[0]==="control" && G.dip && (() => { const t = G.sec[g.loc].owner; return t !== null && t !== p && !atWar(G, p, t); })();
+  const taken = {}; // sites déjà visés par un conseil ou un ordre
+  for (const g of myGangs()){ const o = UI.pend.gangs[g.id]; if (o && o[0]==="influence") taken[g.loc+":"+o[1]] = 1; }
+  for (const g of myGangs()){ if (g.isNew || UI.pend.gangs[g.id]) continue; let o = od.gangs && od.gangs[g.id]; if (hostile(o) || ctl(g,o)) o = null;
+    if (o && o[0]==="influence") taken[g.loc+":"+o[1]] = 1;
+    if (o) gangs[g.id] = o; }
+  // influence : un squad sans mission utile (ou en simple chaos) travaille sur les sites pas encore contrôlés de son secteur
+  for (const g of myGangs()){
+    if (g.isNew || UI.pend.gangs[g.id]) continue; const o = gangs[g.id];
+    if (o && o[0] !== "chaos") continue;
+    const s = G.sec[g.loc]; if (s.owner !== p || s.cops > 0 || influenceDice(G,g) <= 0) continue;
+    let best = -1, rem = 1e9;
+    s.sites.forEach((n,i) => { if (s.active[i] || taken[g.loc+":"+i]) return; const r = SITES[n].resist - (s.prog[i]||0); if (r < rem){ rem = r; best = i; } });
+    if (best >= 0){ gangs[g.id] = ["influence", best]; taken[g.loc+":"+best] = 1; }
+  }
   UI.adv = {gangs, hire: UI.pend.hire ? null : (od.hire || null)};
   UI.advOpen = true; render();
 }
