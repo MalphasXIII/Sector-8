@@ -19,6 +19,7 @@ const AI = {
     const mine = gl(G).filter(g => g.owner === p);
     const mysec = G.sec.filter(s => s.owner === p);
     const orders = {}, res = {};
+    if (G.dip) DIPAI.diplo(G,p);
     const flow = Math.max(0, upkeepOf(G,p) - incomeOf(G,p));
     let spend = G.cash[p] - upkeepOf(G,p) - flow;
     const scores = G.queue[p].map(k => AI.gangScore(pf, k, G.turn));
@@ -46,7 +47,7 @@ const AI = {
       if (g.isNew) continue;
       if (noise && G.r() < noise){ orders[g.id] = ["hide"]; continue; }
       const loc = g.loc, s = G.sec[loc];
-      const enemies = here(G,loc).filter(e => e.owner !== p && visible(G,e,p));
+      const enemies = here(G,loc).filter(e => e.owner !== p && visible(G,e,p) && atWar(G,p,e.owner));
       const allies = here(G,loc).filter(a => a.owner === p);
       let o = null;
       if (enemies.length && s.cops === 0){
@@ -72,7 +73,7 @@ const AI = {
         }
       }
       if (!o && explorers.has(g.id)){
-        if (s.owner !== p && s.cops === 0) o = ["control"];
+        if (s.owner !== p && s.cops === 0 && (s.owner === null || atWar(G,p,s.owner))) o = ["control"];
         else { const t = AI.pickTarget(G,g,p,pf); if (t != null && t !== loc) o = ["move", AI.stepToward(loc,t,moveRange(g))]; }
       }
       if (!o && s.owner === p){
@@ -104,11 +105,12 @@ const AI = {
         if (!o){
           const ex = chaosDice(G,g)/3;
           if (s.owner === p && ex > 0.5 && (budget[loc]||0) >= ex){ o = ["chaos"]; budget[loc] -= ex; }
-          else o = s.owner === p ? ["hide"] : ["control"];
+          else o = (s.owner === p || (s.owner !== null && !atWar(G,p,s.owner))) ? ["hide"] : ["control"];
         }
       }
       orders[g.id] = o;
     }
+    if (G.dip) DIPAI.units(G,p,pf,orders,mine);
     res.gangs = orders;
     const cnt = {};
     for (const gid in orders) if (orders[gid][0] === "chaos"){ const l = G.gangs[gid].loc; cnt[l] = (cnt[l]||0)+1; }
@@ -132,7 +134,7 @@ const AI = {
     let best = null, bvv = -1e9; let hunt = pf.hunt != null ? pf.hunt : 0.2;
     if (sectorCount(G,p) >= G.P.snowball_sec) hunt = Math.max(hunt, 0.7); // emballement : le dominant écrase ses voisins
     for (const s of G.sec){
-      if (s.owner === p || s.cops > 0) continue;
+      if (s.owner === p || s.cops > 0 || (s.owner !== null && !atWar(G,p,s.owner))) continue;
       const d = cheb(g.loc, s.loc); if (d > 6) continue;
       const known = G.explored[p].has(s.loc) || s.loc === g.loc;
       const dct = district(s);
@@ -192,3 +194,110 @@ const AI = {
   },
 };
 if (typeof module !== "undefined") module.exports = {AI, PROFILES};
+
+// ===== IA — diplomatie, espionnage, dossiers =====
+const DIPAI = {
+  confirm(G, p, g, kind, t, od, flagged){ // règle d'espérance : une opération repérée vaut-elle le coup ?
+    if (!flagged) return true;
+    let w = {kill:0.7, purge:0.55, unrest:0.35, sabo:0.2}[kind] + (G.dip.dom === t.victim ? 0.2 : 0) + (atWar(G,p,t.victim) ? 0.25 : 0);
+    if (strength(G,t.victim) > strength(G,p)*1.5 && !atWar(G,p,t.victim)) w *= 0.5;
+    return G.r() < w;
+  },
+  offered(G, p, to, kind){ return G.dip.inbox.some(o => o.from === p && o.to === to && o.kind === kind); },
+  diplo(G, p){
+    const d = G.dip, P = G.P, tr = dtr(G,p), pf = PROFILES[(G.prof && G.prof[p]) || "balanced"], A = alive(G).filter(q => q !== p);
+    const sec = q => sectorCount(G,q), me = sec(p), inc = incomeOf(G,p);
+    // dossiers : un usage par tour
+    const L = d.dossiers[p].filter(e => { const f = d.facts.find(x => x.id === e.fid); if (!f || G.turn - f.t > P.dossier_life){ dossierDrop(G,p,e.did); return false; } return true; });
+    L.sort((x,y) => y.level - x.level);
+    for (const e of L){
+      const f = d.facts.find(x => x.id === e.fid);
+      if (f.author === p){ dossierDrop(G,p,e.did); continue; }
+      if (e.level < 1) continue;
+      const sev = sevOf(f.kind), sd = (G.turn + e.did) % 3;
+      if (tr.info === "reveal" && (f.victim === p || d.compat[p][f.author] < 1)){ dossierAct(G,p,e.did,"reveal"); break; }
+      if (tr.info === "ransom" && G.alive[f.author] && !this.offered(G,p,f.author,"ransom")){ const r = dossierAct(G,p,e.did,"ransom",null,Math.ceil(sev*(e.level+1)*2.5)); if (r.ok || r.pending) break; if (e.level >= 2 && sd === 0){ dossierAct(G,p,e.did,"reveal"); break; } }
+      if (tr.info === "sell" || (tr.info === "ransom" && e.level >= 1)){ const b = G.alive[f.victim] && f.victim !== p ? f.victim : null;
+        if (b != null && sd === 1){ const r = dossierAct(G,p,e.did,"sell",b,Math.ceil(sev*(e.level+1)*2)); if (r.ok || r.pending) break; } }
+      if (tr.info === "bury" && G.turn - e.t > 6){ dossierDrop(G,p,e.did); break; }
+    }
+    // paix
+    for (const q of warList(G,p)) if ((G.turn + p) % 3 === 0 && !this.offered(G,p,q,"peace")) dipPropose(G,p,q,{kind:"peace"});
+    // intégration des vassaux
+    for (const v of A) if (d.master[v] === p && (G.turn + p) % 4 === 0 && G.r() < 0.35) dipPropose(G,p,v,{kind:"integrate"});
+    const top = A.reduce((b,q) => (b == null || sec(q) > sec(b)) ? q : b, null);
+    if ((G.turn + p) % 3 === 1){
+      // vassalité des petits vers le dominant
+      if (d.dom != null && d.dom !== p && me > 0 && me < sec(d.dom)*0.4 && d.rel[p][d.dom] === "peace" && G.r() < (1-tr.treach)*0.5 && !this.offered(G,p,d.dom,"vassal")) dipPropose(G,p,d.dom,{kind:"vassal"});
+      // le dominant exige la soumission d'un petit voisin
+      if (d.dom === p) for (const q of A) if (sec(q) > 0 && sec(q) < me*0.5 && d.rel[p][q] === "peace" && contacts(G,p,q) > 0 && G.r() < 0.12*tr.greed && !this.offered(G,p,q,"demandvassal")){ dipPropose(G,p,q,{kind:"demandvassal"}); break; }
+      // alliances : entre moyens, ou entre voisins compatibles
+      for (const q of A) if (d.rel[p][q] === "peace" && d.compat[p][q] >= P.ally_min - 1 && allyList(G,p).length < 2 && G.r() < 0.4*tr.loy + (d.dom != null && q !== d.dom && p !== d.dom ? 0.25 : 0) && !this.offered(G,p,q,"ally")){ dipPropose(G,p,q,{kind:"ally"}); break; }
+      // racket diplomatique
+      for (const q of A) if (d.rel[p][q] === "peace" && strength(G,p) >= strength(G,q)*1.6 && contacts(G,p,q) > 0 && G.r() < 0.10*tr.greed && !this.offered(G,p,q,"extort")){ dipPropose(G,p,q,{kind:"extort", amt:1+Math.floor(incomeOf(G,q)/5), turns:8}); break; }
+    }
+    // ventes et achats de territoires
+    if ((G.turn + p) % 4 === 2){
+      if (G.cash[p] < 8){
+        const mine = G.sec.filter(s => s.owner === p && s.loc !== G.hq[p] && !gl(G).some(g => g.owner === p && g.loc === s.loc)).sort((a,b) => dipValue(G,a) - dipValue(G,b));
+        const buyers = A.filter(q => d.rel[p][q] === "peace" || d.rel[p][q] === "ally").sort((a,b) => G.cash[b] - G.cash[a]);
+        if (mine.length && buyers.length && G.r() < 0.5*tr.greed) dipPropose(G,p,buyers[0],{kind:"sell", loc:mine[0].loc, price:Math.floor(dipValue(G,mine[0])*0.95)});
+      } else if (G.cash[p] > 60 && G.r() < 0.12*tr.greed){
+        const t = G.sec.filter(s => s.owner != null && s.owner !== p && d.rel[p][s.owner] === "peace" && s.loc !== G.hq[s.owner] && TOPO.adj[s.loc].some(m => G.sec[m].owner === p));
+        if (t.length){ const s = t[Math.floor(G.r()*t.length)]; dipPropose(G,p,s.owner,{kind:"buy", loc:s.loc, price:Math.ceil(dipValue(G,s)*1.4)}); }
+      }
+    }
+    // déclaration de guerre
+    if (warList(G,p).length < P.war_max && G.r() < 0.12*pf.aggr*(G.turn > 12 ? 1.5 : 0.6)){
+      let best = null, bs = 2.0;
+      for (const q of A){
+        const r = d.rel[p][q]; if (r === "war" || r === "vassal") continue;
+        const c = contacts(G,p,q) + contacts(G,q,p); if (!c && G.target?.[p] !== q) continue;
+        let s = (hasCb(G,p,q) ? 2.2 : 0) - d.compat[p][q]*0.35 + Math.min(c,4)*0.35 + (me+1)/(sec(q)+1)*0.4 - (sec(q)/(me+1))*0.3;
+        if (d.dom === q && d.dom !== p && sec(p) >= sec(q)*P.coal_mid) s += 1.8;
+        if (G.target?.[p] === q) s += 2;
+        if (r === "ally") s = tr.treach > 0.5 && G.r() < 0.1 ? s - 1 : -9;
+        s += (G.r()-0.5)*0.8;
+        if (s > bs){ bs = s; best = q; }
+      }
+      if (best != null) declareWar(G,p,best,"");
+    }
+  },
+  units(G, p, pf, orders, mine){
+    const d = G.dip, P = G.P, tr = dtr(G,p), A = alive(G).filter(q => q !== p);
+    const hostile = q => d.rel[p][q] !== "ally" && d.rel[p][q] !== "vassal" && (atWar(G,p,q) || d.dom === q || d.compat[p][q] < 1 || hasCb(G,p,q));
+    const targets = A.filter(hostile);
+    const slots = Math.round(tr.spy*2.2) + (tr.spy >= 0.9 ? 1 : 0);
+    const cands = mine.filter(g => !g.isNew && g.id in G.gangs && stat(G,g,"stl") >= P.op_min_stl && !(g.spent && g.opT != null && G.turn - g.opT < 99)).sort((a,b) => stat(G,b,"stl") - stat(G,a,"stl"));
+    let used = 0;
+    if (targets.length) for (const g of cands){
+      if (used >= slots) break;
+      const loc = g.loc, s = G.sec[loc];
+      if (s.owner != null && s.owner !== p && targets.includes(s.owner)){
+        const foes = here(G,loc).filter(x => x.owner === s.owner);
+        let o = null;
+        const pick = k => { const oo = k === "kill" && foes.length ? ["op","kill",foes.sort((a,b) => (b.lvl||1)*3+b.force - (a.lvl||1)*3-a.force)[0].id] : k === "kill" ? null : ["op",k]; return oo && opCheck(G,g,oo) ? oo : null; };
+        if (tr.spy >= 0.4 && (atWar(G,p,s.owner) || d.dom === s.owner)) o = pick("kill");
+        if (!o && tr.spy >= 0.4 && G.researched[s.owner].size > 12 && G.r() < 0.5) o = pick("purge");
+        if (!o && atWar(G,p,s.owner)) o = pick("unrest");
+        if (!o) o = pick("sabo");
+        if (o){ orders[g.id] = o; used++; continue; }
+      }
+      if (s.owner === p || s.owner == null || !targets.includes(s.owner)){
+        const tsec = G.sec.filter(x => x.owner != null && targets.includes(x.owner) && cheb(loc,x.loc) <= 6).sort((a,b) => cheb(loc,a.loc) - cheb(loc,b.loc))[0];
+        if (tsec && (orders[g.id] == null || orders[g.id][0] === "hide" || orders[g.id][0] === "control")){ orders[g.id] = ["move", AI.stepToward(loc,tsec.loc,moveRange(g))]; used++; }
+      }
+    }
+    // contre-espionnage / enquête
+    const free = mine.filter(g => !g.isNew && g.id in G.gangs && stat(G,g,"det") >= 8 && (!orders[g.id] || ["hide","control","heal"].includes(orders[g.id][0]))).sort((a,b) => stat(G,b,"det") - stat(G,a,"det"));
+    const hit = d.facts.filter(f => f.victim === p && !f.exposed && G.turn - f.t <= 8);
+    if (free.length){
+      if (hit.length && G.r() < 0.7) orders[free[0].id] = ["investigate", p];
+      else if (tr.spy >= 0.4 && free.length > 2){
+        const rec = d.suspLog.filter(x => x.victim === p && G.turn - x.t <= 12).map(x => x.sus);
+        const q = rec.length ? rec[rec.length-1] : (d.dom != null && d.dom !== p ? d.dom : null);
+        if (q != null && G.alive[q]) orders[free[0].id] = ["investigate", q];
+      }
+    }
+  },
+};

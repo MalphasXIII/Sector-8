@@ -14,10 +14,12 @@ function loadGame(){
     ITEMS:data.items, SITES:data.sites,
   });
   vm.runInContext(read("engine.js").replaceAll('"RIGHT HANDS"',JSON.stringify(names["RIGHT HANDS"])),context);
+  vm.runInContext(read("diplo.js"),context);
   vm.runInContext(read("ai.js"),context);
   return vm.runInContext(`({
     newGame,step,AI,PROFILES,MODES,OVERLORD_RULES,DISTRICTS,gl,buildTopo,checkVictory,
     tol,hireCost,itemCost,sectorIncome,stat,influenceDice,researchDice,healAmount,actEquip,
+    dipPropose,dipReply,dossierAct,opPreview,declareWar,setRel,dipEnd,opCheck,opResolve,investigate,dipEval,dipInit,DIP_P,OP_KINDS,DIPAI,sectorCount,
     makeR,restore(G){ TOPO = buildTopo(G.map); G.r = makeR(G); },
     GANGS,ITEMS,SITES
   })`, context);

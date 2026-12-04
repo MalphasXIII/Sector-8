@@ -153,7 +153,7 @@ function influenceDice(G,g){
 function researchDice(G,g){
   const s = G.sec[g.loc];
   return Math.round(Math.max(0,stat(G,g,"res")) * G.P.research_mult *
-    bonus(G,g.owner,s.owner === g.owner ? s : null,"research"));
+    bonus(G,g.owner,s.owner === g.owner ? s : null,"research") * (s.sabo > G.turn ? G.P.sabo_mult : 1));
 }
 function healAmount(G,g){
   return Math.max(0,stat(G,g,"hel")+1+(faction(G,g.owner)?.heal ?? 0));
@@ -164,13 +164,13 @@ function districtSynergy(s){
 }
 function sectorIncome(G,s,p){
   return Math.round(100 * (G.P.sector_income + Math.floor(siteSum(G,s,"cas")*G.P.site_cash_mult) + Number(districtSynergy(s))) *
-    bonus(G,p,s,"income"))/100;
+    bonus(G,p,s,"income") * (s.sabo > G.turn ? G.P.sabo_mult : 1))/100;
 }
 
 function newGame(opt){
   opt = opt || {};
   const seed = opt.seed != null ? opt.seed : Math.floor(Math.random()*2**31);
-  const G = {seed, rs: seed|0, P: Object.assign({}, P0, opt.params||{}), n: opt.players||6,
+  const G = {seed, rs: seed|0, P: Object.assign({}, P0, typeof DIP_P !== "undefined" ? DIP_P : {}, opt.params||{}), n: opt.players||6,
     map: opt.map || "cairo", mode: opt.mode || "dom", diff: opt.diff != null ? opt.diff : 2, human: opt.human != null ? opt.human : 0,
     turn: 0, nid: 0, gangs: {}, over: null, events: [], evHist: [], combats: [], hist: []};
   G.r = makeR(G);
@@ -214,6 +214,7 @@ function newGame(opt){
   G.target = null;
   if (G.mode === "elim") { G.target = {}; for (let p=0;p<n;p++){ const o=[...Array(n).keys()].filter(x=>x!==p); G.target[p]=pick(G,o);} }
   G.prof = opt.profiles || [];
+  if (typeof dipInit === "function") dipInit(G);
   return G;
 }
 function drawGang(G){ return pick(G, GANG_POOL); }
@@ -225,7 +226,7 @@ function addGang(G, owner, kind, loc, force){
 }
 const S = (G, loc) => G.sec[loc];
 const gl = G => Object.values(G.gangs);
-const here = (G, loc) => gl(G).filter(g => g.loc === loc);
+const here = (G, loc) => gl(G).filter(g => g.loc === loc && !g.away);
 const slotOf = it => { const t = ITEMS[it].typ; return t<=1 ? "m" : t===2 ? "r" : t===3 ? "a" : "x"; };
 const SLOT_NAMES = {m:"Corps à corps", r:"Distance", a:"Armure", x:"Amplification"};
 const XPT = [0, 10, 26, 52, 90];
@@ -286,7 +287,7 @@ function bestDet(G, loc, o){
   if (!gs.length) return -99;
   return Math.max(...gs.map(g => stat(G,g,"det"))) + (gs.length-1);
 }
-function visible(G, g, o){ return bestDet(G, g.loc, o) >= stlEff(G, g); }
+function visible(G, g, o){ return bestDet(G, g.loc, o) >= stlEff(G, g) || (typeof csActive === "function" && csActive(G,o) && g.owner !== o && G.sec[g.loc].owner === o); }
 function canUse(g, it){ return GANGS[g.kind].tec >= ITEMS[it].tec; }
 function rLane(it){ const t = ITEMS[it].typ; return t<=1 ? 0 : t-1; }
 function rCap(G, p, it){ // tech max recherchable dans la filière : dernier palier acquis + research_ahead
@@ -386,6 +387,7 @@ function crackdown(G, s){
 function step(G, human, AI){
   const P = G.P, n = G.n;
   G.turn++; G.events = []; G.combats = []; G.stat = G.stat || {};
+  if (typeof dipEnsure === "function") dipEnsure(G);
   G.stat = {crackdowns:0, kills:0, attacks:0, captures:0, chaos_cash:0};
   const orders = {};
   for (let p=0;p<n;p++){
@@ -414,6 +416,7 @@ function step(G, human, AI){
   for (const p in orders){ for (const loc of (orders[p].bribe||[])){ const s = G.sec[loc]; if (G.cash[+p] >= P.bribe_cost && s?.owner === +p){ G.cash[+p] -= P.bribe_cost; s.bribe += P.bribe_bonus; ev(G,"bribe",`${pname(G,+p)} arrose les flics en ${sid(loc)} (+${P.bribe_bonus} tolérance)`, loc, [+p]); } } }
   let og = gl0.filter(g => g.id in G.gangs && g.order);
   shuffle(G, og);
+  if (G.dip) dipStepBegin(G, og, orders);
   // équipement
   for (const g of og){
     const o = g.order; if (o[0] !== "equip") continue;
@@ -432,10 +435,11 @@ function step(G, human, AI){
   }
   // combats
   const attacks = og.filter(g => g.order[0]==="attack" && g.id in G.gangs).map(g => [g, G.gangs[g.order[1]]]);
-  const valid = attacks.filter(([a,t]) => t && t.loc === a.loc && t.owner !== a.owner);
+  const valid = attacks.filter(([a,t]) => t && t.loc === a.loc && t.owner !== a.owner && !t.away && !a.away);
   const pend = [];
   for (const [a,t] of valid){
     G.stat.attacks++;
+    if (G.dip) dipIncident(G, a.owner, t.owner, "attack", a.loc);
     if (t.hide){
       const hp = Math.min(0.85, Math.max(0.15, 0.5 + 0.05*(stlEff(G,t) - bestDet(G,a.loc,a.owner))));
       if (G.r() < hp){ ev(G,"miss",`${a.kind} (${pname(G,a.owner)}) ne trouve pas ${t.kind} (${pname(G,t.owner)}) en ${sid(a.loc)}`, a.loc, [a.owner,t.owner]); continue; }
@@ -489,6 +493,7 @@ function step(G, human, AI){
       if (G.r() < pr){
         const prev = s.owner;
         setOwner(G, s, +o); G.stat.captures++;
+        if (G.dip && prev !== null) dipIncident(G, +o, prev, "capture", +loc);
         for (const g of byloc[loc]) if (g.owner === +o) giveXp(G, g, 3);
         ev(G,"capture",`${pname(G,+o)} prend ${sid(+loc)}${prev!==null?" à "+pname(G,prev):""} (${Math.round(pr*100)}%)`, +loc, [+o].concat(prev!==null?[prev]:[]));
         break;
@@ -562,6 +567,7 @@ function step(G, human, AI){
     for (const s of G.sec) if (s.owner===p) setOwner(G, s, null);
     ev(G,"elim",`${pname(G,p)} EST ÉLIMINÉ`, G.hq[p], [p]);
   }
+  if (G.dip) dipEnd(G);
   G.hist.push({t:G.turn, sec:Array.from({length:n},(_,p)=>sectorCount(G,p)), cash:G.cash.slice(), gangs:Array.from({length:n},(_,p)=>gangCount(G,p))});
   G.evHist.push(...G.events);
   checkVictory(G);
