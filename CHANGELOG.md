@@ -9,6 +9,7 @@
 - Teinte du propriétaire sur la carte, panneau latéral repliable et déplaçable, biographies au survol des portraits (90 gangs réécrits).
 - Conseils : influence des sites non activés, attaques limitées aux factions en guerre.
 - Assets v2 (pilote et vague 1) branchés : textures de sol par classe de quartier, drapeaux de propriétaire, marqueurs de QG, jetons de squad par archétype, marqueurs (sélection, caché, police, agent absent), icônes de relations dans la liste des factions, icônes d'opérations et de dossiers, icône de l'onglet Back-channels, bandeau de l'écran de lancement, illustration de victoire, fond de ville et cadre doré du bouton « Terminer le tour ». Non branchés faute d'asset utilisable : panneaux 9-slice, cadres de niveau tech, curseurs, effets.
+- Carte zoomable et déplaçable : molette, glisser, boutons + − ⌂ (vue d'ensemble). Un glisser ne sélectionne pas de secteur, et la vue est conservée d'un tour à l'autre.
 - Export de la sauvegarde, infobulles sur tous les boutons, fenêtre de 110 conseils de jeu.
 
 ## Urban Identity

@@ -91,6 +91,7 @@ const GAME_TIPS = [
 "Chaque quartier a ses règles (bonus de tolérance, prix de recrutement…). Survolez la légende des quartiers.",
 "Un quartier favorable peut baisser le prix de recrutement et augmenter la tolérance.",
 "Sur la carte, la teinte d'une case indique son propriétaire. Les secteurs neutres restent sombres.",
+"La molette zoome sur la carte, un glisser la déplace, et le bouton ⌂ à droite de la carte revient à la vue d'ensemble.",
 "Cliquez sur un secteur pour voir ses sites, ses gangs et son niveau de chaos dans l'onglet Secteur.",
 "Cliquez sur un gang pour ouvrir sa fiche : statistiques, équipement, ordres, biographie.",
 "Le panneau de droite se replie ou passe à gauche avec les boutons en haut du panneau.",

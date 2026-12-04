@@ -26,7 +26,7 @@ html,body{height:100%;overflow:hidden}
 #top{grid-area:top;display:flex;flex-direction:column;gap:5px;align-items:stretch;overflow:auto;min-height:0}
 #map{grid-area:map;min-height:0;min-width:0;display:flex;flex-direction:column}
 .mapw{flex:1;min-height:0;min-width:0;display:flex;align-items:center;justify-content:center}
-.mapw>svg{width:100%;height:100%;display:block}
+.mapw{position:relative}.mapw>svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab}.mapctl{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:3px}.mapctl button{width:28px;height:28px;padding:0;font-size:16px;line-height:1}
 .mapw>.grid{height:100%;max-width:100%}
 .legend{font-size:11px;color:var(--dim);padding-top:3px}
 #side{grid-area:side;min-width:0;min-height:0}
@@ -357,6 +357,7 @@ function statLine(k, items){
 
 // ---------- état de partie ----------
 function startGame(opt){
+  UI.view = null;
   const profs = Object.keys(PROFILES);
   const n = opt.players;
   const pf = []; const bag = profs.slice().sort(()=>Math.random()-.5);
@@ -376,6 +377,7 @@ function known(loc){ return G.explored[me()].has(loc); }
 
 function save(){ try{ const s = JSON.parse(JSON.stringify(G, (k,v)=> (k==="r"?undefined: v instanceof Set?{__set:[...v]}:v))); localStorage.setItem("co_save", JSON.stringify({G:s, last:UI.last, note:UI.note})); }catch(e){} }
 function load(){
+  UI.view = null;
   try{ const raw = JSON.parse(localStorage.getItem("co_save")); if (!raw) return false;
     G = JSON.parse(JSON.stringify(raw.G), (k,v)=> v && v.__set ? new Set(v.__set) : v);
     G.map = G.map || "square"; TOPO = buildTopo(G.map); G.r = makeR(G); UI.setup=false; UI.sel = G.hq[0]; UI.last = raw.last||{}; UI.note = raw.note||""; resetPend(); render(); return true;
@@ -636,7 +638,7 @@ function mapSVG(){
   const [W,Hh] = TOPO.size, tg = new Set();
   if (UI.move && UI.gsel && G.gangs[UI.gsel]) for (let n=0;n<TOPO.adj.length;n++) if (n!==G.gangs[UI.gsel].loc && cheb(G.gangs[UI.gsel].loc,n) <= moveRange(G.gangs[UI.gsel])) tg.add(n);
   const order = [...Array(64).keys()].sort((a,b) => (UI.sel===a)-(UI.sel===b) || tg.has(a)-tg.has(b));
-  let h = `<div class="mapw"><svg class="cairo" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="xMidYMid meet"><defs>${terrainDefs()}<pattern id="cop" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="10" fill="rgba(216,96,76,.28)"/></pattern></defs>`;
+  let h = `<div class="mapw"><svg class="cairo" viewBox="${UI.view?[UI.view.x,UI.view.y,UI.view.w,UI.view.h].map(v=>+v.toFixed(1)).join(" "):`0 0 ${W} ${Hh}`}" preserveAspectRatio="xMidYMid meet"><defs>${terrainDefs()}<pattern id="cop" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="10" fill="rgba(216,96,76,.28)"/></pattern></defs>`;
   for (const loc of order){
     const s = G.sec[loc], k = known(loc), pts = TOPO.poly[loc], [cx,cy] = TOPO.cents[loc];
     const col = s.owner !== null ? OC[s.owner] : "#6b665a";
@@ -665,7 +667,7 @@ function mapSVG(){
       <text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="9.5" fill="#7d786d">${k?CLASS_CODES[s.cls]:"??"}</text>${sites}
       ${mine?svgIc("token_"+tokenOf(myG[0]), cx-(en?42:28), cy+22, 20):""}<text x="${cx+(mine?(en?12:10):0)}" y="${cy+38}" text-anchor="middle" font-size="19" font-weight="600" style="font-family:'Barlow Condensed',sans-serif;paint-order:stroke;stroke:#050505;stroke-width:3.5px;stroke-linejoin:round">${mine?`<tspan fill="#fff4d6" dx="${en?0:0}">×${mine}</tspan>`:""}${en?`<tspan fill="#ff7a62" dx="${mine?10:0}">▣${en}</tspan>`:""}${s.cops?`<tspan fill="#ff7a62" dx="6">✖${s.cops}</tspan>`:""}${pm?`<tspan fill="#e2a24a" dx="6">▸</tspan>`:""}</text></g>`;
   }
-  return h + `</svg></div>${districtLegend()}<div class="legend">■ vos gangs · ▣ gangs rivaux repérés · ✖ police (tours) · ⌂ QG · carrés = sites (pleins : contrôlés)</div>`;
+  return h + `</svg><div class="mapctl"><button title="Zoom avant (molette)" onclick="mapZoom(1.35)">+</button><button title="Zoom arrière (molette)" onclick="mapZoom(1/1.35)">−</button><button title="Vue d'ensemble : tout le plan" onclick="mapReset()">⌂</button></div></div>${districtLegend()}<div class="legend">■ vos gangs · ▣ gangs rivaux repérés · ✖ police (tours) · ⌂ QG · carrés = sites (pleins : contrôlés) · molette : zoom · glisser : déplacer la carte</div>`;
 }
 function mapHTML(){
   if (TOPO.kind === "cairo") return mapSVG();
@@ -690,7 +692,38 @@ function mapHTML(){
   }
   return h + `</div></div>${districtLegend()}<div class="legend">■ vos gangs · ▣ gangs rivaux repérés · ✖ police (tours) · ⌂ QG · carrés = sites (pleins : contrôlés)</div>`;
 }
+// zoom et déplacement de la carte (SVG)
+function mapSvg(){ return document.querySelector("svg.cairo"); }
+function mapFull(){ const [W,Hh] = TOPO.size; return {x:0,y:0,w:W,h:Hh}; }
+function mapSetView(v){
+  const F = mapFull(); v.w = Math.min(F.w, Math.max(F.w/8, v.w)); v.h = v.w * F.h / F.w;
+  v.x = Math.min(F.w - v.w, Math.max(0, v.x)); v.y = Math.min(F.h - v.h, Math.max(0, v.y));
+  UI.view = v.w >= F.w - 0.5 ? null : v;
+  const s = mapSvg(); if (s) s.setAttribute("viewBox", UI.view ? `${v.x.toFixed(1)} ${v.y.toFixed(1)} ${v.w.toFixed(1)} ${v.h.toFixed(1)}` : `0 0 ${F.w} ${F.h}`);
+}
+function mapZoom(k, cx, cy){
+  const F = mapFull(), v = Object.assign({}, UI.view || F);
+  if (cx == null){ cx = v.x + v.w/2; cy = v.y + v.h/2; }
+  const nw = v.w / k, nh = v.h / k;
+  mapSetView({x: cx - (cx - v.x) * nw / v.w, y: cy - (cy - v.y) * nh / v.h, w: nw, h: nh});
+}
+function mapReset(){ mapSetView(mapFull()); }
+function mapPt(s, e){ const p = s.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(s.getScreenCTM().inverse()); }
+(function(){
+  let drag = null;
+  document.addEventListener("wheel", e => { const s = e.target.closest && e.target.closest("svg.cairo"); if (!s || !G) return; e.preventDefault();
+    const p = mapPt(s, e); mapZoom(Math.exp(-e.deltaY * 0.0015), p.x, p.y); }, {passive:false});
+  document.addEventListener("pointerdown", e => { const s = e.target.closest && e.target.closest("svg.cairo"); if (!s || e.button > 0) return;
+    drag = {x:e.clientX, y:e.clientY, v:Object.assign({}, UI.view || mapFull()), moved:false, s, ppu:s.getScreenCTM().a}; });
+  window.addEventListener("pointermove", e => { if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx,dy) < 5) return; drag.moved = true;
+    mapSetView({x: drag.v.x - dx / drag.ppu, y: drag.v.y - dy / drag.ppu, w: drag.v.w, h: drag.v.h});
+    drag.s.style.cursor = "grabbing"; });
+  window.addEventListener("pointerup", () => { if (drag && drag.moved){ UI.dragAt = Date.now(); drag.s.style.cursor = ""; } drag = null; });
+})();
 function clickCell(loc){
+  if (UI.dragAt && Date.now() - UI.dragAt < 300) return;
   if (UI.move && UI.gsel){
     const g = G.gangs[UI.gsel];
     if (g && loc !== g.loc && cheb(g.loc, loc) <= moveRange(g)){ UI.note = ""; setOrder(g.id, ["move", loc]); return; }
