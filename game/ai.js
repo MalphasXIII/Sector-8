@@ -41,7 +41,10 @@ const AI = {
     mine.sort((a,b) => a.force - b.force);
     let rtot = 0, infc = {}, resc = {};
     const cand = mine.filter(g => !g.isNew && g.force >= 6).sort((a,b) => (b.force+2*stat(G,b,"ctr")) - (a.force+2*stat(G,a,"ctr")));
-    const kk = Math.max(mine.length >= 3 || mysec.length <= 3 ? 1 : 0, Math.floor(cand.length * pf.spread * 0.5));
+    // ouverture : tant qu'un overlord tient moins de 7 secteurs (et avant le tour 45), il s'étend avant d'exprimer son style
+    const opening = mysec.length < 7 && G.turn <= 45;
+    if (opening) pf = Object.assign({}, pf, {spread:0.9, hunt:Math.min(pf.hunt, 0.1), research:Math.min(pf.research, 0.2)});
+    const kk = Math.max(mine.length >= 3 || mysec.length <= 3 ? 1 : 0, Math.floor(cand.length * pf.spread * (opening ? 0.7 : 0.5)));
     const rushOn = !!pf.rush && G.turn > 12 && mine.length >= 8;
     if (rushOn) pf = Object.assign({}, pf, {hunt:0.6, spread:0.8, equip:0.9});
     const domin = mysec.length >= 8 && mysec.length >= 1.25*Math.max(1,...G.sec.reduce((m,s) => { if (s.owner !== null && s.owner !== p) m[s.owner] = (m[s.owner]||0)+1; return m; }, []).filter(x => x)) ;
