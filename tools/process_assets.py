@@ -30,6 +30,8 @@ from scipy import ndimage as ndi
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+AUTOCROP_SUB = {"token", "marker", "faction", "state", "cursor", "fx", "rel", "dip", "meter", "op", "dossier", "status", "event"}
+
 def load_catalog():
     items = []
     for f in sorted(glob.glob(os.path.join(ROOT, "catalog/data/assets_*.json"))):
@@ -40,7 +42,7 @@ def load_catalog():
                 continue
             o, p = a["output"], a["output"]["postprocess"]
             items.append(dict(id=a["id"], cat=a["category"], path=o["path"], w=o["width"], h=o["height"],
-                              transparent=o["transparent_background"], colors=p.get("quantize_colors") or 16,
+                              transparent=o["transparent_background"], autocrop=os.path.basename(f).startswith("assets_ui_") and a["subcategory"] in AUTOCROP_SUB, colors=p.get("quantize_colors") or 16,
                               key=p.get("background_removal", "").split("chroma_key:")[-1] if "chroma_key:" in p.get("background_removal", "") else None))
     return items
 
@@ -112,6 +114,32 @@ def background_mask(rgb, tol, tol_inner, erode, min_blob, key=None, key_area=0.0
     return ~opaque, bg, warn
 
 
+def strip_plate(rgb, bgm, tol=24, band=8, share=0.6):
+    """Le modèle dessine parfois une plaque grise unie derrière le sujet (fond magenta réduit à un liseré).
+    Si le bord de la zone opaque est dominé par une couleur unie, la retire (région connectée au bord seulement)."""
+    for _ in range(2):
+        ys, xs = np.where(~bgm)
+        if len(ys) == 0: return bgm
+        y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+        sub = rgb[y0:y1, x0:x1].astype(int); m = ~bgm[y0:y1, x0:x1]
+        ring = np.zeros(m.shape, bool); ring[:band, :] = ring[-band:, :] = ring[:, :band] = ring[:, -band:] = True
+        ring &= m
+        if ring.sum() < 200: return bgm
+        med = np.median(sub[ring], axis=0)
+        close = (np.abs(sub - med).sum(axis=2) <= tol * 1.7)
+        if (close & ring).sum() / ring.sum() < share: return bgm
+        if med.max() - med.min() > 40: return bgm  # seulement des gris / bruns ternes
+        lab, n = ndi.label(close & m)
+        edge = np.unique(np.concatenate([lab[:band].ravel(), lab[-band:].ravel(), lab[:, :band].ravel(), lab[:, -band:].ravel()]))
+        edge = edge[edge > 0]
+        if not len(edge): return bgm
+        rem = np.isin(lab, edge)
+        new = bgm.copy(); new[y0:y1, x0:x1] |= rem
+        if (new != bgm).sum() < 500: return bgm
+        bgm = new
+    return bgm
+
+
 def quantize_opaque(rgb, alpha, colors):
     """Palette calculée sur les pixels opaques uniquement ; fond exclu."""
     op = alpha > 0
@@ -133,6 +161,19 @@ def process(src, dst, it, a):
     if it["transparent"]:
         bgm, bg, warn = background_mask(rgb, a.tol, a.tol_inner, a.erode, a.min_blob, it.get("key"))
         it["warn"] = warn
+        bgm = strip_plate(rgb, bgm)
+        if it.get("autocrop"):
+            ys, xs = np.where(~bgm)
+            if len(ys):
+                y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+                aw, ah = it["w"], it["h"]; bw, bh = x1 - x0, y1 - y0
+                side = max(bw / aw, bh / ah) * (1 + 2 * 0.06); cw, ch = int(round(side * aw)), int(round(side * ah))
+                cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+                ya, xa = max(0, cy - ch // 2), max(0, cx - cw // 2); yb, xb = min(rgb.shape[0], ya + ch), min(rgb.shape[1], xa + cw)
+                rgb, bgm = rgb[ya:yb, xa:xb], bgm[ya:yb, xa:xb]
+                pad = (ch - rgb.shape[0], cw - rgb.shape[1])
+                if pad[0] > 0 or pad[1] > 0:
+                    rgb = np.pad(rgb, ((0, max(0, pad[0])), (0, max(0, pad[1])), (0, 0)), mode="edge"); bgm = np.pad(bgm, ((0, max(0, pad[0])), (0, max(0, pad[1]))), constant_values=True)
         # RGB : on remplace le fond par la couleur du sujet voisine pour que la réduction ne le mélange pas
         filled = rgb.copy()
         idx = ndi.distance_transform_edt(bgm, return_distances=False, return_indices=True)

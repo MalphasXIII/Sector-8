@@ -71,3 +71,12 @@ Famille cohérente (pixel art sombre, ambre et cyan), aucun texte. Défauts tech
 - **Pastilles de couleur** dans un cadre de niveau et sur un bouclier : les codes hex de la palette étaient dessinés comme des échantillons. Les listes hex ont disparu des prompts v2 (remplacées par des noms de couleurs) ; la palette est imposée à la quantification.
 - **Cadres** rendus en carré alors que la cible est large : le format de rendu suit maintenant le ratio de l'asset (bouton 1024×448, séparateur 1024×128…), et l'intérieur doit être uni.
 - **Sols** : toits trop colorés et voitures ; consigne « toits et chaussée ternes, très peu de véhicules ».
+
+## 7. Pilote n°2 (16 images) et traitement
+
+Verdict : texte parasite disparu, familles cohérentes, cadres et scènes réussis. Problèmes restants, traités dans `tools/process_assets.py` :
+
+- **Plaque grise** derrière le sujet (icônes Flatline et Guerre, jeton furtif) : le fond magenta se réduisait à un liseré. Le traitement retire maintenant toute plaque unie qui touche le bord du sujet.
+- **Sujet trop petit** dans le cadre (jetons, marqueurs, icônes, FX) : recadrage automatique sur le sujet avant réduction pour les sous-catégories de la v2 (`token`, `marker`, `faction`, `state`, `cursor`, `fx`, icônes de relations, diplomatie, black ops, dossiers, statuts, événements). La v1 n'est pas touchée.
+- **Brouillard d'inexploré** : le modèle a dessiné une rue avec voitures au lieu d'un bruit abstrait. Prompts réécrits (motif abstrait, aucun bâtiment ni véhicule) : `batch_ui_v2_retry.jsonl`.
+- **Sols** : toits encore colorés ; à atténuer à l'intégration (opacité ou désaturation du calque), pas besoin de régénérer.
