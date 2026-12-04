@@ -243,6 +243,13 @@ h3{font-size:16px;letter-spacing:.10em}
 #app.hud.side-closed .mapw{right:10px}
 #app.hud.side-left .mapw{left:calc(var(--lw) + var(--sw) - 120px);right:10px}
 #app.hud .mapw{background-image:none}
+/* carte plein écran : le cadre couvre tout l'écran, la marge vers les panneaux est un padding du SVG (qui déborde) */
+#app.hud .mapw{inset:0 !important}
+#app.hud .mapw>svg{padding:0 calc(var(--sw) - 130px) 50px 150px;box-sizing:border-box;overflow:visible}
+#app.hud.side-closed .mapw>svg{padding-right:10px}
+#app.hud.side-left .mapw>svg{padding-left:calc(var(--lw) + var(--sw) - 120px);padding-right:10px}
+#app.hud .mapw .mapctl{right:calc(var(--sw) + 16px)}
+#app.hud.side-closed .mapw .mapctl,#app.hud.side-left .mapw .mapctl{right:18px}
 #top{display:contents}
 #app.hud .info{position:absolute;z-index:4;top:8px;left:10px;display:flex;align-items:center;gap:14px;padding:3px 12px;font-size:13px;white-space:nowrap;max-width:calc(100vw - var(--sw) - 40px);overflow:hidden}
 #app.hud .info .hb{display:flex;gap:3px}#app.hud .info .hb button{min-height:22px;padding:0 6px;font-size:13px;background:transparent;border-color:var(--glassb)}
