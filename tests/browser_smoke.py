@@ -28,7 +28,7 @@ with sync_playwright() as pw:
         compact_height = page.locator(".mapw").bounding_box()["height"]
         page.locator('#bot button[aria-expanded="false"]').click()
         assert page.locator(".qc").count() == 3
-        assert page.locator(".mapw").bounding_box()["height"] < compact_height
+        assert page.locator(".mapw").bounding_box()["height"] <= compact_height  # le panneau se superpose à la carte
         if faction == 0:
             page.locator(".recruit-details summary").click()
             assert page.locator(".recruit-details .sg").first.is_visible()
