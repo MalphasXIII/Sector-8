@@ -110,6 +110,12 @@ tr.clk{cursor:pointer}tr.clk:hover td{background:#17150f}
 .splash{display:block;width:100%;max-height:34vh;object-fit:cover;image-rendering:pixelated;border:1px solid var(--line);margin:0 0 8px}
 .splash.hero{max-height:7vh;margin-bottom:4px}
 .rel .sp{margin-right:3px;vertical-align:-6px}
+
+.slot-b{cursor:pointer}.slot-b:hover,.slot-b.on{border-color:#d9b25a!important;background:#1a1810}.slot-b .e{color:#d9b25a}
+.eqpanel{display:flex;gap:8px;border:1px solid #35574f;background:#0c1412;padding:6px;margin:4px 0}.eqlist{flex:1;min-width:0;max-height:190px;overflow:auto}
+.eqrow{display:flex;gap:8px;align-items:center;padding:3px 5px;cursor:pointer;border:1px solid transparent}.eqrow:hover{background:#15201d}.eqrow.on{border-color:#d9b25a;background:#1a1810}.eqrow b{flex:none}.eqrow .dim{flex:1;min-width:0;font-size:11px}
+.eqpay{display:flex;flex-direction:column;gap:5px;justify-content:flex-start;min-width:110px}
+.modal.sub{z-index:60}.subw{background:#14181a;border:1px solid #d9b25a;padding:14px 16px;min-width:280px;max-width:420px}
 #app.side-closed{grid-template-columns:168px minmax(0,1fr) 0}
 #app.side-closed #side{display:none}
 #app.side-left{grid-template-columns:clamp(380px,32vw,540px) 168px minmax(0,1fr);grid-template-areas:"side top map" "bot bot bot"}
@@ -1470,7 +1476,8 @@ const GAME_TIPS = [
 "Un seul coup qui retire plus de 5 points de Force tue le gang visé.",
 "Un gang à Force basse meurt facilement. Retirez-le du front et faites-le soigner.",
 "Se soigner rend (Soin + 1) points de Force, jusqu'à 10 au maximum.",
-"Équipez vos gangs avant les combats importants : l'achat est immédiat.",
+"Pour équiper un gang, cliquez sur un emplacement vide dans sa fiche, choisissez l'objet dans la liste puis « Payer ». L'achat est immédiat.",
+"Cliquer sur un emplacement déjà équipé permet de vendre l'objet, de le donner à un gang du secteur, ou de ne rien faire.",
 "Un gang a 4 emplacements d'équipement : corps à corps, distance, armure, amplification. Un objet par emplacement.",
 "Un gang utilise la meilleure de ses deux armes, pas la somme.",
 "Une usine contrôlée réduit le prix de l'équipement.",
@@ -1986,8 +1993,44 @@ function lvlHTML(g){
    <div class="bar" style="height:4px"><i style="width:${pct}%;background:#9fd0c4"></i></div><div class="lv">${boxes}</div></div>`;
 }
 function slotsHTML(g){
-  return `<div class="slots">${["m","r","a","x"].map(sl => { const it = g.items.find(x => slotOf(x)===sl); return `<div title="${SLOT_NAMES[sl]}${it?" — "+esc(it):" : emplacement libre"}"><small>${ic(SLOT_IC[sl],14,"",SLOT_NAMES[sl])} ${SLOT_NAMES[sl]}</small>${it?`<span class="ib">${itemIc(it,26)}<b>${esc(nm(it))}</b></span>`:'<span class="e">— libre —</span>'}</div>`; }).join("")}</div>`;
+  const mine = g.owner === me();
+  return `<div class="slots">${["m","r","a","x"].map(sl => { const it = g.items.find(x => slotOf(x)===sl); const on = mine && UI.eqSlot && UI.eqSlot.gid===g.id && UI.eqSlot.sl===sl;
+    const tip = mine ? (it ? "Cliquer : vendre, donner ou ne rien faire" : "Cliquer : choisir un équipement pour cet emplacement") : SLOT_NAMES[sl]+(it?" — "+it:"");
+    return `<div class="${mine?"slot-b":""} ${on?"on":""}" ${mine?`onclick="slotClick(${g.id},'${sl}')"`:""} title="${esc(tip)}"><small>${ic(SLOT_IC[sl],14,"",SLOT_NAMES[sl])} ${SLOT_NAMES[sl]}</small>${it?`<span class="ib">${itemIc(it,26)}<b>${esc(nm(it))}</b></span>`:'<span class="e">'+(mine?"+ équiper":"— libre —")+'</span>'}</div>`; }).join("")}</div>${mine ? eqPanelHTML(g) : ""}`;
 }
+const effsOf = it => { const d = ITEMS[it], e = []; for (const st of Object.keys(STAT_LONG)) if (d[st]) e.push(`${STAT_FR[st]}${d[st]>0?"+":""}${d[st]}`); return e.join(" "); };
+function slotClick(gid, sl){
+  const g = G.gangs[gid]; if (!g || g.owner !== me()) return;
+  const it = g.items.find(x => slotOf(x)===sl);
+  if (it){ UI.itemPop = {gid, it}; UI.eqSlot = null; }
+  else { UI.eqSlot = UI.eqSlot && UI.eqSlot.gid===gid && UI.eqSlot.sl===sl ? null : {gid, sl}; UI.eqSel = null; UI.itemPop = null; }
+  render();
+}
+function eqPanelHTML(g){
+  if (!UI.eqSlot || UI.eqSlot.gid !== g.id) return "";
+  const p = me(), sl = UI.eqSlot.sl;
+  const list = [...G.researched[p]].filter(it => slotOf(it)===sl && canUse(g,it) && !g.items.includes(it)).sort((a,b) => itemCost(G,g,a) - itemCost(G,g,b));
+  if (UI.eqSel && !list.includes(UI.eqSel)) UI.eqSel = null;
+  const sel = UI.eqSel, cost = sel ? itemCost(G,g,sel) : 0, ok = sel && G.cash[p] >= cost;
+  const rows = list.length ? list.map(it => `<div class="eqrow ${it===sel?"on":""}" onclick="UI.eqSel=${JSON.stringify(it).replace(/"/g,"&quot;")};render()" title="${esc(it)}">${itemIc(it,26)||""}<b>${esc(nm(it))}</b><span class="dim">${esc(effsOf(it))}</span><span class="gold">¤${itemCost(G,g,it)}</span></div>`).join("")
+    : `<div class="dim" style="padding:6px">Aucun objet disponible pour cet emplacement : soit non recherché, soit niveau technologique du gang insuffisant.</div>`;
+  return `<div class="eqpanel"><div class="eqlist"><div class="dim" style="font-size:11px;margin-bottom:3px">${esc(SLOT_NAMES[sl])} · objets utilisables par ce gang</div>${rows}</div>
+   <div class="eqpay"><button class="hot" ${ok?"":"disabled"} onclick="eqPay(${g.id})" title="${esc(TIP.equip)}">${sel?`Payer ¤${cost}`:"Payer"}</button>${sel&&!ok?`<div class="red" style="font-size:11px">Pas assez de cash</div>`:""}<button onclick="UI.eqSlot=null;render()">Fermer</button></div></div>`;
+}
+function eqPay(gid){ if (!UI.eqSel) return; const err = actEquip(G, me(), gid, UI.eqSel); UI.note = err ? err : UI.eqSel+" équipé."; if (!err){ UI.eqSlot = null; UI.eqSel = null; } render(); }
+function itemPopHTML(){
+  const ip = UI.itemPop; if (!ip) return "";
+  const g = G.gangs[ip.gid]; if (!g || !g.items.includes(ip.it)){ UI.itemPop = null; return ""; }
+  const mates = myGangs().filter(m => m.id!==g.id && m.loc===g.loc && canUse(m, ip.it));
+  const to = UI.giveTo && mates.some(m => String(m.id)===UI.giveTo) ? UI.giveTo : (mates[0] ? String(mates[0].id) : "");
+  return `<div class="modal sub" onclick="UI.itemPop=null;render()"><div class="subw" onclick="event.stopPropagation()">
+   <h3 style="margin:0 0 6px">${itemIc(ip.it,26)||""} ${esc(nm(ip.it))}</h3><div class="dim" style="margin-bottom:8px">${esc(effsOf(ip.it))} · ${esc(nm(g.kind))}</div>
+   <div class="row" style="margin:5px 0"><button onclick="itemSell()" title="${esc(TIP.sell)}">${ic("action_sell",14)} Vendre pour ¤${Math.floor(ITEMS[ip.it].cos/2)}</button></div>
+   <div class="row" style="margin:5px 0">${mates.length?`<select id="o_giveto" onchange="UI.giveTo=this.value">${mates.map(m=>`<option value="${m.id}" ${String(m.id)===to?"selected":""}>${esc(nm(m.kind))}</option>`).join("")}</select><button onclick="itemGive()" title="${esc(TIP.give)}">${ic("action_give",14)} Donner</button>`:`<span class="dim">Donner : aucun gang du secteur ne peut l'utiliser.</span>`}</div>
+   <div class="row" style="margin:8px 0 0"><button onclick="UI.itemPop=null;render()">Ne rien faire</button></div></div></div>`;
+}
+function itemSell(){ const ip = UI.itemPop; if (!ip) return; if (actSell(G, me(), ip.gid, ip.it)) UI.note = ip.it+" vendu."; UI.itemPop = null; render(); }
+function itemGive(){ const ip = UI.itemPop; if (!ip) return; const to = +($("o_giveto")?.value||0); if (actGive(G, me(), ip.gid, to, ip.it)) UI.note = ip.it+" donné."; else UI.note = "Don impossible (niveau tech ou emplacement)."; UI.itemPop = null; render(); }
 function anchorHTML(loc){
   const s = G.sec[loc], p = me(), P = G.P; if (!s || !known(loc)) return "";
   let h = "";
@@ -2176,7 +2219,7 @@ const AUTOTIPS = [
  [/advOpen=false/, "Fermer les conseils."],[/advise\(\)/, "Afficher des suggestions d'ordres pour vos gangs."],
  [/keepPlaying/, "Poursuivre après la victoire, sans limite de tours."],[/UI\.report=null/, "Fermer le rapport et passer au tour suivant."],
  [/pickHire/, "Choisir ce candidat, puis cliquer un de vos secteurs pour l'y recruter."],[/rerollOne/, "Remplacer un candidat par un tirage au hasard."],
- [/doSell/, "Revendre l'objet choisi pour la moitié de son prix."],[/doTerm/, "Licencier ce gang, sans remboursement."],
+[/doTerm/, "Licencier ce gang, sans remboursement."],
  [/setOrder\(\d+,\s*null\)/, "Retirer l'ordre en cours de ce gang."],[/clickCell/, "Sélectionner ce secteur."],
  [/setSide\('closed'\)/, "Replier le panneau."],[/setSide/, "Déplacer ou ouvrir le panneau latéral."],[/toggleFS/, "Passer en plein écran."],[/exportSave/, "Télécharger la partie dans un fichier."],
  [/menuBtn/, "Revenir au menu principal (demande une confirmation)."],
@@ -2431,8 +2474,8 @@ function gangCard(g, mineFlag){
    ${mineFlag&&!g.isNew?`<div style="margin-top:3px">${orderLabel(o)}</div>`:""}</div></div>`;
 }
 function selGang(id){ openGang(id); }
-function openGang(id){ const g = G.gangs[id]; if (!g) return; UI.gpop = id; UI.gsel = id; UI.sel = g.loc; UI.move = false; render(); }
-function closeGang(){ UI.gpop = null; UI.gsel = null; UI.move = false; render(); }
+function openGang(id){ const g = G.gangs[id]; if (!g) return; UI.eqSlot = null; UI.itemPop = null; UI.gpop = id; UI.gsel = id; UI.sel = g.loc; UI.move = false; render(); }
+function closeGang(){ UI.eqSlot = null; UI.itemPop = null; UI.gpop = null; UI.gsel = null; UI.move = false; render(); }
 function nextGang(dir, idleOnly){
   const g = G.gangs[UI.gpop]; if (!g) return;
   let list = gl(G).filter(x => x.owner===g.owner && x.loc===g.loc).sort((a,b)=>a.id-b.id);
@@ -2528,7 +2571,8 @@ function miniMap(g){
    <div class="mono dim" style="font-size:11px">Zone : ${sumSites} site(s) à vous · ${sumMine} gang(s) à vous · ${sumEn} ennemi(s) repéré(s)</div>
    <table class="mmt mono"><tr class="dim"><td>Sect.</td><td>Maître</td><td>Sites</td><td>Vous</td><td>Eux</td></tr>${rows}</table>`;
 }
-function gangPopupHTML(){
+function gangPopupHTML(){ return gangPopupBase() + itemPopHTML(); }
+function gangPopupBase(){
   const g = G.gangs[UI.gpop]; if (!g){ UI.gpop = null; return ""; }
   const mine = g.owner === me(), col = OC[g.owner], k = GANGS[g.kind];
   const sibs = gl(G).filter(x => x.owner===g.owner && x.loc===g.loc);
@@ -2627,21 +2671,10 @@ function orderPanel(g){
     if (its.length) h += `<div class="row" style="margin-top:5px">Recherche (${researchDice(G,g)} dés) : ${selHTML(g.id,"res",its.map(it=>[it,`${it} — ${(G.rprog[p][it]||0)}/${ITEMS[it].rc}`]),o&&o[0]==="research"?o[1]:null)}<button title="${esc(TIP.research)}" class="${o&&o[0]==="research"?"on":""}" onclick="setOrder(${g.id},['research',$('o_res').value])">${ic("action_research",16)} ${o&&o[0]==="research"?"✔ Recherche en cours":"Chercher"}</button></div>`;
     else h += `<div class="dim" style="margin-top:5px">Rien à rechercher ici (objets tech ≥6 : site avec niveau de labo suffisant, contrôlé).</div>`;
   }
-  // équipement (instantané)
-  const eqs = [...G.researched[p]].filter(it => canUse(g,it) && !g.items.includes(it));
-  const effs = it => { const d = ITEMS[it], e = []; for (const st of Object.keys(STAT_LONG)) if (d[st]) e.push(`${STAT_FR[st]}${d[st]>0?"+":""}${d[st]}`); return e.join(" "); };
-  if (eqs.length) h += `<div class="row" style="margin-top:6px">Équiper : ${selHTML(g.id,"eq",eqs.sort().map(it=>[it,`${it} — ¤${itemCost(G,g,it)} · ${effs(it)}`]),null)}<button class="hot" title="${esc(TIP.equip)}" onclick="doEquip(${g.id})">${ic("action_equip",16)} Acheter et équiper</button></div><div class="dim" style="font-size:12px">Immédiat. 4 emplacements : corps à corps, distance, armure, amplification (un objet par emplacement, il remplace l'ancien).</div>`;
-  // don / vente / renvoi
-  const mates = myGangs().filter(m => m.id!==g.id && m.loc===g.loc);
-  if (g.items.length){
-    h += `<div class="row" style="margin-top:5px">Objet : ${selHTML(g.id,"it",g.items.map(i=>[i,i]),null)}
-      <button title="${esc(TIP.sell)}" onclick="doSell(${g.id})">${ic("action_sell",14)} Vendre (50%)</button>${mates.length?` ${selHTML(g.id,"to",mates.map(m=>[String(m.id),nm(m.kind)]),null)}<button title="${esc(TIP.give)}" onclick="doGive(${g.id})">${ic("action_give",14)} Donner</button>`:""}</div>`;
-  }
   if (g.kind !== "HOLLOW HANDS") h += `<div class="row" style="margin-top:5px"><button class="danger" title="${esc(TIP.term)}" onclick="doTerm(${g.id})">${ic("action_terminate",14)} Licencier ce gang</button><span class="dim">immédiat, sans remboursement</span></div>`;
   h += `<div class="dim" style="margin-top:4px">Ordre actuel : ${orderLabel(o)}</div></div>`;
   return h;
 }
-function doEquip(id){ const it = $("o_eq").value; const err = actEquip(G, me(), id, it); UI.note = err ? err : it+" équipé."; render(); }
 document.addEventListener("keydown",e=>{ if (!G||UI.setup||UI.helpOpen||/INPUT|SELECT|TEXTAREA/.test((e.target.tagName||""))||e.ctrlKey||e.metaKey||e.altKey) return; const t={"1":"sector","2":"gangs","3":"arsenal","4":"tree","5":"rank","6":"log"}[e.key]; if (t){ UI.tab=t; render(); } });
 function menuBtn(){ if (UI.menuAsk){ UI.menuAsk = false; UI.setup = true; render(); return; } UI.menuAsk = true; render(); setTimeout(()=>{ if (UI.menuAsk){ UI.menuAsk = false; if (!UI.setup) render(); } }, 4000); }
 function toggleFS(){
@@ -2651,8 +2684,6 @@ function toggleFS(){
     if (p && p.catch) p.catch(() => { UI.note = "Plein écran refusé par la page hôte : essayez F11, ou ouvrez l'artifact dans son propre onglet."; render(); });
   }catch(e){ UI.note = "Plein écran indisponible ici : essayez F11."; render(); }
 }
-function doSell(id){ if (actSell(G, me(), id, $("o_it").value)) render(); }
-function doGive(id){ if (actGive(G, me(), id, +$("o_to").value, $("o_it").value)) render(); else { UI.note="Don impossible (niveau tech ou emplacement)."; render(); } }
 function doTerm(id){ actTerminate(G, me(), id); delete UI.pend.gangs[id]; UI.gsel = null; render(); }
 
 function gangsHTML(){
