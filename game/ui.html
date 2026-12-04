@@ -212,6 +212,7 @@ h3{font-size:16px;letter-spacing:.10em}
 .command-status{margin-inline:4px auto;font-size:13px}
 .recruit-tools{display:flex;gap:5px;flex-wrap:wrap}
 @media(max-width:570px){.command-strip{flex-wrap:wrap}.command-strip .hot{margin-left:0;flex:1}.command-status{margin-left:auto}}
+.biotip{position:fixed;z-index:100;display:none;max-width:300px;padding:8px 11px;background:#0e0d0b;border:1px solid var(--amber,#a8782a);font-size:12px;line-height:1.4;color:#cfc8b6;pointer-events:none;box-shadow:0 4px 16px #000a}.biotip b{display:block;margin-bottom:3px;color:var(--ph);letter-spacing:.08em;font-size:12px}
 .bio{margin:6px 0;padding:4px 8px;border-left:2px solid var(--amber,#a8782a);font-style:italic;font-size:12px;line-height:1.35;color:#b9b2a0}
 </style>
 </head>
@@ -258,9 +259,19 @@ const SITE_ID = n => "building_"+slug(n);
 const DIST = ["up","um","mi","lm","lo"];
 const SLOT_IC = {m:"slot_melee", r:"slot_ranged", a:"slot_armor", x:"slot_amplifier"};
 function face(kind, col, sz){
-  const p = ic("portrait_gang_"+slug(kind), sz); if (!p) return sigil(kind, col, sz);
-  return `<span class="fw" style="border-color:${col}">${p}</span>`;
+  const b = typeof GANG_BIO !== "undefined" && GANG_BIO[nm(kind)], d = b ? ` data-bn="${esc(nm(kind))}" data-bio="${esc(b)}"` : "";
+  const p = ic("portrait_gang_"+slug(kind), sz); if (!p) return `<span class="fw"${d} style="display:inline-block;line-height:0">${sigil(kind, col, sz)}</span>`;
+  return `<span class="fw"${d} style="border-color:${col}">${p}</span>`;
 }
+(function(){
+  let tip; const T = () => tip || (tip = Object.assign(document.body.appendChild(document.createElement("div")), {className:"biotip"}));
+  document.addEventListener("mouseover", e => { const f = e.target.closest && e.target.closest("[data-bio]"); if (!f) return;
+    const t = T(); t.innerHTML = `<b>${f.dataset.bn}</b>${f.dataset.bio}`; t.style.display = "block";
+    const r = f.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight;
+    let x = Math.min(innerWidth - w - 8, Math.max(8, r.left + r.width/2 - w/2)), y = r.top - h - 8; if (y < 8) y = r.bottom + 8;
+    t.style.left = x+"px"; t.style.top = y+"px"; });
+  document.addEventListener("mouseout", e => { const f = e.target.closest && e.target.closest("[data-bio]"); if (f && tip && !f.contains(e.relatedTarget)) tip.style.display = "none"; });
+})();
 const fmt = v => (Math.round(v*100)/100).toString().replace(".",",");
 
 function sigil(name, color, sz){
@@ -510,7 +521,7 @@ function mapSVG(){
     const s = G.sec[loc], k = known(loc), pts = TOPO.poly[loc], [cx,cy] = TOPO.cents[loc];
     const col = s.owner !== null ? OC[s.owner] : "#6b665a";
     const tint = district(s)?.color || "#6b665a";
-    const fill = (s.owner !== null && k ? col + "30" : tint + "29"), stroke = s.owner !== null ? col : tint+"75";
+    const own = s.owner !== null, fill = own ? col + "38" : tint + "12", stroke = s.owner !== null ? col : tint+"60";
     const mine = myGangs().filter(g => g.loc===loc).length, en = visEnemies(loc).length;
     const pm = Object.values(UI.pend.gangs).some(o => o[0]==="move" && o[1]===loc);
     const sel = UI.sel===loc, tgt = tg.has(loc);
@@ -520,7 +531,7 @@ function mapSVG(){
     const hqIc = isHq ? svgIc("status_hq", cx+16, cy-31, 20) : "";
     const hq = isHq && !hqIc ? " ⌂" : "";
     h += `<g class="t" onclick="clickCell(${loc})"><title>${sid(loc)} — ${district(s)?.name || ""} · ${k?esc(s.name):"Inexploré"}</title>
-      <polygon class="b" points="${P}" fill="${fill}" stroke="${sel?"#d9b25a":tgt?"#e2a24a":stroke}" stroke-width="${sel?3:tgt?2.5:1.3}" ${tgt?'stroke-dasharray="6 4"':""} stroke-linejoin="round"/>
+      <polygon class="b" points="${P}" fill="${fill}" stroke="${sel?"#d9b25a":tgt?"#e2a24a":stroke}" stroke-width="${sel?3:tgt?2.5:own?2:1.1}" ${tgt?'stroke-dasharray="6 4"':""} stroke-linejoin="round"/>
       ${s.cops?`<polygon points="${P}" fill="url(#cop)" pointer-events="none"/>`:""}
       <text x="${cx}" y="${cy-16}" text-anchor="middle" font-size="11" fill="${s.owner!==null?col:"#8a8578"}" opacity="${k?1:.6}">${sid(loc)}${hq}</text>${hqIc}
       <text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="9.5" fill="#7d786d">${k?CLASS_CODES[s.cls]:"??"}</text>${sites}
@@ -539,7 +550,7 @@ function mapHTML(){
       const loc = r*8+c, s = G.sec[loc], k = known(loc);
       const col = s.owner !== null ? OC[s.owner] : "#34322c";
       const tint = district(s)?.color;
-      const bg = `${s.owner!==null ? "background:"+col+"30;" : tint ? "background:"+tint+"29;" : ""}${s.owner!==null ? "border-color:"+col+";color:"+col : ""}`;
+      const bg = `${s.owner!==null ? "background:"+col+"38;" : tint ? "background:"+tint+"12;" : ""}${s.owner!==null ? "border-color:"+col+";color:"+col : ""}`;
       const mine = myGangs().filter(g => g.loc===loc).length, en = visEnemies(loc).length;
       const sites = s.sites.map((n,i) => k ? (ic(SITE_ID(n),20,s.active[i]?"":"off",n) || `<i class="${s.active[i]?"a":""}" title="${esc(n)}"></i>`) : `<i style="opacity:.3"></i>`).join("");
       const pm = Object.values(UI.pend.gangs).some(o => o[0]==="move" && o[1]===loc) ? '<span class="amb">▸</span>' : "";
@@ -996,7 +1007,7 @@ function botHTML(){
         <summary>Statistiques des candidats</summary>
         <div class="q">${G.queue[p].map(k=>{
           const g = GANGS[k];
-          return `<div><strong>${esc(nm(k))}</strong>${powTag(k)}${bioLine(k)}${statGrid(baseVals(k),g.com+Math.max(g.str+g.fig,g.mar),"Atq*")}</div>`;
+          return `<div><strong>${esc(nm(k))}</strong>${powTag(k)}${statGrid(baseVals(k),g.com+Math.max(g.str+g.fig,g.mar),"Atq*")}</div>`;
         }).join("")}</div>
       </details>
     </section>
