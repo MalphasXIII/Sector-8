@@ -233,14 +233,13 @@ h3{font-size:16px;letter-spacing:.10em}
 .bio{margin:6px 0;padding:4px 8px;border-left:2px solid var(--amber,#a8782a);font-style:italic;font-size:12px;line-height:1.35;color:#b9b2a0}
 
 /* ===== HUD transparent par-dessus la carte (bureau) ===== */
-.roster{display:contents}
+.ovl{display:contents}
 @media(min-width:901px){
 #app.hud{--sw:clamp(360px,29vw,500px);--lw:290px;--glass:rgba(9,14,17,.46);--glassb:rgba(150,185,195,.20);position:fixed;inset:0;padding:0;display:block;overflow:hidden;gap:0}
 #app.hud .panel,#app.hud .info,#app.hud .chip,#app.hud .tipbox,#app.hud .district-key{background:var(--glass);background-image:none;border:1px solid var(--glassb);box-shadow:none;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 #app.hud #map{position:absolute;inset:0;display:block;background:radial-gradient(ellipse at 50% 45%,#1d2b31,#080c0f 78%)}
 #app.hud .mapw{position:absolute;top:0;bottom:50px;left:150px;right:calc(var(--sw) - 130px);background:none;border:0}
 #app.hud.side-closed .mapw{right:10px}
-#app.hud.bot-off .mapw{bottom:0}
 #app.hud.side-left .mapw{left:calc(var(--lw) + var(--sw) - 120px);right:10px}
 #app.hud .mapw{background-image:none}
 #top{display:contents}
@@ -248,19 +247,17 @@ h3{font-size:16px;letter-spacing:.10em}
 #app.hud .info .hb{display:flex;gap:3px}#app.hud .info .hb button{min-height:22px;padding:0 6px;font-size:13px;background:transparent;border-color:var(--glassb)}
 #app.hud .info big{font:600 19px/1 "Barlow Condensed",sans-serif}
 #app.hud .info .note{overflow:hidden;text-overflow:ellipsis}
-#app.hud .roster{display:flex;flex-direction:column;gap:3px;position:absolute;z-index:4;top:46px;left:10px;width:var(--lw);max-height:calc(100% - 270px);overflow:auto}
-#app.hud .chip{display:flex;align-items:center;gap:8px;padding:2px 8px;border-left-width:2px;min-height:0}
+#app.hud .ovl{display:flex;flex-direction:column;gap:3px;position:absolute;z-index:4;top:46px;left:10px;width:var(--lw);max-height:calc(100% - 270px);overflow:auto}
+#app.hud .chip{display:flex;align-items:center;gap:8px;padding:2px 8px;min-height:0}
 #app.hud .chip>div{flex:1;display:grid;grid-template-columns:1fr auto;column-gap:8px;align-items:baseline;min-width:0}
 #app.hud .chip b{display:block;font:600 15px/1.15 "Barlow Condensed",sans-serif;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #app.hud .chip .dim{font-size:11px;white-space:nowrap;text-align:right}
 #app.hud .chip .rel{margin:0;font-size:10px;line-height:1.2}#app.hud .chip .rel svg,#app.hud .chip .rel .sp{vertical-align:middle}
 #app.hud .chip .pw{font-size:9px;text-align:right;line-height:1.2}
 #app.hud .chip.me{background:rgba(40,32,12,.45)}
-#app.hud .tipbox{position:absolute;z-index:4;left:10px;bottom:60px;width:var(--lw);margin:0}
-#app.hud.bot-off .tipbox{bottom:12px}
+#app.hud .tipbox{position:absolute;z-index:4;left:10px;bottom:52px;width:var(--lw);margin:0}
 #app.hud .tipbox.off{width:auto}
-#app.hud #side{position:absolute;z-index:4;top:8px;right:10px;bottom:60px;width:var(--sw)}
-#app.hud.bot-off #side{bottom:12px}
+#app.hud #side{position:absolute;z-index:4;top:8px;right:10px;bottom:52px;width:var(--sw)}
 #app.hud.side-left #side{right:auto;left:calc(var(--lw) + 20px)}
 #app.hud .panel.side{padding:8px 12px;border-radius:2px}
 #app.hud .panel.side button,#app.hud .panel.side select,#app.hud .panel.side input{background:rgba(255,255,255,.035);border-color:rgba(150,185,195,.22)}
@@ -268,17 +265,32 @@ h3{font-size:16px;letter-spacing:.10em}
 #app.hud .panel.side button.hot{background:#e7b65f}
 #app.hud .gcard,#app.hud .qc,#app.hud .ord,#app.hud .cb,#app.hud .slots>div,#app.hud .sg div,#app.hud .dpanel{background:rgba(255,255,255,.03);border-color:rgba(150,185,195,.18)}
 #app.hud .scroll table,#app.hud table{background:transparent}
-#app.hud .tabs button{background:transparent;border-color:rgba(150,185,195,.18)}
+#app.hud .tabs{gap:4px;margin-bottom:8px;padding-bottom:6px}
+#app.hud .tab-group{gap:4px}
+#app.hud .tabs button{display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;height:30px;min-height:30px;padding:0 4px;font:600 15px/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.03em;background:transparent;border-color:rgba(150,185,195,.18)}
+#app.hud .tabs button svg,#app.hud .tabs button .sp{flex:none;width:18px;height:18px}
+#app.hud .tabs .bdg{font-style:normal;background:var(--amb);color:#14110a;border-radius:8px;padding:0 5px;font-size:11px;line-height:15px;font-family:Barlow,sans-serif}
+#app.hud .sidectl{margin-bottom:2px}#app.hud .sidectl button{min-height:20px;padding:0 7px;font-size:12px;background:transparent;border-color:transparent}
+#app.hud .chip{border:0;border-left:2px solid}
 #app.hud .tabs button.on{background:rgba(231,182,95,.12);border-color:var(--gold)}
-#app.hud #bot{position:absolute;z-index:6;left:10px;right:10px;bottom:8px;max-height:none;overflow:visible}
-#app.hud #bot .panel{background:rgba(70,76,80,.42);border-color:rgba(190,205,210,.22);max-height:46vh;overflow:auto;border-radius:2px}
-#app.hud .command-strip{min-height:38px;padding:4px 10px}
-#app.hud .botab{position:absolute;right:0;bottom:0;display:flex;gap:6px;align-items:center}
-#app.hud .botab button:not(.hot){background:rgba(70,76,80,.5);border-color:rgba(190,205,210,.25);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+#app.hud #bot{position:absolute;z-index:6;left:10px;right:10px;bottom:8px;max-height:none;overflow:visible;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;gap:12px}
+#app.hud .dock{pointer-events:auto;width:fit-content;max-width:calc(50vw - 20px);display:flex;flex-direction:column;background:rgba(60,66,70,.40);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:inset 0 0 0 1px rgba(190,205,210,.14);clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);padding:0}
+#app.hud .cdock{margin-left:auto;align-items:stretch}
+#app.hud .dock .dc{padding:8px 16px 4px;max-height:42vh;overflow:auto}
+#app.hud .dock .dh{display:flex;align-items:center;gap:10px;padding:3px 16px 3px 12px;min-height:34px}
+#app.hud .dock .dh button{min-height:26px;font-size:13px}
+#app.hud .dock .dh .hot{margin-left:auto}
+#app.hud .dock .chev{width:26px;padding:0;font-size:17px;line-height:1;background:transparent;border-color:transparent;color:var(--dim)}
+#app.hud .dock .chev:hover{color:var(--ph);background:rgba(255,255,255,.06)}
+#app.hud .deck-heading{margin-bottom:3px}
+#app.hud .deck-heading h3{font-size:12px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase;margin:0;font-weight:500}
+#app.hud .dock .q{display:flex;gap:6px}
+#app.hud .dock .qc{width:236px;min-height:48px;grid-template-columns:auto minmax(0,1fr) auto;padding:4px 7px;background:rgba(255,255,255,.04);border-color:rgba(190,205,210,.16)}
+#app.hud .recruit-info strong{font-size:15px}#app.hud .recruit-info .dim{font-size:11px}
+#app.hud .dock .turn-tools{display:flex;gap:5px}#app.hud .dock .turn-tools button{flex:none;min-height:26px;background:rgba(255,255,255,.04);border-color:rgba(190,205,210,.2)}
+#app.hud .dock .recruit-details{margin:3px 0}
 #app.hud .district-key{position:absolute;z-index:3;left:calc(var(--lw) + 22px);bottom:60px;padding:3px 10px;border-radius:2px}
-#app.hud.bot-off .district-key{bottom:12px}
 #app.hud .legend{position:absolute;z-index:3;left:calc(var(--lw) + 24px);bottom:92px;padding:0;font-size:10px;opacity:.7}
-#app.hud.bot-off .legend{bottom:44px}
 #app.hud .sidetab{top:8px}
 }
 </style>
@@ -651,7 +663,7 @@ function autoTips(root){
 }
 function render(){
   if (UI.setup){ renderSetup(); return; }
-  $("app").className = "hud side-"+sideMode()+(UI.botHide?" bot-off":"");
+  $("app").className = "hud side-"+sideMode();
   $("app").innerHTML = sideToggle() + topHTML() + `<div id="map">${mapHTML()}</div><div id="side">${sideHTML()}</div><div id="bot">${botHTML()}</div>`;
   renderModal();
   autoTips($("app")); autoTips($("modal"));
@@ -712,7 +724,7 @@ function topHTML(){
   return `<div id="top"><div class="info"><span class="hb"><button onclick="toggleFS()" title="${esc(TIP.fs)}">${ic("action_fullscreen",14)||"⛶"}</button><button onclick="exportSave()" title="Exporter la partie en cours (fichier JSON)">⭳</button></span><span class="dim">${mode.name.toUpperCase()} · TOUR ${G.turn+1} · ${left}</span>
    <span class="cashl"><big class="ib">${ic("res_cash",18)||"¤"} ${fmt(G.cash[me()])}</big> <span class="${net>=0?"ph":"red"}">${net>=0?"+":""}${fmt(net)}/t</span></span>
    <span class="dim">revenus ${fmt(f.inc)} − entretien ${fmt(f.upk)}${f.hire+f.eq+f.br?` · engagé −${f.hire+f.eq+f.br}`:""}</span>
-   ${UI.note?`<span class="amb note">${esc(UI.note)}</span>`:""}</div><div class="roster">${chips}</div>${tipHTML()}</div>`;
+   ${UI.note?`<span class="amb note">${esc(UI.note)}</span>`:""}</div><div class="ovl">${chips}</div>${tipHTML()}</div>`;
 }
 
 function districtLegend(){
@@ -852,7 +864,7 @@ const TABTIP = {dip:"Diplomatie : guerres, pactes, taxe de protections, ventes d
 const TABIC = {sector:"tab_sector",gangs:"tab_gangs",arsenal:"tab_arsenal",tree:"tab_research",dip:"icon_tab_backchannels",rank:"tab_ranking",log:"tab_log",help:"tab_rules"};
 function sideHTML(){
   const idleN = myGangs().filter(g => !g.isNew && !UI.pend.gangs[g.id]).length;
-  const T = [["sector","Secteur"],["gangs","Gangs"+(idleN?` (${idleN})`:"")],["arsenal","Arsenal"],["tree","Recherche"],["dip","Back-channels"+(dipPending()?` (${dipPending()})`:"")],["rank","Classement"],["log","Journal"],["help","Règles"]];
+  const T = [["sector","Secteur"],["gangs","Gangs"+(idleN?`<i class="bdg">${idleN}</i>`:"")],["arsenal","Arsenal"],["tree","Recherche"],["dip","Back-channels"+(dipPending()?`<i class="bdg">${dipPending()}</i>`:"")],["rank","Classement"],["log","Journal"],["help","Règles"]];
   let body = "";
   if (UI.tab==="sector") body = sectorHTML();
   else if (UI.tab==="gangs") body = gangsHTML();
@@ -1263,61 +1275,41 @@ function renderHelpModal(){ $("modal").innerHTML = `<div class="modal" onclick="
 function botHTML(){
   const p = me();
   const idle = myGangs().filter(g => !g.isNew && !UI.pend.gangs[g.id]).length;
-  if (UI.botHide) return `<div class="botab"><button onclick="UI.botHide=false;render()" title="Afficher le recrutement et les commandes">▴ Commandement${idle?` · ${idle} sans ordre`:""}</button><button class="hot" onclick="endTurn()" title="${esc(TIP.end)}">${ic("action_end_turn",18)} Terminer le tour</button></div>`;
-  if (!UI.deckOpen) {
-    const hire = UI.pend.hire;
-    const status = UI.hq !== null ? "Choisis un secteur" : hire ? "Recrutement en "+sid(hire[1]) : "Recrutement";
-    return `<div class="panel command-strip">
-      <button onclick="toggleDeck()" aria-expanded="false" aria-controls="recruitment-panel">▴ ${status}</button>
-      <span class="dim command-status">${idle ? idle+" sans ordre" : "Ordres prêts"}</span>
-      <button onclick="nextIdle()" ${idle?"":"disabled"}>Gang inactif suivant</button>
-      <button class="hot" onclick="endTurn()" title="${esc(TIP.end)}">${ic("action_end_turn",20)} Terminer le tour</button>
-      <button onclick="UI.botHide=true;render()" title="Replier tout le panneau : il ne reste que l'onglet" aria-label="Replier">▾</button>
-    </div>`;
-  }
-  const q = G.queue[p].map((k,i) => {
-    const g = GANGS[k], sel = UI.pend.hire && UI.pend.hire[0]===i;
-    const loc = sel ? UI.pend.hire[1] : G.sec[UI.sel]?.owner === p ? UI.sel : G.hq[p];
-    const cost = hireCost(G,p,k,loc);
-    const afford = G.cash[p] >= cost;
-    const attack = g.com+Math.max(g.str+g.fig,g.mar);
-    return `<button type="button" class="qc ${sel?"sel":""}" onclick="pickHire(${i})" aria-pressed="${!!sel}">
-      ${face(k,OC[p],46)}<span class="recruit-info"><strong>${esc(nm(k))}</strong>
+  const hire = UI.pend.hire;
+  const rOpen = !!UI.deckOpen, cOpen = UI.cmdOpen !== false;
+  const chev = (open, fn, tip) => `<button class="chev" onclick="${fn}" title="${tip}" aria-expanded="${open}">${open?"⌄":"⌃"}</button>`;
+  const status = UI.hq !== null ? "Choisis un secteur" : hire ? "Recrutement en "+sid(hire[1]) : "Recrutement";
+  let rc = "";
+  if (rOpen){
+    const q = G.queue[p].map((k,i) => {
+      const g = GANGS[k], sel = hire && hire[0]===i;
+      const loc = sel ? hire[1] : G.sec[UI.sel]?.owner === p ? UI.sel : G.hq[p];
+      const cost = hireCost(G,p,k,loc), afford = G.cash[p] >= cost;
+      const attack = g.com+Math.max(g.str+g.fig,g.mar);
+      return `<button type="button" class="qc ${sel?"sel":""}" onclick="pickHire(${i})" aria-pressed="${!!sel}">
+      ${face(k,OC[p],40)}<span class="recruit-info"><strong>${esc(nm(k))}</strong>
       <span class="dim">Atq. ${attack} · Déf. ${g.def} · Tech. ${g.tec} · Ent. ${g.upk}</span>
       ${sel?`<span class="amb">Prévu en ${sid(loc)}</span>`:""}</span><b class="${afford?"amb":"red"}">¤${cost}</b></button>`;
-  }).join("");
-  return `<div class="panel command-deck">
-    <section id="recruitment-panel" class="recruitment" aria-label="Recrutement">
-      <div class="deck-heading"><h3>Recrutement</h3><div class="recruit-tools">
-      <button onclick="rerollOne()" ${UI.pend.hire?"disabled":""} title="${esc(TIP.reroll)}">${UI.pend.dismiss!=null?"Écarter le candidat "+(UI.pend.dismiss+1):"Écarter un candidat"}</button><button onclick="toggleDeck()" aria-expanded="true" aria-controls="recruitment-panel">▾ Réduire</button><button onclick="UI.botHide=true;render()" title="Replier tout le panneau : il ne reste que l'onglet">Masquer</button></div></div>
+    }).join("");
+    rc = `<div class="dc"><div class="deck-heading"><h3>Recrutement</h3><div class="recruit-tools"><button onclick="rerollOne()" ${hire?"disabled":""} title="${esc(TIP.reroll)}">${UI.pend.dismiss!=null?"Écarter le candidat "+(UI.pend.dismiss+1):"Écarter un candidat"}</button></div></div>
       ${UI.hq!==null?'<div class="amb">Choisis un secteur que tu contrôles sur la carte.</div>':""}
       <div class="q">${q}</div>
       <details class="recruit-details" ${UI.recruitDetails?"open":""} ontoggle="UI.recruitDetails=this.open">
         <summary>Statistiques des candidats</summary>
-        <div class="q">${G.queue[p].map(k=>{
-          const g = GANGS[k];
-          return `<div><strong>${esc(nm(k))}</strong>${powTag(k)}${statGrid(baseVals(k),g.com+Math.max(g.str+g.fig,g.mar),"Atq*")}</div>`;
-        }).join("")}</div>
-      </details>
-    </section>
-    <section class="turn-controls" aria-label="Commandement">
-      <div class="deck-heading"><h3>Commandement</h3><span class="dim">${idle?idle+" sans ordre":"Ordres prêts"}</span></div>
-      <div class="turn-tools">
-        <button onclick="nextIdle()" ${idle?"":"disabled"}>Gang inactif suivant</button>
-        <button onclick="advise()" title="${esc(TIP.advice)}">Conseils</button>
-        <button onclick="repeatOrders()" title="${esc(TIP.repeat)}">Répéter les ordres</button>
-      </div>
-      <div class="turn-confirm">
-        <button onclick="menuBtn()" class="${UI.menuAsk?"danger":""}" title="${esc(TIP.menu)}">${UI.menuAsk?"Confirmer le retour":"Menu"}</button>
-        <button class="hot" onclick="endTurn()" title="${esc(TIP.end)}">${ic("action_end_turn",20)} Terminer le tour</button>
-      </div>
-    </section></div>`;
+        <div class="q">${G.queue[p].map(k=>{ const g = GANGS[k]; return `<div><strong>${esc(nm(k))}</strong>${powTag(k)}${statGrid(baseVals(k),g.com+Math.max(g.str+g.fig,g.mar),"Atq*")}</div>`; }).join("")}</div>
+      </details></div>`;
+  }
+  const rdock = `<section class="dock rdock" id="recruitment-panel" aria-label="Recrutement">${rc}<div class="dh">${chev(rOpen,"toggleDeck()",rOpen?"Replier le recrutement":"Déplier le recrutement")}<span class="dim">${status}</span></div></section>`;
+  let cc = "";
+  if (cOpen) cc = `<div class="dc"><div class="deck-heading"><h3>Commandement</h3></div>
+      <div class="turn-tools"><button onclick="advise()" title="${esc(TIP.advice)}">Conseils</button><button onclick="repeatOrders()" title="${esc(TIP.repeat)}">Répéter les ordres</button><button onclick="menuBtn()" class="${UI.menuAsk?"danger":""}" title="${esc(TIP.menu)}">${UI.menuAsk?"Confirmer le retour":"Menu"}</button></div></div>`;
+  const cdock = `<section class="dock cdock" aria-label="Commandement">${cc}<div class="dh">${chev(cOpen,"UI.cmdOpen=!(UI.cmdOpen!==false);render()",cOpen?"Replier le commandement":"Déplier le commandement")}<span class="dim">${idle ? idle+" sans ordre" : "Ordres prêts"}</span><button onclick="nextIdle()" ${idle?"":"disabled"} title="Ouvre le prochain gang sans ordre">Gang inactif suivant</button><button class="hot" onclick="endTurn()" title="${esc(TIP.end)}">${ic("action_end_turn",18)} Terminer le tour</button></div></section>`;
+  return rdock + cdock;
 }
-
 function toggleDeck(){
   UI.deckOpen = !UI.deckOpen;
   render();
-  document.querySelector('#bot button[aria-expanded]')?.focus({preventScroll:true});
+  document.querySelector('#bot .rdock .chev')?.focus({preventScroll:true});
 }
 function pickHire(i){
   if (!hireRoom(G,me())){ UI.note = "Recrutement impossible : 1 gang par secteur contrôlé au maximum"; render(); return; }

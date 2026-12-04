@@ -33,7 +33,7 @@ with sync_playwright() as pw:
             page.locator(".recruit-details summary").click()
             assert page.locator(".recruit-details .sg").first.is_visible()
             page.screenshot(path="/tmp/sector-deck.png")
-        page.get_by_role("button", name="Réduire").click()
+        page.locator("#bot .rdock .chev").click()
         assert page.locator(".qc").count() == 0
         assert abs(page.locator(".mapw").bounding_box()["height"]-compact_height) < 1
         if faction in (0,1):
