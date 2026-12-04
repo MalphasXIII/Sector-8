@@ -1,0 +1,183 @@
+{
+ "catalog_version": "2.0.0",
+ "game": "Sector 8",
+ "pipeline_note": "Z-Image Turbo : rendu 1024 (ou 1024x576 pour les scènes), réduction box vers la taille finale, quantification 16 couleurs, détourage par couleur clé (#ff00ff) si transparent_background. Même pipeline que le catalogue v1 (tools/process_assets.py).",
+ "count": 5,
+ "assets": [
+  {
+   "id": "icon_hud_gangcap",
+   "name": "Plafond de gangs",
+   "category": "icon",
+   "subcategory": "hud",
+   "description": "Icône : plafond de gangs. Rendu : a row of three small gang silhouettes standing in front of a padlocked gate, one slot empty.",
+   "generation": {
+    "prompt": "Isolated on a perfectly flat solid magenta (#ff00ff) background that fills the whole frame to the edges, nothing else in the frame, no gradient, no vignette, no scenery, no skyline. Dark retro cyberpunk pixel art game icon, dystopian industrial atmosphere, limited color palette of at most 12 colors, crisp hard-edged pixel clusters, 1 pixel dark outline, three-tone shading with one accent highlight, strong contrast, 1990s strategy game inventory icon aesthetic, Subject: a row of three small gang silhouettes standing in front of a padlocked gate, one slot empty. Composition: one single object or symbol, centered, readable silhouette at 32 px. All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of consistent size, 1990s strategy game aesthetic modernized. Lit softly from the upper left, no visible light beams, no light cones, no glow halos, no gradients. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, spotlight cone, volumetric light, vignette, gradient background, skyline, city background, color swatches, rainbow colors, palette chart, grid of cells, scenery, background details, character",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_icon",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 64,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "icon/hud/icon_hud_gangcap.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "diplomatie / black ops / rapports",
+    "priority": "medium",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "icon_hud_tip",
+   "name": "Conseil",
+   "category": "icon",
+   "subcategory": "hud",
+   "description": "Icône : conseil. Rendu : a small old bulb lamp hanging from a cable, warm amber filament, a few rivets on the cap.",
+   "generation": {
+    "prompt": "Isolated on a perfectly flat solid magenta (#ff00ff) background that fills the whole frame to the edges, nothing else in the frame, no gradient, no vignette, no scenery, no skyline. Dark retro cyberpunk pixel art game icon, dystopian industrial atmosphere, limited color palette of at most 12 colors, crisp hard-edged pixel clusters, 1 pixel dark outline, three-tone shading with one accent highlight, strong contrast, 1990s strategy game inventory icon aesthetic, Subject: a small old bulb lamp hanging from a cable, warm amber filament, a few rivets on the cap. Composition: one single object or symbol, centered, readable silhouette at 32 px. All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of consistent size, 1990s strategy game aesthetic modernized. Lit softly from the upper left, no visible light beams, no light cones, no glow halos, no gradients. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, spotlight cone, volumetric light, vignette, gradient background, skyline, city background, color swatches, rainbow colors, palette chart, grid of cells, scenery, background details, character",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_icon",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 64,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "icon/hud/icon_hud_tip.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "diplomatie / black ops / rapports",
+    "priority": "medium",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "icon_hud_export",
+   "name": "Export de la sauvegarde",
+   "category": "icon",
+   "subcategory": "hud",
+   "description": "Icône : export de la sauvegarde. Rendu : a chunky data cartridge with a downward arrow stamped on a metal plate.",
+   "generation": {
+    "prompt": "Isolated on a perfectly flat solid magenta (#ff00ff) background that fills the whole frame to the edges, nothing else in the frame, no gradient, no vignette, no scenery, no skyline. Dark retro cyberpunk pixel art game icon, dystopian industrial atmosphere, limited color palette of at most 12 colors, crisp hard-edged pixel clusters, 1 pixel dark outline, three-tone shading with one accent highlight, strong contrast, 1990s strategy game inventory icon aesthetic, Subject: a chunky data cartridge with a downward arrow stamped on a metal plate. Composition: one single object or symbol, centered, readable silhouette at 32 px. All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of consistent size, 1990s strategy game aesthetic modernized. Lit softly from the upper left, no visible light beams, no light cones, no glow halos, no gradients. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, spotlight cone, volumetric light, vignette, gradient background, skyline, city background, color swatches, rainbow colors, palette chart, grid of cells, scenery, background details, character",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_icon",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 64,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "icon/hud/icon_hud_export.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "diplomatie / black ops / rapports",
+    "priority": "medium",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "icon_hud_fullscreen",
+   "name": "Plein écran",
+   "category": "icon",
+   "subcategory": "hud",
+   "description": "Icône : plein écran. Rendu : four corner brackets pointing outward around a small cracked monitor.",
+   "generation": {
+    "prompt": "Isolated on a perfectly flat solid magenta (#ff00ff) background that fills the whole frame to the edges, nothing else in the frame, no gradient, no vignette, no scenery, no skyline. Dark retro cyberpunk pixel art game icon, dystopian industrial atmosphere, limited color palette of at most 12 colors, crisp hard-edged pixel clusters, 1 pixel dark outline, three-tone shading with one accent highlight, strong contrast, 1990s strategy game inventory icon aesthetic, Subject: four corner brackets pointing outward around a small cracked monitor. Composition: one single object or symbol, centered, readable silhouette at 32 px. All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of consistent size, 1990s strategy game aesthetic modernized. Lit softly from the upper left, no visible light beams, no light cones, no glow halos, no gradients. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, spotlight cone, volumetric light, vignette, gradient background, skyline, city background, color swatches, rainbow colors, palette chart, grid of cells, scenery, background details, character",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_icon",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 64,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "icon/hud/icon_hud_fullscreen.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "diplomatie / black ops / rapports",
+    "priority": "medium",
+    "status": "pending"
+   }
+  },
+  {
+   "id": "icon_hud_panel",
+   "name": "Panneau latéral",
+   "category": "icon",
+   "subcategory": "hud",
+   "description": "Icône : panneau latéral. Rendu : a vertical metal drawer sliding out of a wall with two arrows pointing sideways.",
+   "generation": {
+    "prompt": "Isolated on a perfectly flat solid magenta (#ff00ff) background that fills the whole frame to the edges, nothing else in the frame, no gradient, no vignette, no scenery, no skyline. Dark retro cyberpunk pixel art game icon, dystopian industrial atmosphere, limited color palette of at most 12 colors, crisp hard-edged pixel clusters, 1 pixel dark outline, three-tone shading with one accent highlight, strong contrast, 1990s strategy game inventory icon aesthetic, Subject: a vertical metal drawer sliding out of a wall with two arrows pointing sideways. Composition: one single object or symbol, centered, readable silhouette at 32 px. All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of consistent size, 1990s strategy game aesthetic modernized. Lit softly from the upper left, no visible light beams, no light cones, no glow halos, no gradients. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet. No text, no letters, no watermark, no signature.",
+    "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, spotlight cone, volumetric light, vignette, gradient background, skyline, city background, color swatches, rainbow colors, palette chart, grid of cells, scenery, background details, character",
+    "seed": null,
+    "model": "z-image-turbo",
+    "style_id": "chaos_dark_icon",
+    "render_width": 1024,
+    "render_height": 1024
+   },
+   "output": {
+    "width": 64,
+    "height": 64,
+    "format": "png",
+    "transparent_background": true,
+    "palette": "chaos_dark",
+    "path": "icon/hud/icon_hud_panel.png",
+    "postprocess": {
+     "downscale": "box",
+     "quantize_colors": 16,
+     "dither": "none",
+     "background_removal": "chroma_key:#ff00ff"
+    }
+   },
+   "metadata": {
+    "game_reference": "diplomatie / black ops / rapports",
+    "priority": "medium",
+    "status": "pending"
+   }
+  }
+ ]
+}

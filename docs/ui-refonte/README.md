@@ -48,6 +48,8 @@ Textures procédurales : `python3 tools/gen_procedural.py` produit directement b
 
 Après génération : déposer les PNG dans `assets/originals/<path>`, puis `python3 tools/process_assets.py`. Textures et scènes (`transparent_background: false`) gardent leur fond. Les éléments `nine_slice: true` et `tiling` demandent un traitement au moment de l'intégration dans l'interface, pas à la génération.
 
+Lots suivants : `batch_ui_v2_vague2.jsonl` (134 assets restants : chrome 9-slice, cadres tec, curseurs, anneaux et bordures de faction, états de site, vignettes d'événements, victoires par mode, effets, icônes de diplomatie, de jauges et de statuts, 5 icônes d'interface `icon/hud`) et `batch_ui_v2_retouches.jsonl` (8 assets de la vague 1 à refaire : résidus de fond, carte tronquée, 3 portraits d'overlords avec texte incrusté). Les 5 icônes d'interface sont décrites dans `assets_ui_hud.json`.
+
 Régénérer le catalogue : `python3 catalog/src/build_ui_v2.py`.
 
 ## 4. Cohérence de style
