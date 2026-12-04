@@ -118,6 +118,8 @@ function dipIncident(G, a, b, kind, loc){
     d.stat.betray++; repAdd(G,a,-4); addCompat(G,b,a,-15); for (const q of alive(G)) if (q!==a&&q!==b) addCompat(G,q,a,-2);
     dipLog(G,`${pname(G,a)} reprend ${sid(loc)} qu'il venait de vendre à ${pname(G,b)} : DOUBLE-CROSS`,[a,b]); s.until = -1;
   }
+  // légitime défense : un intrus en paix sur mon territoire peut être attaqué sans grief ni perte de réputation
+  if (kind === "attack" && st === "peace" && G.sec[loc].owner === a){ dipLog(G,`${pname(G,a)} repousse un intrus de ${pname(G,b)} en ${sid(loc)} (légitime défense)`,[a,b]); return; }
   if (st !== "war") declareWar(G, a, b, kind === "capture" ? "prise de secteur" : "attaque");
 }
 

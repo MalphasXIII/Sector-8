@@ -8,7 +8,7 @@ const idle = G => { for (const p of [1,2,3,4,5]) G.alive[p] && 0; };
 
 test("attaquer un overlord en paix déclenche la guerre et donne un motif de guerre à la victime", () => {
   const G = mk(); const a = own(G,0)[0], t = own(G,1)[0];
-  a.isNew = false; t.isNew = true; t.loc = a.loc; t.hide = false;
+  a.isNew = false; t.isNew = true; a.loc = t.loc; t.hide = false;   // l'attaquant est chez la victime : c'est lui l'agresseur
   assert.equal(G.dip.rel[0][1], "peace");
   E.step(G,{gangs:{[a.id]:["attack",t.id]}},E.AI);
   assert.equal(G.dip.rel[0][1], "war");
@@ -115,3 +115,15 @@ test("contrat Flatline : résolution", () => {
   E.contractResolve(G, ag);
   assert.ok(!G.gangs[vid]); assert.ok(!ag.away); assert.equal(ag.loc, G.hq[p]);
 });
+
+test("légitime défense : repousser un intrus en paix sur son propre territoire ne coûte rien", () => {
+  const G = mk(); const a = own(G,0)[0], t = own(G,1)[0];
+  a.isNew = false; t.isNew = true; t.loc = a.loc; t.hide = false;
+  assert.equal(G.sec[a.loc].owner, 0);
+  const rep0 = G.dip.rep[0], cb0 = G.dip.cb[1][0];
+  E.step(G,{gangs:{[a.id]:["attack",t.id]}},E.AI);
+  assert.equal(G.dip.rel[0][1], "peace");
+  assert.ok(G.dip.rep[0] >= rep0);
+  assert.equal(G.dip.cb[1][0], cb0);
+});
+
