@@ -202,10 +202,26 @@ function absorb(G, m, v){
   G.cash[m] += Math.max(0, G.cash[v]); G.cash[v] = 0; G.alive[v] = false; d.master[v] = null;
   dipLog(G, `${pname(G,v)} est absorbé par ${pname(G,m)}`, [m,v]);
 }
+// une proposition venue de l'extérieur (interface, script) doit être bien formée : types, bornes, propriété du secteur, fonds
+const OFFER_KINDS = new Set(["peace","ally","vassal","demandvassal","tribute","extort","sell","buy","joint","integrate","ransom","dsell"]);
+function checkSpec(G, from, to, o){
+  if (!o || !OFFER_KINDS.has(o.kind)) return "Proposition invalide.";
+  const num = (v, lo, hi) => typeof v === "number" && Number.isFinite(v) && v >= lo && v <= hi;
+  if (o.kind === "tribute" || o.kind === "extort"){ if (!num(o.amt, 1, 500) || !num(o.turns, 1, 60)) return "Montant ou durée invalide."; }
+  if (o.kind === "sell" || o.kind === "buy"){
+    if (!num(o.price, 0, 5000) || !Number.isInteger(o.loc) || !G.sec[o.loc]) return "Prix ou secteur invalide.";
+    if (G.sec[o.loc].owner !== (o.kind === "sell" ? from : to)) return "Secteur invalide.";
+    if (G.cash[o.kind === "sell" ? to : from] < o.price) return "Fonds insuffisants.";
+  }
+  if (o.kind === "ransom" || o.kind === "dsell"){ if (!num(o.price, 0, 5000)) return "Prix invalide."; if (G.cash[to] < o.price) return "Fonds insuffisants."; }
+  if (o.kind === "joint" && !(Number.isInteger(o.tgt) && o.tgt !== from && o.tgt !== to && G.alive[o.tgt])) return "Cible invalide.";
+  return null;
+}
 // proposition d'un overlord à un autre ; renvoie {ok, pending, msg}
 function dipPropose(G, from, to, spec){
   dipEnsure(G); const d = G.dip;
   if (from === to || !G.alive[from] || !G.alive[to]) return {ok:false, msg:"Impossible."};
+  const bad = checkSpec(G, from, to, spec); if (bad) return {ok:false, msg:bad};
   const o = mkOffer(G, from, to, spec);
   if (to === G.human && from !== G.human){ d.inbox.push(Object.assign(o, {until: G.turn + G.P.offer_life})); return {ok:false, pending:true, msg:"Proposition envoyée."}; }
   if (o.kind === "sell" && (G.sec[o.loc]?.owner !== from || o.loc === G.hq[from])) return {ok:false, msg:"Secteur invalide."};

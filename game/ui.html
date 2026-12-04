@@ -472,7 +472,7 @@ function eqPanelHTML(g){
   if (!UI.eqSlot || UI.eqSlot.gid !== g.id) return "";
   const p = me(), sl = UI.eqSlot.sl;
   const list = [...G.researched[p]].filter(it => slotOf(it)===sl && canUse(g,it) && !g.items.includes(it)).sort((a,b) => itemCost(G,g,b) - itemCost(G,g,a));   // les plus avancés d'abord
-  const old = UI.eqSlot.replace && g.items.includes(UI.eqSlot.replace) ? UI.eqSlot.replace : null, refund = old ? Math.floor(ITEMS[old].cos/2) : 0;
+  const old = UI.eqSlot.replace && g.items.includes(UI.eqSlot.replace) ? UI.eqSlot.replace : null, refund = old ? sellValue(old) : 0;
   if (UI.eqSel && !list.includes(UI.eqSel)) UI.eqSel = null;
   const sel = UI.eqSel, cost = sel ? itemCost(G,g,sel) : 0, ok = sel && G.cash[p] + refund >= cost;
   const rows = list.length ? list.map(it => `<div class="eqrow ${it===sel?"on":""}" onclick="UI.eqSel=${JSON.stringify(it).replace(/"/g,"&quot;")};render()" title="${esc(it)}">${itemIc(it,26)||""}<b>${esc(nm(it))}</b><span class="dim">${esc(effsOf(it))}</span><span class="gold">¤${itemCost(G,g,it)}</span></div>`).join("")
@@ -480,7 +480,7 @@ function eqPanelHTML(g){
   return `<div class="eqpanel"><div class="eqlist"><div class="dim" style="font-size:11px;margin-bottom:3px">${esc(SLOT_NAMES[sl])} · ${list.length} objet(s) utilisable(s) par ce gang, du plus avancé au plus basique${old?` · remplace ${esc(nm(old))} (revendu ¤${refund})`:""}</div>${rows}</div>
    <div class="eqpay"><button class="hot" ${ok?"":"disabled"} onclick="eqPay(${g.id})" title="${esc(TIP.equip)}">${sel?`Payer ¤${cost}`:"Payer"}</button>${sel&&!ok?`<div class="red" style="font-size:11px">Pas assez de cash</div>`:""}<button onclick="UI.eqSlot=null;render()">Fermer</button></div></div>`;
 }
-function eqPay(gid){ if (!UI.eqSel) return; const old = UI.eqSlot && UI.eqSlot.replace; const g = G.gangs[gid]; if (old && g && g.items.includes(old)){ if (G.cash[me()] + Math.floor(ITEMS[old].cos/2) < itemCost(G,g,UI.eqSel)){ UI.note = "Pas assez de cash."; render(); return; } actSell(G, me(), gid, old); } const err = actEquip(G, me(), gid, UI.eqSel); UI.note = err ? err : UI.eqSel+" équipé."; if (!err){ UI.eqSlot = null; UI.eqSel = null; } render(); }
+function eqPay(gid){ if (!UI.eqSel) return; const old = UI.eqSlot && UI.eqSlot.replace; const g = G.gangs[gid]; if (old && g && g.items.includes(old)){ if (G.cash[me()] + sellValue(old) < itemCost(G,g,UI.eqSel)){ UI.note = "Pas assez de cash."; render(); return; } actSell(G, me(), gid, old); } const err = actEquip(G, me(), gid, UI.eqSel); UI.note = err ? err : UI.eqSel+" équipé."; if (!err){ UI.eqSlot = null; UI.eqSel = null; } render(); }
 function itemPopHTML(){
   const ip = UI.itemPop; if (!ip) return "";
   const g = G.gangs[ip.gid]; if (!g || !g.items.includes(ip.it)){ UI.itemPop = null; return ""; }
@@ -488,7 +488,7 @@ function itemPopHTML(){
   const to = UI.giveTo && mates.some(m => String(m.id)===UI.giveTo) ? UI.giveTo : (mates[0] ? String(mates[0].id) : "");
   return `<div class="modal sub" onclick="UI.itemPop=null;render()"><div class="subw" onclick="event.stopPropagation()">
    <h3 style="margin:0 0 6px">${itemIc(ip.it,26)||""} ${esc(nm(ip.it))}</h3><div class="dim" style="margin-bottom:8px">${esc(effsOf(ip.it))} · ${esc(nm(g.kind))}</div>
-   <div class="row" style="margin:5px 0"><button onclick="itemSell()" title="${esc(TIP.sell)}">${ic("action_sell",14)} Vendre pour ¤${Math.floor(ITEMS[ip.it].cos/2)}</button><button onclick="slotReplace()" title="Choisir un autre objet pour cet emplacement : l'actuel est revendu à moitié prix">Remplacer…</button></div>
+   <div class="row" style="margin:5px 0"><button onclick="itemSell()" title="${esc(TIP.sell)}">${ic("action_sell",14)} Vendre pour ¤${sellValue(ip.it)}</button><button onclick="slotReplace()" title="Choisir un autre objet pour cet emplacement : l'actuel est revendu à moitié prix">Remplacer…</button></div>
    <div class="row" style="margin:5px 0">${mates.length?`<select id="o_giveto" onchange="UI.giveTo=this.value">${mates.map(m=>`<option value="${m.id}" ${String(m.id)===to?"selected":""}>${esc(nm(m.kind))}</option>`).join("")}</select><button onclick="itemGive()" title="${esc(TIP.give)}">${ic("action_give",14)} Donner</button>`:`<span class="dim">Donner : aucun gang du secteur ne peut l'utiliser.</span>`}</div>
    <div class="row" style="margin:8px 0 0"><button onclick="UI.itemPop=null;render()">Ne rien faire</button></div></div></div>`;
 }
@@ -1604,7 +1604,7 @@ function advUnder(){
       const cands = [...G.researched[p]].filter(it => slotOf(it)===sl && canUse(g,it) && it !== cur)
         .map(it => ({it, s: advScore(g, it, rest.concat([it]))})).sort((a,b) => b.s - a.s);
       const best = cands[0]; if (!best || best.s - base < 1.5) continue;
-      gaps.push({sl, cur, best: best.it, gap: best.s - base, cost: itemCost(G,g,best.it), refund: cur ? Math.floor(ITEMS[cur].cos/2) : 0, why: advWhy(g, best.it, rest.concat([best.it]))});
+      gaps.push({sl, cur, best: best.it, gap: best.s - base, cost: itemCost(G,g,best.it), refund: cur ? sellValue(cur) : 0, why: advWhy(g, best.it, rest.concat([best.it]))});
       virt.splice(0, virt.length, ...rest, best.it);
     }
     if (gaps.length) out.push({g, gaps: gaps.sort((a,b) => b.gap-a.gap), total: gaps.reduce((s,x)=>s+x.gap,0) * (1 + g.force/20)});
@@ -1644,7 +1644,7 @@ function advChaosRisks(){
 function advFighters(){ return myGangs().filter(g => !g.isNew).map(g => ({g, a: atk(G,g)+g.force, d: stat(G,g,"def")})).sort((a,b) => b.a - a.a).slice(0,5); }
 function advEquip(gid, it){
   const g = G.gangs[gid]; if (!g) return; const cur = g.items.find(x => slotOf(x)===slotOf(it));
-  if (cur && G.cash[me()] + Math.floor(ITEMS[cur].cos/2) < itemCost(G,g,it)){ UI.note = "Pas assez de cash."; render(); return; }
+  if (cur && G.cash[me()] + sellValue(cur) < itemCost(G,g,it)){ UI.note = "Pas assez de cash."; render(); return; }
   if (cur) actSell(G, me(), gid, cur);
   const err = actEquip(G, me(), gid, it); UI.note = err || (it+" équipé."); render();
 }

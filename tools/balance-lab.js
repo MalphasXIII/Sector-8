@@ -20,6 +20,7 @@ function loadGame(){
     newGame,step,AI,PROFILES,MODES,OVERLORD_RULES,DISTRICTS,gl,buildTopo,checkVictory,
     tol,hireCost,itemCost,sectorIncome,stat,influenceDice,researchDice,healAmount,actEquip,
     dipPropose,dipReply,dossierAct,opPreview,declareWar,setRel,dipEnd,opCheck,opResolve,investigate,dipEval,contractList,contractQuote,contractSign,contractResolve,streetCred,overlordPower,gangPower,dipOnKill,dipInit,DIP_P,OP_KINDS,DIPAI,sectorCount,
+    addGang,drawGang,sellValue,actSell,actGive,actTerminate,canUse,slotOf,hireRoom,countOwner,canResearch,upkeepOf,incomeOf,gangCount,moveRange,bribeCost,cheb,
     makeR,restore(G){ TOPO = buildTopo(G.map); G.r = makeR(G); },
     GANGS,ITEMS,SITES
   })`, context);

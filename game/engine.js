@@ -37,7 +37,7 @@ const P0 = {
   inf_mult: 2, ctr_mult: 2, ctrl_base_neutral: 8, ctrl_base_owned: 6, support_mult: 2,
   new_force: [5,9], max_gangs: 80, max_per_sector: 6,
   ctrl_exp: 2.0, ctrl_def_mult: 1.5,
-  upkeep_mult: 0.6, site_cash_mult: 0.5, capture_keep: 0.5, research_ahead: 2, hold_per_turn: 0.3, hold_cap: 9, site_fort: 1.5, loot_frac: 0.5, research_mult: 1.0, chaos_cash_mult: 1.0,
+  upkeep_mult: 0.6, equip_floor: 0.6, site_cash_mult: 0.5, capture_keep: 0.5, research_ahead: 2, hold_per_turn: 0.3, hold_cap: 9, site_fort: 1.5, loot_frac: 0.5, research_mult: 1.0, chaos_cash_mult: 1.0,
 };
 const MODES = {
   kill:  {name:"Tuez-les tous", timed:false, desc:"Dernier overlord debout."},
@@ -311,7 +311,8 @@ function canResearch(G, g, it){
 function itemCost(G, g, it){
   const s = G.sec[g.loc];
   const disc = s.owner === g.owner ? siteSum(G, s, "ed") : 0;
-  return Math.max(0, Math.floor(ITEMS[it].cos * (100 - disc) / 100 * bonus(G,g.owner,s.owner === g.owner ? s : null,"equip") + 1e-8));
+  const full = ITEMS[it].cos, v = Math.floor(full * (100 - disc) / 100 * bonus(G,g.owner,s.owner === g.owner ? s : null,"equip") + 1e-8);
+  return Math.max(Math.ceil(full * G.P.equip_floor - 1e-8), v);   // plancher : jamais moins cher que la revente (pas de pompe à cash achat/vente)
 }
 function chaosDice(G, g){ return Math.max(0, g.force + G.P.chaos_base + G.P.chaos_cha * stat(G,g,"cha")); }
 function sectorCount(G,p){ let n=0; for (const s of G.sec) if (s.owner===p) n++; return n; }
@@ -388,6 +389,18 @@ function crackdown(G, s){
 }
 
 // ======= TOUR =======
+// ordre reçu de l'extérieur (interface, sauvegarde modifiée, script) : forme et arguments vérifiés, sinon le gang reste inactif
+const ORDER_KINDS = new Set(["move","hide","attack","control","influence","research","heal","chaos","snitch","equip","investigate","op"]);
+function cleanOrder(G, o){
+  if (!Array.isArray(o) || !ORDER_KINDS.has(o[0])) return null;
+  switch (o[0]){
+    case "move": return Number.isInteger(o[1]) && o[1] >= 0 && o[1] < G.sec.length ? o : null;
+    case "attack": return typeof o[1] === "number" && Object.hasOwn(G.gangs, o[1]) ? o : null;
+    case "equip": case "research": return typeof o[1] === "string" && Object.hasOwn(ITEMS, o[1]) ? o : null;
+    case "op": return typeof o[1] === "string" && typeof OP_KINDS !== "undefined" && Object.hasOwn(OP_KINDS, o[1]) ? o : null;
+    default: return o;
+  }
+}
 function step(G, human, AI){
   const P = G.P, n = G.n;
   G.turn++; G.events = []; G.combats = []; G.stat = G.stat || {};
@@ -416,7 +429,7 @@ function step(G, human, AI){
   for (const g of gl(G)) g.hide = false;
   for (const s of G.sec) s.snitch = 0;
   const gl0 = gl(G).filter(g => !g.isNew);
-  for (const g of gl0) g.order = (orders[g.owner] && orders[g.owner].gangs && orders[g.owner].gangs[g.id]) || null;
+  for (const g of gl0) g.order = cleanOrder(G, orders[g.owner] && orders[g.owner].gangs && orders[g.owner].gangs[g.id]);
   for (const p in orders){ for (const loc of (orders[p].bribe||[])){ const s = G.sec[loc]; if (s?.owner === +p && G.cash[+p] >= bribeCost(G,s)){ const bc = bribeCost(G,s); G.cash[+p] -= bc; s.bribe += P.bribe_bonus; ev(G,"bribe",`${pname(G,+p)} arrose les flics en ${sid(loc)} (−${bc}, +${P.bribe_bonus} tolérance)`, loc, [+p]); } } }
   let og = gl0.filter(g => g.id in G.gangs && g.order);
   shuffle(G, og);
@@ -619,9 +632,10 @@ function checkVictory(G){
 }
 
 // ======= ACTIONS IMMÉDIATES (phase de commandement) =======
+const sellValue = it => Math.floor(ITEMS[it].cos / 2);
 function actSell(G, p, gid, it){
   const g = G.gangs[gid]; if (!g || g.owner!==p || !g.items.includes(it)) return false;
-  g.items = g.items.filter(x => x!==it); G.cash[p] += Math.floor(ITEMS[it].cos/2); return true;
+  g.items = g.items.filter(x => x!==it); G.cash[p] += sellValue(it); return true;
 }
 function actGive(G, p, from, to, it){
   const a = G.gangs[from], b = G.gangs[to];
