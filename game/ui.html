@@ -109,7 +109,7 @@ tr.clk{cursor:pointer}tr.clk:hover td{background:#17150f}
 .rel .sp{margin-right:3px;vertical-align:-6px}
 
 .slot-b{cursor:pointer}.slot-b:hover,.slot-b.on{border-color:#d9b25a!important;background:#1a1810}.slot-b .e{color:#d9b25a}
-.eqpanel{display:flex;gap:8px;border:1px solid #35574f;background:#0c1412;padding:6px;margin:4px 0}.eqlist{flex:1;min-width:0;max-height:190px;overflow:auto}
+.eqpanel{display:flex;gap:8px;border:1px solid #35574f;background:#0c1412;padding:6px;margin:4px 0}.eqlist{flex:1;min-width:0;max-height:min(380px,42vh);overflow:auto}.eqlist::-webkit-scrollbar{width:6px}.eqlist::-webkit-scrollbar-thumb{background:rgba(150,185,195,.35)}
 .eqrow{display:flex;gap:8px;align-items:center;padding:3px 5px;cursor:pointer;border:1px solid transparent}.eqrow:hover{background:#15201d}.eqrow.on{border-color:#d9b25a;background:#1a1810}.eqrow b{flex:none}.eqrow .dim{flex:1;min-width:0;font-size:11px}
 .eqpay{display:flex;flex-direction:column;gap:5px;justify-content:flex-start;min-width:110px}
 .modal.sub{z-index:60}.subw{background:#14181a;border:1px solid #d9b25a;padding:14px 16px;min-width:280px;max-width:420px}
@@ -449,6 +449,7 @@ function slotsHTML(g){
     return `<div class="${mine?"slot-b":""} ${on?"on":""}" ${mine?`onclick="slotClick(${g.id},'${sl}')"`:""} title="${esc(tip)}"><small>${ic(SLOT_IC[sl],14,"",SLOT_NAMES[sl])} ${SLOT_NAMES[sl]}</small>${it?`<span class="ib">${itemIc(it,26)}<b>${esc(nm(it))}</b></span>`:'<span class="e">'+(mine?"+ équiper":"— libre —")+'</span>'}</div>`; }).join("")}</div>${mine ? eqPanelHTML(g) : ""}`;
 }
 const effsOf = it => { const d = ITEMS[it], e = []; for (const st of Object.keys(STAT_LONG)) if (d[st]) e.push(`${STAT_FR[st]}${d[st]>0?"+":""}${d[st]}`); return e.join(" "); };
+function slotReplace(){ const ip = UI.itemPop; if (!ip) return; UI.eqSlot = {gid:ip.gid, sl:slotOf(ip.it), replace:ip.it}; UI.eqSel = null; UI.itemPop = null; render(); }
 function slotClick(gid, sl){
   const g = G.gangs[gid]; if (!g || g.owner !== me()) return;
   const it = g.items.find(x => slotOf(x)===sl);
@@ -459,15 +460,16 @@ function slotClick(gid, sl){
 function eqPanelHTML(g){
   if (!UI.eqSlot || UI.eqSlot.gid !== g.id) return "";
   const p = me(), sl = UI.eqSlot.sl;
-  const list = [...G.researched[p]].filter(it => slotOf(it)===sl && canUse(g,it) && !g.items.includes(it)).sort((a,b) => itemCost(G,g,a) - itemCost(G,g,b));
+  const list = [...G.researched[p]].filter(it => slotOf(it)===sl && canUse(g,it) && !g.items.includes(it)).sort((a,b) => itemCost(G,g,b) - itemCost(G,g,a));   // les plus avancés d'abord
+  const old = UI.eqSlot.replace && g.items.includes(UI.eqSlot.replace) ? UI.eqSlot.replace : null, refund = old ? Math.floor(ITEMS[old].cos/2) : 0;
   if (UI.eqSel && !list.includes(UI.eqSel)) UI.eqSel = null;
-  const sel = UI.eqSel, cost = sel ? itemCost(G,g,sel) : 0, ok = sel && G.cash[p] >= cost;
+  const sel = UI.eqSel, cost = sel ? itemCost(G,g,sel) : 0, ok = sel && G.cash[p] + refund >= cost;
   const rows = list.length ? list.map(it => `<div class="eqrow ${it===sel?"on":""}" onclick="UI.eqSel=${JSON.stringify(it).replace(/"/g,"&quot;")};render()" title="${esc(it)}">${itemIc(it,26)||""}<b>${esc(nm(it))}</b><span class="dim">${esc(effsOf(it))}</span><span class="gold">¤${itemCost(G,g,it)}</span></div>`).join("")
     : `<div class="dim" style="padding:6px">Aucun objet disponible pour cet emplacement : soit non recherché, soit niveau technologique du gang insuffisant.</div>`;
-  return `<div class="eqpanel"><div class="eqlist"><div class="dim" style="font-size:11px;margin-bottom:3px">${esc(SLOT_NAMES[sl])} · objets utilisables par ce gang</div>${rows}</div>
+  return `<div class="eqpanel"><div class="eqlist"><div class="dim" style="font-size:11px;margin-bottom:3px">${esc(SLOT_NAMES[sl])} · ${list.length} objet(s) utilisable(s) par ce gang, du plus avancé au plus basique${old?` · remplace ${esc(nm(old))} (revendu ¤${refund})`:""}</div>${rows}</div>
    <div class="eqpay"><button class="hot" ${ok?"":"disabled"} onclick="eqPay(${g.id})" title="${esc(TIP.equip)}">${sel?`Payer ¤${cost}`:"Payer"}</button>${sel&&!ok?`<div class="red" style="font-size:11px">Pas assez de cash</div>`:""}<button onclick="UI.eqSlot=null;render()">Fermer</button></div></div>`;
 }
-function eqPay(gid){ if (!UI.eqSel) return; const err = actEquip(G, me(), gid, UI.eqSel); UI.note = err ? err : UI.eqSel+" équipé."; if (!err){ UI.eqSlot = null; UI.eqSel = null; } render(); }
+function eqPay(gid){ if (!UI.eqSel) return; const old = UI.eqSlot && UI.eqSlot.replace; const g = G.gangs[gid]; if (old && g && g.items.includes(old)){ if (G.cash[me()] + Math.floor(ITEMS[old].cos/2) < itemCost(G,g,UI.eqSel)){ UI.note = "Pas assez de cash."; render(); return; } actSell(G, me(), gid, old); } const err = actEquip(G, me(), gid, UI.eqSel); UI.note = err ? err : UI.eqSel+" équipé."; if (!err){ UI.eqSlot = null; UI.eqSel = null; } render(); }
 function itemPopHTML(){
   const ip = UI.itemPop; if (!ip) return "";
   const g = G.gangs[ip.gid]; if (!g || !g.items.includes(ip.it)){ UI.itemPop = null; return ""; }
@@ -475,7 +477,7 @@ function itemPopHTML(){
   const to = UI.giveTo && mates.some(m => String(m.id)===UI.giveTo) ? UI.giveTo : (mates[0] ? String(mates[0].id) : "");
   return `<div class="modal sub" onclick="UI.itemPop=null;render()"><div class="subw" onclick="event.stopPropagation()">
    <h3 style="margin:0 0 6px">${itemIc(ip.it,26)||""} ${esc(nm(ip.it))}</h3><div class="dim" style="margin-bottom:8px">${esc(effsOf(ip.it))} · ${esc(nm(g.kind))}</div>
-   <div class="row" style="margin:5px 0"><button onclick="itemSell()" title="${esc(TIP.sell)}">${ic("action_sell",14)} Vendre pour ¤${Math.floor(ITEMS[ip.it].cos/2)}</button></div>
+   <div class="row" style="margin:5px 0"><button onclick="itemSell()" title="${esc(TIP.sell)}">${ic("action_sell",14)} Vendre pour ¤${Math.floor(ITEMS[ip.it].cos/2)}</button><button onclick="slotReplace()" title="Choisir un autre objet pour cet emplacement : l'actuel est revendu à moitié prix">Remplacer…</button></div>
    <div class="row" style="margin:5px 0">${mates.length?`<select id="o_giveto" onchange="UI.giveTo=this.value">${mates.map(m=>`<option value="${m.id}" ${String(m.id)===to?"selected":""}>${esc(nm(m.kind))}</option>`).join("")}</select><button onclick="itemGive()" title="${esc(TIP.give)}">${ic("action_give",14)} Donner</button>`:`<span class="dim">Donner : aucun gang du secteur ne peut l'utiliser.</span>`}</div>
    <div class="row" style="margin:8px 0 0"><button onclick="UI.itemPop=null;render()">Ne rien faire</button></div></div></div>`;
 }
