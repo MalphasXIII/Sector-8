@@ -515,7 +515,14 @@ function doStart(){ startGame({name:$("s_name").value, faction:+document.querySe
 
 const REL_TAG = {war:["Guerre","#d8604c"], peace:["Paix","#8fb58a"], ally:["Pacte","#6fb4d8"], vassal:["Vassal","#c79adb"]};
 function powerEst(q){
-  const m = overlordPower(G, me()), r = m > 0 ? overlordPower(G, q) / m : 9;
+  // confrontation directe : dégâts attendus (dés = atq + force − déf moyenne adverse, 1 chance sur 3 par dé), pondérés à moitié par la masse de force
+  const mine = gl(G).filter(g => g.owner === me()), his = gl(G).filter(g => g.owner === q);
+  if (!his.length) return ["Très faible",1];
+  if (!mine.length) return ["Écrasant",5];
+  const dEf = a => a.reduce((s,g) => s + stat(G,g,"def"), 0) / a.length;
+  const off = (a, d) => a.reduce((s,g) => s + Math.max(0, atkInfo(G,g).val + g.force - d) / 3, 0);
+  const hp = a => a.reduce((s,g) => s + g.force, 0);
+  const r = (off(his, dEf(mine)) / Math.max(1, off(mine, dEf(his)))) * Math.sqrt(hp(his) / Math.max(1, hp(mine)));
   return r < 0.4 ? ["Très faible",1] : r < 0.75 ? ["Plus faible",2] : r < 1.35 ? ["Comparable",3] : r < 2.2 ? ["Plus fort",4] : ["Écrasant",5];
 }
 function chipStatus(p){
