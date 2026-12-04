@@ -34,7 +34,7 @@ LOCK_BASE = ("All surfaces are blank and unmarked: no writing, no lettering, no 
 LOCK_LIT = " Amber key light from the upper left with cold cyan fill light."
 LOCK_FLAT = " Lit softly from the upper left, no visible light beams, no light cones, no glow halos, no gradients."
 COLORS = "Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet."
-FPAL = {"gold":"#e3b04b, #a8782a, #6e4a1c","blue":"#78a6c9, #4a7a96, #2c5368","red":"#c9606b, #8e3a44, #5a2229","green":"#93b886, #5f8a55, #3a5a34","violet":"#a58fc8, #6f5a96, #463a66","orange":"#d28d5a, #9a5f33, #5f3a1f"}
+FPAL = {"gold":"amber gold, dark brass, bronze","blue":"steel blue, deep blue, navy","red":"brick red, dark crimson, maroon","green":"pale green, moss green, dark forest green","violet":"ash violet, dusty purple, dark plum","orange":"burnt orange, rust, dark umber"}
 def asset(cat, sub, aid, name, desc_fr, visual, style, w, h, prio, ref, palette="chaos_dark", extra=None, status="pending"):
     pre, suf, neg, _r, transp = ST[style]
     import math
