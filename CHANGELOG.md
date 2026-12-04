@@ -8,7 +8,7 @@
 - Rappel guerre/paix et estimation de puissance militaire sur les factions, calculée en confrontant attaque et défense.
 - Teinte du propriétaire sur la carte, panneau latéral repliable et déplaçable, biographies au survol des portraits (90 gangs réécrits).
 - Conseils : influence des sites non activés, attaques limitées aux factions en guerre.
-- Assets v2 (pilote et vague 1) traités : textures de sol par classe de quartier affichées sous les secteurs connus de la carte. Les autres (drapeaux, QG, jetons, icônes de relations, dossiers et opérations, éléments d'interface, écran de victoire) sont traités et prêts, pas encore branchés.
+- Assets v2 (pilote et vague 1) branchés : textures de sol par classe de quartier, drapeaux de propriétaire, marqueurs de QG, jetons de squad par archétype, marqueurs (sélection, caché, police, agent absent), icônes de relations dans la liste des factions, icônes d'opérations et de dossiers, icône de l'onglet Back-channels, bandeau de l'écran de lancement, illustration de victoire, fond de ville et cadre doré du bouton « Terminer le tour ». Non branchés faute d'asset utilisable : panneaux 9-slice, cadres de niveau tech, curseurs, effets.
 - Export de la sauvegarde, infobulles sur tous les boutons, fenêtre de 110 conseils de jeu.
 
 ## Urban Identity

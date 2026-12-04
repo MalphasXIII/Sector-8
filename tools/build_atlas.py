@@ -7,7 +7,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FINAL = os.path.join(ROOT, "assets/final")
 GROUPS = {  # nom d'atlas : (dossier relatif, largeur de cellule)
-    "icons": ("icon", 64), "portraits": ("portrait", 128), "b256": ("building", 256), "b128": ("building", 128), "terrain": ("map", 128)}
+    "icons": ("icon", 64), "portraits": ("portrait", 128), "b256": ("building", 256), "b128": ("building", 128), "terrain": ("map", 128), "flags": ("map", 32), "hq": ("map", 64), "tokens": ("map", 48)}
 files = sorted(glob.glob(FINAL + "/**/*.png", recursive=True))
 items = []
 for f in files:
@@ -27,5 +27,12 @@ for name, (cat, cell) in GROUPS.items():
     atl[name] = "data:image/png;base64," + base64.b64encode(open(p, "rb").read()).decode()
     print(name, len(sel), sheet.size, os.path.getsize(p) // 1024, "Ko")
 js = "const ATLAS=" + json.dumps(atl, separators=(",", ":")) + ";\nconst ATLAS_SZ=" + json.dumps(asz, separators=(",", ":")) + ";\nconst SPR=" + json.dumps(spr, separators=(",", ":")) + ";\n"
+IMGS = {"skyline": "map/terrain/map_backdrop_skyline", "title": "scene/splash/splash_title_hero", "victory": "scene/splash/splash_victory_generic",
+        "btn": "ui/chrome/ui_btn_idle", "btnh": "ui/chrome/ui_btn_hover", "btnp": "ui/chrome/ui_btn_primary", "logo": "ui/chrome/ui_logo_mark"}
+img = {}
+for k, rel in IMGS.items():
+    q = os.path.join(FINAL, rel + ".png")
+    if os.path.exists(q): img[k] = "data:image/png;base64," + base64.b64encode(open(q, "rb").read()).decode()
+js += "\nconst IMG=" + json.dumps(img, separators=(",", ":")) + ";"
 open(os.path.join(ROOT, "game/assets.js"), "w").write(js)
 print("assets.js", len(js) // 1024, "Ko,", len(spr), "sprites")
