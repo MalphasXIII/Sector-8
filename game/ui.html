@@ -368,6 +368,14 @@ function load(){
     G.map = G.map || "square"; TOPO = buildTopo(G.map); G.r = makeR(G); UI.setup=false; UI.sel = G.hq[0]; UI.last = raw.last||{}; UI.note = raw.note||""; resetPend(); render(); return true;
   }catch(e){ return false; }
 }
+function exportSave(){
+  try{
+    const g = JSON.parse(JSON.stringify(G, (k,v)=> (k==="r"?undefined: v instanceof Set?{__set:[...v]}:v)));
+    const blob = new Blob([JSON.stringify({G:g, last:UI.last, note:UI.note})], {type:"application/json"});
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "sector8-tour"+G.turn+".json";
+    document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }catch(e){ alert("Export impossible : "+e.message); }
+}
 function hasSave(){ try{ return !!localStorage.getItem("co_save"); }catch(e){ return false; } }
 
 // ---------- ordres ----------
@@ -522,7 +530,7 @@ function topHTML(){
   const f = cashForecast(); const net = f.inc - f.upk;
   const mode = MODES[G.mode];
   const left = G.free ? "partie libre" : mode.timed ? `${Math.max(0,G.P.turns-G.turn)} tours restants` : `limite ${G.P.cap||150}`;
-  return `<div id="top"><div class="info"><div style="float:left;margin-right:10px"><button onclick="toggleFS()" title="${esc(TIP.fs)}">${ic("action_fullscreen",16)||"⛶"}</button></div><div class="dim">${mode.name.toUpperCase()} · TOUR ${G.turn+1} · ${left}</div>
+  return `<div id="top"><div class="info"><div style="float:left;margin-right:10px"><button onclick="toggleFS()" title="${esc(TIP.fs)}">${ic("action_fullscreen",16)||"⛶"}</button><button onclick="exportSave()" title="Exporter la partie en cours (fichier JSON)" style="display:block;margin-top:4px;width:100%;font-size:14px">⭳</button></div><div class="dim">${mode.name.toUpperCase()} · TOUR ${G.turn+1} · ${left}</div>
    <div><big class="ib">${ic("res_cash",22)||"¤"} ${fmt(G.cash[me()])}</big> <span class="${net>=0?"ph":"red"}">${net>=0?"+":""}${fmt(net)}/t</span></div>
    <div class="dim">revenus ${fmt(f.inc)} − entretien ${fmt(f.upk)}${f.hire+f.eq+f.br?` · engagé −${f.hire+f.eq+f.br}`:""}</div>
    ${UI.note?`<div class="amb">${esc(UI.note)}</div>`:""}</div>${chips}</div>`;
