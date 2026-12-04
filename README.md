@@ -1,45 +1,83 @@
-# Sector 8
+<h1 align="center">SECTOR 8</h1>
+<p align="center"><b>La ville a éteint ses lumières, pas ses dettes.</b><br>
+Six overlords, une mégapole, un seul fichier HTML. Aucune installation, aucun compte, hors ligne.</p>
 
-Remake cyberpunk d'un jeu de stratégie de 1996 (*Chaos Overlords*) : six overlords se disputent une mégapole, secteur par secteur. Vous recrutez des gangs, prenez le contrôle des quartiers, faites de la recherche, rackettez, trahissez, et tentez d'être le dernier debout ou le premier à remplir un objectif de victoire. Tour par tour, ordres simultanés, IA adverse comprise.
+![Carte de Sector 8](docs/screens/02-carte.png)
 
-![Carte](docs/screens/02-carte.png)
+## Le principe
+
+Sector 8 est un jeu de stratégie cyberpunk au tour par tour, remake de *Chaos Overlords* (1996). Vous dirigez un overlord du crime. Chaque tour, vous donnez vos ordres, **tout le monde joue en même temps**, et tout se résout d'un coup : combats, rackets, recherche, descentes de police.
+
+Vous recrutez des gangs, vous prenez la rue secteur par secteur, vous équipez vos hommes, vous achetez des technologies. Puis vous décidez qui devient votre allié, qui devient votre proie et qui vous trahira en premier.
+
+## Pourquoi on y revient
+
+**Un tour tient en une minute.** Une carte lisible d'un coup d'œil : la teinte de chaque case dit à qui elle appartient, les pastilles disent qui est en guerre, qui est en paix et qui est plus fort que vous. Toute la partie tient sur un seul écran, avec une carte que vous glissez et zoomez comme vous voulez.
+
+**Chaque gang a une gueule.** Une vingtaine de gangs avec leur biographie, 4 emplacements d'équipement, des dés qui réussissent une fois sur trois, et une règle qui change tout : un squad qui encaisse plus de la moitié de sa Force en un seul coup meurt sur le coup. Pas de blessés héroïques.
+
+**Les IA jouent le jeu, et elles jouent sale.** Huit tempéraments (spéculateur, pillard, comptable, technocrate, ombre, conquérant, retranché, opportuniste). Elles s'étendent vite, se vendent des secteurs, se rackettent, forment des coalitions contre celui qui domine.
+
+**Les coups bas sont dans le manuel.**
+- **Black ops** : brownout, coup de force, Datajack pour voler une technologie. Chaque opération risque de vous faire repérer.
+- **Contrats Flatline** pour faire tomber un lieutenant adverse.
+- **Dossiers noirs** : enquêter, faire fuiter, faire chanter, revendre ou enterrer.
+- **Diplomatie** : paix, pactes, franchises, taxes de protection, ventes de territoire, trahisons. Un allié qu'on poignarde coûte cher en réputation.
+- **ICE** : vos propres agents font du contre-espionnage et rendent les vols plus difficiles.
+
+**Un conseiller de poche.** L'onglet Conseils fait le point à chaque tour : quel squad est sous-équipé, quel site influencer, qui menace vos secteurs, qui est votre meilleur chercheur. Il suggère aussi des ordres. Une fenêtre de 110 astuces vous explique le jeu au fil des tours, et chaque bouton a son infobulle.
+
+| Recruter et équiper | Diplomatie et back-channels |
+|---|---|
+| ![Recrutement](docs/screens/05-recrutement.png) | ![Back-channels](docs/screens/04-back-channels.png) |
+
+| La fiche d'un gang | Les conseils du tour |
+|---|---|
+| ![Fiche de gang](docs/screens/03-gang.png) | ![Conseils](docs/screens/07-conseils.png) |
+
+## Six overlords
+
+| Overlord | Spécialité |
+|---|---|
+| **Vous** | Polyvalence : recrutement −10 % |
+| **Mother Cinder** | Industrie : équipement −15 %, recherche −10 % |
+| **Pastor Sodium** | Influence +20 %, revenus −10 % |
+| **Doc Rust** | Technologie : recherche +25 %, recrutement +10 % |
+| **Saint Vat** | Récupération : soin +1, équipement +10 % |
+| **Vantablack** | Furtivité +2, influence −15 % |
+
+## Dix façons de gagner
+
+| Mode | Objectif |
+|---|---|
+| Tuez-les tous | Être le dernier overlord debout |
+| Big 40 | Tenir 40 secteurs |
+| Siège | Tenir les QG de tous les rivaux |
+| Élimination ciblée | Éliminer le rival désigné avant les autres |
+| Big Man | Tenir les 4 secteurs centraux en même temps |
+| Armageddon | Police brutale, tolérance −4 : plus de secteurs à la fin |
+| Cupidité | Le plus de cash à la fin |
+| Acceptation | Le plus de soutien à la fin |
+| Pouvoir | Le plus de secteurs à la fin |
+| Domination | Meilleur classement combiné (cash, secteurs, soutien) |
+
+Deux cartes au choix (le Caire en secteurs hexagonaux, ou une grille carrée), cinq quartiers aux règles propres, et une sauvegarde automatique dans le navigateur, avec export en fichier.
 
 ## Jouer
 
-Aucune installation. Le jeu tient dans **un seul fichier HTML**, hors ligne :
+1. Ouvrir [`game/index.html`](game/index.html) et cliquer sur l'icône de téléchargement (**Download raw file**).
+2. Double-cliquer sur le fichier téléchargé : il s'ouvre dans Chrome, Firefox ou Safari.
+3. Choisir son overlord, la carte et le mode de victoire, puis **Lancer la partie**.
 
-1. Ouvrir [`game/index.html`](game/index.html), cliquer sur **Download raw file** (icône de téléchargement en haut à droite).
-2. Double-cliquer sur le fichier téléchargé : il s'ouvre dans le navigateur (Chrome, Firefox, Safari).
-3. Choisir son overlord, la carte et le mode de victoire, puis **Lancer la partie**. L'onglet **Règles** explique tout en jeu.
+L'onglet **Règles** explique tout, en jeu.
 
-La partie est sauvegardée automatiquement dans le navigateur.
+![Création de partie](docs/screens/01-setup.png)
 
-| Création de partie | Recrutement et commandement |
-|---|---|
-| ![Setup](docs/screens/01-setup.png) | ![Recrutement](docs/screens/05-recrutement.png) |
+---
 
-| Fiche de gang (biographie au survol du portrait) | Classement |
-|---|---|
-| ![Gang](docs/screens/03-gang.png) | ![Classement](docs/screens/06-classement.png) |
+## Sous le capot
 
-## Ce qu'il y a dedans
-
-- **Un gang par secteur contrôlé, pas plus.** On garde ceux qu'on a en trop, mais on ne peut plus en embaucher. Les pots-de-vin coûtent de plus en plus cher quand on les répète dans un même secteur.
-- **Lisibilité** : la teinte de chaque case indique son propriétaire, la guerre ou la paix et une estimation de puissance militaire s'affichent pour chaque faction, le panneau de droite se replie ou passe à gauche, chaque bouton a une infobulle, et une fenêtre de 110 conseils (un nouveau par tour) explique le jeu.
-- **Conseils d'ordres** : le bouton Conseils propose des ordres (influence sur les sites libres, attaques seulement contre les factions en guerre).
-- **Sauvegarde** : automatique dans le navigateur, avec un export en fichier JSON (bouton ⭳ en haut à gauche).
-
-- **Gangs et équipement** : une vingtaine de profils, 4 emplacements d'objets, recherche technologique, armures de mouvement, amplificateurs à double attaque.
-- **Combat sans pitié** : un squad touché de plus de la moitié de sa Force en une attaque meurt sur le coup.
-- **10 modes de victoire**, six overlords, deux cartes, huit profils d'IA (greedy, raider, economist, scientist, stealth, conqueror, turtle, balanced).
-- **Diplomatie et back-channels** : paix, guerre, pactes, franchises, taxes de protection, vente de secteurs, trahisons, coalition contre l'hégémon.
-- **Black ops** : Brownout, Coup de force, Datajack, avec risque d'être repéré. **Contrats Flatline** pour éliminer un lieutenant adverse. **Dossiers noirs** : enquêtes, leak, shakedown, revente ou purge. La **street cred** dépend de la réputation et de la puissance militaire.
-
-![Back-channels](docs/screens/04-back-channels.png)
-
-## Développement
-
-`bash game/build.sh` assemble `game/index.html`, le fichier unique jouable hors ligne.
+Le jeu est écrit à la main en JavaScript, sans dépendance ni framework. `bash game/build.sh` assemble le fichier unique `game/index.html`.
 
 **Structure de `game/`**
 
