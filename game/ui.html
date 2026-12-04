@@ -204,6 +204,7 @@ h3{font-size:16px;letter-spacing:.10em}
 .command-status{margin-inline:4px auto;font-size:13px}
 .recruit-tools{display:flex;gap:5px;flex-wrap:wrap}
 @media(max-width:570px){.command-strip{flex-wrap:wrap}.command-strip .hot{margin-left:0;flex:1}.command-status{margin-left:auto}}
+.bio{margin:6px 0;padding:4px 8px;border-left:2px solid var(--amber,#a8782a);font-style:italic;font-size:12px;line-height:1.35;color:#b9b2a0}
 </style>
 </head>
 <body>
@@ -285,6 +286,7 @@ const TIP = {
 };
 const STAT_TIP = {com:"Combat : bonus ajouté à l'attaque, notamment via l'arme.",def:"Défense : retranchée à l'attaque adverse (moins de dés pour l'agresseur).",stl:"Furtivité : le squad n'est visible que si la Détection adverse la dépasse (−1 par squad allié sur la case).",det:"Détection : repère les squads adverses de furtivité inférieure ou égale.",tec:"Niveau technologique : objets utilisables et recherches possibles.",cha:"Chaos : dés de chaos supplémentaires (rapporte du cash).",ctr:"Contrôle : renforce la prise de contrôle (×2).",hel:"Soin : Force regagnée en se soignant.",inf:"Influence : dés d'influence sur les sites (×2).",res:"Recherche : dés de recherche par tour.",str:"Force : base des attaques de mêlée.",fig:"Bagarre : s'ajoute à la Force à mains nues.",mar:"Arts martiaux : alternative à Force + Bagarre à mains nues.",bla:"Lame : s'ajoute à la Force avec une arme blanche.",ran:"Tir : base de l'attaque avec une arme à distance."};
 function powTag(kind){ const p = GANGS[kind].pow; return p ? `<span class="tag pw" title="${esc(POWERS[p].nom+" — "+POWERS[p].txt)}">${ic("power_"+p,14)||"★"} ${POWERS[p].nom}</span>` : ""; }
+function bioLine(kind){ const t = typeof GANG_BIO !== "undefined" && GANG_BIO[nm(kind)]; return t ? `<p class="bio">${esc(t)}</p>` : ""; }
 function powLine(kind){ const p = GANGS[kind].pow; return p ? `<div class="mono ib" style="font-size:11px;margin:3px 0;color:#9fd0c4">${ic("power_"+p,22)||"★"} <span>${POWERS[p].nom} : ${esc(POWERS[p].txt)}</span></div>` : ""; }
 function lvlHTML(g){
   const L = g.lvl||1, xp = g.xp||0, path = lvlPath(g.kind);
@@ -687,7 +689,7 @@ function gangPopupHTML(){
    ${sectorRecap(g.loc)}
    ${atkBox(g)}
    ${statGrid(totVals(g), atk(G,g)+g.force)}
-   ${powLine(g.kind)}${lvlHTML(g)}${slotsHTML(g)}${g.hide?'<div><span class="tag ib">caché</span></div>':""}${mine && UI.adv && UI.adv.gangs[g.id] ? advRow(g.id) : ""}
+   ${bioLine(g.kind)}${powLine(g.kind)}${lvlHTML(g)}${slotsHTML(g)}${g.hide?'<div><span class="tag ib">caché</span></div>':""}${mine && UI.adv && UI.adv.gangs[g.id] ? advRow(g.id) : ""}
    ${mine && g.isNew ? `<div class="ord amb">Recruté ce tour : il ne peut pas agir avant le prochain, mais vous pouvez l'équiper.</div>` : ""}
    ${mine && !g.isNew ? enemiesBlock(g) : ""}
    ${mine ? orderPanel(g) : '<div class="dim" style="margin-top:8px">Gang rival repéré. Pour l\'attaquer, ouvrez l\'un de vos gangs dans ce secteur.</div>'}
@@ -973,7 +975,7 @@ function botHTML(){
         <summary>Statistiques des candidats</summary>
         <div class="q">${G.queue[p].map(k=>{
           const g = GANGS[k];
-          return `<div><strong>${esc(nm(k))}</strong>${powTag(k)}${statGrid(baseVals(k),g.com+Math.max(g.str+g.fig,g.mar),"Atq*")}</div>`;
+          return `<div><strong>${esc(nm(k))}</strong>${powTag(k)}${bioLine(k)}${statGrid(baseVals(k),g.com+Math.max(g.str+g.fig,g.mar),"Atq*")}</div>`;
         }).join("")}</div>
       </details>
     </section>

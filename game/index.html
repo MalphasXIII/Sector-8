@@ -206,6 +206,7 @@ h3{font-size:16px;letter-spacing:.10em}
 .command-status{margin-inline:4px auto;font-size:13px}
 .recruit-tools{display:flex;gap:5px;flex-wrap:wrap}
 @media(max-width:570px){.command-strip{flex-wrap:wrap}.command-strip .hot{margin-left:0;flex:1}.command-status{margin-left:auto}}
+.bio{margin:6px 0;padding:4px 8px;border-left:2px solid var(--amber,#a8782a);font-style:italic;font-size:12px;line-height:1.35;color:#b9b2a0}
 </style>
 </head>
 <body>
@@ -1323,6 +1324,100 @@ function dipEnd(G){
   }
 }
 
+// Dossiers de squads : ce qu'ils faisaient avant, ou s'ils ont toujours été ça. Clés = noms affichés dans le jeu.
+const GANG_BIO = {
+"LAB MEAT": "Cobayes d'un labo de greffes, engagés « volontaires » par une case pré-cochée. Le labo a fermé, les agrafes sont restées. Ils confondent leur main et celle du voisin, ce qui simplifie les bagarres : tout le monde se frappe un peu soi-même.",
+"GLASS ANGELS": "Anciens figurants d'une pub pour assurance-vie : auréole en verre, sourire en prime. La campagne a été retirée, pas les auréoles. Ils surveillent la ville comme on surveille un contrat dont on est le seul bénéficiaire.",
+"ALTAR PURGE": "Elle était sacristine, jusqu'à ce que la paroisse soit rachetée par une chaîne de parkings. Depuis, elle brûle ce qui lui rappelle le sermon. Elle prie encore, mais avec un silencieux.",
+"BLACKPRINT GUILD": "Architectes d'un cabinet radié : leurs immeubles tenaient debout, c'était le problème, aucun sinistre à toucher. Ils dessinent maintenant les plans de ceux des autres. Avec les accès dérobés.",
+"ORDER OF THE BLUE VOID": "Moines d'un monastère zen racheté en copropriété. Ils ont gardé le silence, le capuchon et l'habitude de ne rien voir arriver. Eux, ils voient tout. C'est sans doute pour ça qu'ils ne parlent pas.",
+"SOOT PAINTERS": "Étudiants des Beaux-Arts, section « intervention urbaine ». Leur diplôme est un mur noirci et trois dossiers au parquet. Ils tagguent à la suie parce que la bombe, c'est pour les bourgeois.",
+"TWILIGHT USURERS": "Prêteurs sur gages depuis toujours, du temps où on gageait encore des choses. Ils ont raffiné : on gage maintenant son avenir, avec intérêts composés et sens de l'humour. Ils ne menacent jamais. Ils rappellent la date.",
+"IRON COURIERS": "Coursiers à vélo d'une boîte de livraison « en moins de dix minutes ». Dix minutes plus tard, ils étaient morts ou licenciés, au choix. Ils livrent encore, mais ce qu'on leur confie ne s'ouvre pas.",
+"BLACK BLOOD ORDER": "Une école d'arts martiaux dont le directeur a un jour calculé que l'élève payait mieux que le maître. Ils ont gardé la discipline et changé de clientèle. Leurs diplômes sont des contrats exécutés.",
+"BOUNTY HOUNDS": "Anciens agents de recouvrement : ils retrouvaient les mauvais payeurs, ils retrouvent maintenant n'importe qui. La différence est dans le tarif, pas dans la méthode. Ils ne tuent que sur facture.",
+"SCAR BROTHERS": "Ex-escrimeurs de club, du genre qui prend le jeu trop au sérieux. Chaque cicatrice est un duel, sauf la première, qui est une dispute au vestiaire. Ils appellent ça « l'honneur ». Le médecin appelle ça des points de suture.",
+"CHAINED CHOIR": "Évadés d'un pénitencier qui avait une chorale pour sa réinsertion. Ils ont gardé les chaînes pour le rythme et le répertoire pour les occasions. On les entend avant de les voir, ce qui est une courtoisie.",
+"NETWORK GHOSTS": "Ex-administrateurs système d'une régie publique, licenciés par un mail automatique. Le mail était signé « Ne pas répondre ». Ils ont répondu, ils sont encore dedans, et personne ne sait lequel d'entre eux est réel.",
+"CONSORTIUM REAVERS": "Cadres d'une holding qui a décidé que la fusion-acquisition, c'était trop lent. Même costume, mêmes slides, mais le plan de licenciement se fait à l'épaule. On les reconnaît à ce qu'ils demandent d'abord l'organigramme.",
+"GUTTER VERMIN": "Gamins des caniveaux qui ont toujours su que la rue ne rendait rien et ne faisait pas de crédit. Ils piquent, ils filent, ils reviennent avec ce qu'ils n'auraient pas dû trouver. Honnêtes, à leur façon : ils ne volent que ce qui traîne.",
+"EMBER DRAGONS": "Lycéennes d'un club de manga qui a mal tourné : de la cosplay au tatouage, du tatouage au racket. Elles ont gardé les cheveux oranges et la patience de ceux qui ont déjà tout dessiné d'avance.",
+"FIBER SHARKS": "Techniciens fibre sous-traités de sous-traitants : ils tiraient des câbles dans les caves, ils y tirent maintenant des gens. Ils connaissent chaque immeuble par le bas, et chaque locataire par ses factures.",
+"WASTELAND STALKERS": "Prospecteurs de zones interdites, payés au poids de métal ramené. Ils ont ramené autre chose, mais ça pesait trop peu. Ils pistent maintenant des gens à travers les friches, c'est moins rentable, mais plus propre.",
+"RUIN RIDERS": "Motards d'un club qui roulait pour la cause, avant de découvrir qu'il n'y en avait pas. Le club a lâché, le moteur est resté. Ils attaquent à toute vitesse, de préférence là où la route finit.",
+"STROBE SPECTERS": "Habitués d'une boîte fermée pour « infractions multiples à la notion de lumière ». Ils dansent encore, à contretemps, dans le noir. Ils frappent seulement quand le flash tombe : c'est une affaire de rythme, jamais de colère.",
+"KENNEL KIDS": "Adolescents élevés par une meute de chiens de garde et des parents qui se disaient « libéraux ». Ils mordent avant de se présenter. Ils reviennent toujours au pied, mais personne ne sait à qui.",
+"VELVET CLIQUE": "Maîtres d'hôtel, dandys et gérants de casinos clandestins : un monde où la politesse sert de menace. Ils ne montent jamais la voix, ils posent la cigarette. Quand le velours est rouge, c'est trop tard.",
+"LAST DAY SECT": "Prédicateurs d'une fin du monde annoncée chaque mardi, depuis onze ans. Chaque fois que ça rate, ils réajustent le calendrier et la caisse. Cette fois c'est vrai : ils n'ont plus rien à perdre, ni à donner.",
+"ORDER OF EBONY SMOKE": "On raconte qu'ils étaient autrefois une école de théâtre, spécialisée dans les disparitions de scène. Ils ont conservé la fumée, supprimé le public. Personne n'a jamais applaudi, ni vu le dernier acte.",
+"JADE CIRCLE": "Maîtresse d'un dojo de quartier, qui a vu passer trois générations de voyous et leur a appris à tomber. Elle ne se bat plus, elle regarde. Ses élèves, eux, n'ont pas fini leurs études.",
+"DEAD LETTER CREW": "Facteurs d'une poste privatisée, livraisons au rendement. Le courrier est devenu trop lourd, les chiens trop nombreux, la direction trop lointaine. Ils lisent maintenant le courrier qu'ils volent, et ça les rend rarement indulgents.",
+"PIT ARENA VETS": "Ex-gladiateurs de combats clandestins diffusés en pay-per-view, jusqu'à ce que le diffuseur dépose le bilan. Ils ont conservé les cicatrices et la fierté du métier. Ils cognent comme on signe : sans discuter les clauses.",
+"FACELESS MEN": "Employés d'une société de sécurité sans nom, sans siège, sans numéro de TVA. Ils ont fini par ne plus avoir de visage non plus, par économie. Si l'un d'eux vous parle, c'est qu'on a déjà payé pour vous.",
+"SISTERS OF THE LAST RITE": "Un couvent défraîchi, un évêque en fuite, une cave pleine de munitions : l'ordre a trouvé sa vocation. Elles pardonnent beaucoup, mais jamais avant le deuxième coup. Dieu reconnaîtra les siens. Elles, elles ont déjà la liste.",
+"BURNING STORM UNIT": "Brigade anti-émeute dont la devise était « Rétablir l'ordre ». L'ordre a été rétabli, la brigade n'a pas été payée. Elle a gardé la matraque et la prime de risque, et choisit maintenant elle-même sa clientèle.",
+"SIGNAL DISCIPLES": "Radioamateurs persuadés qu'une voix, quelque part, leur répond. Elle répond peut-être. Ils ont suivi le signal jusqu'aux toits, et le signal n'a jamais rien demandé en échange. Alors ils improvisent.",
+"COUNTERFEIT SAINTS": "Faussaires au sens large : tableaux, billets, miracles. Ils ont vendu une relique à un archevêque et la copie à son concurrent. Ils sont toujours en vie, ce qui est probablement leur plus belle contrefaçon.",
+"COUNTER ORACLES": "Voyantes de foire reconverties dans l'analyse prédictive, puis dans le piratage prédictif. Elles voient vos mouvements trois tours à l'avance, ce qui ne les empêche pas de se tromper sur le prix. Ne leur demandez jamais l'avenir : c'est payant.",
+"ASH ORDER": "Moines ayant promis de ne plus rien posséder, puis de ne plus rien laisser derrière eux. Ils tiennent parole : cendres partout, preuves nulle part. Leur seul bien est le détachement, qu'ils vendent très cher.",
+"ZERO POINT UNIT": "Unité d'élite d'une armée privée licenciée pour « faute stratégique », c'est-à-dire pour avoir gagné trop vite. Ils savent tout faire, sauf rentrer chez eux. Ils sont ici, donc, et ça se voit.",
+"BACKDOOR ARMS": "Marchands d'armes de l'économie parallèle, de ceux qui n'ont jamais vu une guerre mais en connaissent le tarif. Ils vendent aux deux camps, jamais à crédit. Les armes, elles, sont toujours garanties à vie, c'est-à-dire un peu moins longtemps que le client.",
+"HAMMER DETAIL": "Équipe de démolition d'un promoteur ruiné. Le chantier s'est arrêté, pas leurs bras. Ils cassent par habitude, par fierté d'artisan, et parce que personne ne leur a donné le mode d'emploi du reste.",
+"STEELFIST CLAN": "Anciens boxeurs poids lourds d'un circuit truqué : pour être champion, il fallait perdre au bon moment. Ils ont remplacé les gants par du chrome. Désormais, c'est le chrome qui décide du résultat.",
+"SMILING TOURISTS": "Ils sont arrivés un jour d'été avec un guide, une carte et un sourire. Le guide est parti, la carte a été revendue. Ils sont encore là, ils sourient toujours, et personne n'a osé leur demander ce qu'ils visitent.",
+"SKULL CRACKERS": "Punks de naissance, qui n'ont jamais travaillé, jamais cherché à le faire, jamais compris qu'on pouvait demander poliment. Ils cassent des crânes comme d'autres des noix : avec une vraie curiosité sur ce qu'il y a dedans.",
+"BLACK STEEL CADRE": "Officiers d'une milice municipale dissoute par un maire qui voulait des élections propres. Ils ont gardé les uniformes, les galons et l'idée qu'on les doit saluer. Ils disent « citoyens » en désignant leurs cibles.",
+"HIDEBOUND": "Motards-tanneurs d'une usine de cuir fermée : ils portent la peau qu'ils travaillaient, parfois la leur, parfois pas. Le cuir tient chaud, la loi beaucoup moins. Entre eux, tout se règle par ceinture.",
+"ORDER OF THE PURPLE DUSK": "Un ordre contemplatif qui a découvert que contempler, c'est surtout attendre. Ils attendent donc, dans la pénombre, que quelqu'un fasse l'erreur. On ne les a jamais vus frapper les premiers, seulement les derniers.",
+"KING'S LEECHES": "Courtisans d'un roi de la pègre mort depuis longtemps, mais dont personne n'a osé annoncer le décès. Ils continuent de prélever en son nom. Le trône est vide, la caisse plutôt pleine.",
+"SLAG BURN": "Anciens sidérurgistes d'une aciérie délocalisée. Ils ont reçu une prime, un carton, et le conseil de « se réorienter ». Ils ont gardé les masques de soudeur : ça évite d'être reconnu, et d'avoir à regarder.",
+"GRAY BROKERS": "Intermédiaires de tout et de rien, entre ceux qui veulent et ceux qui peuvent. Ils n'ont jamais été criminels, seulement présents. Leur secret : ne jamais choisir de camp, ni de couleur, ni de cravate.",
+"MUTANT BRUTES": "Ouvriers d'une usine chimique qui garantissait « zéro effet secondaire ». Il y en a eu plusieurs. Ils ont été rejetés par les syndicats, puis par les assurances, puis par leur famille. Reste la baston, qui accepte tout le monde.",
+"STRAY ORDER": "Moines mendiants qui suivent un chien errant, lequel suit les restes. Ils ne demandent rien : on leur donne par peur de ce qu'ils savent. C'est une économie circulaire, comme les autres, mais plus douce.",
+"UNPAID VOLUNTEERS": "Stagiaires d'une milice de quartier qui n'avait pas de budget formation, pas d'armes et pas d'idées. Ils ont signé un papier, ou on l'a signé pour eux. Ils sont fiers, pour l'instant, d'être les seuls à ne pas encore avoir été payés.",
+"NECK BREAKERS": "Catcheurs d'une fédération miteuse où les combats étaient truqués, sauf ceux qui ne l'étaient pas. Ils ont gardé la prise favorite du dernier. Ils ne savent pas parler, mais ils savent comment on termine une phrase.",
+"NEON JACKALS": "Gamins de la nuit, sortis des néons comme d'autres de l'école : en traînant. Ils chassent en meute, mordent par jeu, et reviennent rire de la scène. Ils n'ont jamais été autre chose que de bons clients.",
+"NIGHT STALKERS": "Anciens agents d'une filature privée, spécialisés dans les maris infidèles. Ils ont découvert que les maris payaient mieux que les épouses. Ils ont changé de camp trois fois, sans jamais changer d'horaire.",
+"SHADOW EXTRAS": "Figurants de séries policières, toujours cantonnés au fond du plan. Ils jouaient des cadavres, des témoins, des passants. Ils ont décidé de passer au premier rôle, sans demander le casting.",
+"PAIN CORPORATION": "Société de « gestion de la douleur », dont la principale branche était la livraison. Le département RH est devenu le département des cas difficiles. On reçoit toujours un reçu, même quand on s'en passerait.",
+"NEEDLE HEADS": "Infirmiers d'un service de nuit, trop nombreux à se servir sur le stock. Le service a fermé, le stock aussi, ils ont gardé les seringues. Ils frappent fort, rarement droit, et jamais deux fois au même endroit.",
+"PRESS SYNDICATE": "Journalistes d'un tabloïd qui payait la ligne et la menace au même tarif. Quand la rédaction a coulé, ils ont fait comme avant, sans l'éditorial. Ils ne publient plus les faits, ils les fabriquent. Ça va plus vite.",
+"DERAILED": "Cheminots d'une compagnie ferroviaire dont les trains ne partaient plus qu'à l'heure, c'est-à-dire jamais. Ils ont perdu le poste, la voie, puis un peu de calme. On les croise sur les voies, avec une lanterne et de mauvaises nouvelles.",
+"LAZARET CLOWNS": "Clowns d'hôpital d'une ONG dissoute, formés pour faire rire des enfants condamnés. Ils font toujours rire, mais ils sont un peu plus durs sur le dosage. Quand ils soignent, ils font semblant. Quand ils tuent, aussi, mais mieux.",
+"PYRAMID MEDICS": "Chirurgiens d'une clinique privée, dont l'enseigne promettait « la vie éternelle, sous conditions ». Les conditions étaient dans le contrat. Ils soignent encore, au prix du marché, c'est-à-dire de votre dernière économie.",
+"SHAKEDOWN CREW": "Racketteurs de la vieille école, pour qui la protection est un abonnement. On paie le lundi, ou la vitrine paie le mardi. Rien de personnel : ils sont très polis, surtout au moment de casser quelque chose.",
+"ENFORCERS": "Gros bras, moustaches, gilet pare-balles : l'uniforme de ceux qui n'ont jamais eu d'idées, seulement des ordres. Ils exécutent. Si on leur demande pourquoi, ils vous renvoient à celui qui paie. Il est rarement très loin.",
+"CARCASS MASTERS": "Bouchers d'abattoir industriel, aussi fiers que tristes. L'abattoir a fermé, le savoir-faire non. Ils appellent encore leurs victimes « les pièces ». Le tablier est trempé, mais c'est surtout de la sueur.",
+"HOLLOW HANDS": "Personnel d'un grand hôtel : ceux qui portent les valises, tournent les poignées et oublient les visages. L'hôtel a brûlé, pas le réflexe. Ils continuent de ne rien voir, à votre service, pour qui sait payer.",
+"GUTTERS": "Ils vivent au ras du trottoir depuis que la ville a décidé de monter. Ils n'étaient jamais autre chose que des habitants de dessous : ils se battent comme on se noie, avec toute la rancune du fond.",
+"ASPHALT CREW": "Équipe de voirie, sous-traitante d'un marché public qui a coulé avant la peinture. Les routes qu'ils ont posées sont à eux, croient-ils. Ils les défendent à la pioche, par principe, et à moitié par ennui.",
+"RUSTBLADES": "Anciens forgerons d'un atelier qui produisait de belles lames, toutes oxydées avant la livraison. Ils ont gardé la rouille, qui est leur marque, leur excuse et leur signature. Une plaie contre leurs lames ne cicatrise pas, ce qui est une garantie.",
+"LAB UNIT": "Techniciens d'un laboratoire de recherche privé, passés de la blouse blanche à la blouse blindée sans quitter l'open space. Ils mesurent, calibrent et notent le résultat. L'éthique, c'était dans un autre département.",
+"DREGS": "Les restes : ce qu'il y a au fond d'un verre, d'une ville, d'une vie. Ils n'ont jamais été autre chose. Personne ne les a jamais recrutés, ils sont arrivés comme la crasse, par accumulation.",
+"DRAIN RATS": "Employés des égouts, pour qui la ville se résume à ce qu'on évacue. Ils connaissent tous les passages, les boîtes mortes, les cadavres encore tièdes. Leur seul défaut : ils sentent ce qu'ils savent.",
+"UMBRA BLADES": "Ils étaient une troupe d'ombres chinoises, très prisée dans les fêtes d'enfants. Un soir, un client a demandé un spectacle un peu plus vrai. Ils ont compris, ce soir-là, que c'était mieux payé.",
+"SHOCK CORPS": "Corps d'intervention d'une compagnie d'électricité, formé à rétablir le courant dans les quartiers coupés pour impayés. Ils ont gardé les matraques, mais plus le courant. Ils rétablissent maintenant d'autres choses, à leur manière.",
+"CHROME FROST": "Anciens mannequins de haute couture cybernétique, jetés après la saison. Ils ont découvert que la froideur payait mieux en contrats qu'en défilés. Leur peau est de chrome. Le reste ne l'est pas encore.",
+"SABER SISTERS": "Escrimeuses de haut niveau, éliminées d'un circuit olympique qui n'existe plus. Elles ont gardé le sabre, l'écharpe et l'élégance. Elles saluent avant, après, et rarement pendant.",
+"MOSH SAINTS": "Fans d'un groupe de punk dissous après le suicide de son chanteur. Ils se sont réunis pour pleurer, ont fini par danser, puis par frapper. Ils sont persuadés d'être des saints. Il y a des arguments contre.",
+"ROOFTOP SHOOTERS": "Tireurs d'élite d'un club de tir en sursis, installés sur les toits parce que la vue y est meilleure et les voisins moins curieux. Ils font un boulot de précision. Ils disent « discrétion », ils veulent dire « sans témoin ».",
+"LOWSIDE PUNKS": "Pilotes amateurs de courses clandestines, dont la dernière a mal fini. Ils ont perdu la moto, les dents, deux ou trois certitudes. Ils sont restés dans le métier, pour la gloire, ce qui n'a pas eu d'effet sur leur solde.",
+"TWITCHING HEROES": "Vétérans d'une guerre dont personne ne se rappelle le motif, seulement les pensions. Leurs nerfs sont en désordre, leurs blessures sont en règle. Ils sont les seuls à encore croire qu'ils ont gagné.",
+"THUNDER BARONS": "Petite noblesse du crime, qui parle de « lignée » et de « territoires » comme d'un héritage. Ils ont des cicatrices en éclair et des dettes en cascade. Ils pensent descendre de quelqu'un d'important. Le notaire n'a pas confirmé.",
+"CONDEMNED SQUAD": "Détenus condamnés à mort, libérés sous condition de missions suicides. Ils rient beaucoup, parce que c'est l'un des derniers droits qu'on leur ait laissés. Ils sont, techniquement, déjà morts. Ça aide à y aller.",
+"DEAD SUN CULT": "Adorateurs d'un soleil éteint, qu'ils ont eux-mêmes éteint. Ils ont eu, un soir, une vision : l'ombre est plus grande que la lumière, et on y est mieux traité. Leur sourire est sincère, c'est ce qui est le plus effrayant.",
+"WIRE MAN TEAM": "Ils étaient électriciens, électriciens de l'ombre, de ceux qu'on appelle quand la facture dépasse l'entendement. Ils se sont branchés trop longtemps. Ils ne savent plus où finit le câble et où commence l'homme. Les assurances non plus.",
+"FREQUENCY SCREAMERS": "Ingénieurs du son d'un festival qui a mal tourné : un soir, le réglage dépassait la loi, l'acoustique, puis les tympans. Ils ont gardé les enceintes. Ils parlent fort, c'est un métier comme un autre.",
+"THE SCRUBBERS": "Agents de nettoyage industriel, chargés de rendre propres des scènes qu'on ne voulait pas voir. Ils ne posent pas de questions, ils emportent les réponses dans des sacs. Leur devise : « Ici, il ne s'est rien passé. »",
+"BLACK TIGER CLAN": "Un vieux clan de boxeurs thaïs transplanté dans une métropole qui ne comprenait ni la tradition ni le tarif. Ils se sont adaptés. Le tigre s'est vendu au plus offrant, et il rugit toujours à la demande.",
+"SPLICED CHIMERAS": "Cobayes d'un institut de recherche génétique, qui promettait « le meilleur des deux mondes ». Ils ont reçu le pire des deux. Ils sont reconnaissants à leurs créateurs, pour des raisons médicales, et leur en veulent, pour toutes les autres.",
+"TROUBLE CREW": "Des gamins, au départ, qui cassaient des vitrines pour s'amuser. Puis ils ont appris que ça pouvait rapporter. Ils n'ont jamais grandi, ni cherché à le faire : c'est plus drôle comme ça, du moins jusqu'à la première balle.",
+"WRECK DEALERS": "Ferrailleurs devenus vendeurs de voitures d'occasion, puis d'occasions tout court. Ils vendent n'importe quoi à n'importe qui, avec un sourire et un certificat qu'on ne vérifie pas. Garantie un mois. Le mois commence maintenant.",
+"CODE KIDS": "Gamins surdoués d'un concours de programmation sponsorisé par une banque. Ils ont gagné, bien sûr, puis la banque a refusé de payer. Ils ont retrouvé le prix, intérêts compris, par d'autres moyens.",
+"ASH WOLVES": "Une meute de gamins élevés dans une décharge, que la mairie a classée « zone naturelle ». Ils portent les peaux de leurs ennemis, c'est de la déco, et les dents de leurs amis, c'est du souvenir. Ils ne sont jamais seuls, ce qui les rend difficiles à approcher.",
+"FLAYED FOOLS": "Anciens clowns d'un cirque brûlé, qui ont survécu en recousant leur costume sur eux-mêmes. Ils rient toujours, parce que le rire, c'est le seul rôle qu'on leur ait jamais laissé. Quand ils s'arrêtent, c'est plus grave."
+};
+
 // ===== IA — port des 7 profils heuristiques =====
 const PROFILES = {
   greedy:    {label:"Spéculateur", hunt:0.1, w:[0.7,1.6,0.6,0.3,0.4,0.2], aggr:1.4, spread:0.6, research:0.3, equip:0.5, risk:-4, sites:{"CASINO":8,"CORPORATE TOWERS":7,"ARENA":6,"OFFICES":4,"MASS MEDIA STATION":5}},
@@ -1727,6 +1822,7 @@ const TIP = {
 };
 const STAT_TIP = {com:"Combat : bonus ajouté à l'attaque, notamment via l'arme.",def:"Défense : retranchée à l'attaque adverse (moins de dés pour l'agresseur).",stl:"Furtivité : le squad n'est visible que si la Détection adverse la dépasse (−1 par squad allié sur la case).",det:"Détection : repère les squads adverses de furtivité inférieure ou égale.",tec:"Niveau technologique : objets utilisables et recherches possibles.",cha:"Chaos : dés de chaos supplémentaires (rapporte du cash).",ctr:"Contrôle : renforce la prise de contrôle (×2).",hel:"Soin : Force regagnée en se soignant.",inf:"Influence : dés d'influence sur les sites (×2).",res:"Recherche : dés de recherche par tour.",str:"Force : base des attaques de mêlée.",fig:"Bagarre : s'ajoute à la Force à mains nues.",mar:"Arts martiaux : alternative à Force + Bagarre à mains nues.",bla:"Lame : s'ajoute à la Force avec une arme blanche.",ran:"Tir : base de l'attaque avec une arme à distance."};
 function powTag(kind){ const p = GANGS[kind].pow; return p ? `<span class="tag pw" title="${esc(POWERS[p].nom+" — "+POWERS[p].txt)}">${ic("power_"+p,14)||"★"} ${POWERS[p].nom}</span>` : ""; }
+function bioLine(kind){ const t = typeof GANG_BIO !== "undefined" && GANG_BIO[nm(kind)]; return t ? `<p class="bio">${esc(t)}</p>` : ""; }
 function powLine(kind){ const p = GANGS[kind].pow; return p ? `<div class="mono ib" style="font-size:11px;margin:3px 0;color:#9fd0c4">${ic("power_"+p,22)||"★"} <span>${POWERS[p].nom} : ${esc(POWERS[p].txt)}</span></div>` : ""; }
 function lvlHTML(g){
   const L = g.lvl||1, xp = g.xp||0, path = lvlPath(g.kind);
@@ -2129,7 +2225,7 @@ function gangPopupHTML(){
    ${sectorRecap(g.loc)}
    ${atkBox(g)}
    ${statGrid(totVals(g), atk(G,g)+g.force)}
-   ${powLine(g.kind)}${lvlHTML(g)}${slotsHTML(g)}${g.hide?'<div><span class="tag ib">caché</span></div>':""}${mine && UI.adv && UI.adv.gangs[g.id] ? advRow(g.id) : ""}
+   ${bioLine(g.kind)}${powLine(g.kind)}${lvlHTML(g)}${slotsHTML(g)}${g.hide?'<div><span class="tag ib">caché</span></div>':""}${mine && UI.adv && UI.adv.gangs[g.id] ? advRow(g.id) : ""}
    ${mine && g.isNew ? `<div class="ord amb">Recruté ce tour : il ne peut pas agir avant le prochain, mais vous pouvez l'équiper.</div>` : ""}
    ${mine && !g.isNew ? enemiesBlock(g) : ""}
    ${mine ? orderPanel(g) : '<div class="dim" style="margin-top:8px">Gang rival repéré. Pour l\'attaquer, ouvrez l\'un de vos gangs dans ce secteur.</div>'}
@@ -2415,7 +2511,7 @@ function botHTML(){
         <summary>Statistiques des candidats</summary>
         <div class="q">${G.queue[p].map(k=>{
           const g = GANGS[k];
-          return `<div><strong>${esc(nm(k))}</strong>${powTag(k)}${statGrid(baseVals(k),g.com+Math.max(g.str+g.fig,g.mar),"Atq*")}</div>`;
+          return `<div><strong>${esc(nm(k))}</strong>${powTag(k)}${bioLine(k)}${statGrid(baseVals(k),g.com+Math.max(g.str+g.fig,g.mar),"Atq*")}</div>`;
         }).join("")}</div>
       </details>
     </section>
