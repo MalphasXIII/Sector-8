@@ -96,6 +96,12 @@ tr.clk{cursor:pointer}tr.clk:hover td{background:#17150f}
 .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:4px 0;font-size:11px}.slots>div{border:1px solid var(--line);background:#0e0e0d;padding:2px 5px;min-height:34px}.slots small{display:block;color:var(--dim);font-size:9px;letter-spacing:.08em;text-transform:uppercase}.slots .e{color:#4b483f}
 .cb{border:1px solid var(--line);background:#0e0e0d;margin:5px 0;padding:6px 9px}.cb.ret{margin-left:18px;border-left:3px solid #6b3b33}.dice{font-family:"IBM Plex Mono",monospace;letter-spacing:1px;font-size:13px;word-break:break-all}.dice .h{color:var(--red)}.dice .m{color:#4b483f}
 .modal.wide>div{max-width:min(1500px,96vw);width:96vw}.tnode{cursor:pointer}.tnode:hover rect.nb{stroke:#fff}
+
+.tipbox{margin-top:auto;border:1px solid #35574f;background:#0c1412;padding:6px 7px;font-size:11px;line-height:1.35;position:sticky;bottom:0}
+.tipbox b{color:#9fd0c4;font-size:10px;letter-spacing:.05em;text-transform:uppercase}
+.tipbox .tt{margin:3px 0 4px;color:#cfd8d4}
+.tipbox .tn{display:flex;gap:3px;align-items:center;justify-content:space-between}.tipbox button{padding:1px 6px;font-size:11px;min-height:0}
+.tipbox.off{padding:2px 5px}
 #app.side-closed{grid-template-columns:168px minmax(0,1fr) 0}
 #app.side-closed #side{display:none}
 #app.side-left{grid-template-columns:clamp(380px,32vw,540px) 168px minmax(0,1fr);grid-template-areas:"side top map" "bot bot bot"}
@@ -482,11 +488,57 @@ function sideCtl(){
   const m = sideMode();
   return `<div class="sidectl"><button title="Déplacer le panneau de l'autre côté" onclick="setSide('${m==="left"?"right":"left"}')">⇄</button><button title="Replier le panneau" onclick="setSide('closed')">▸</button></div>`;
 }
+
+function tipIdx(){ const n = GAME_TIPS.length; return ((Math.max(0,G.turn-1) + (UI.tipOff||0)) % n + n) % n; }
+function tipHTML(){
+  if (UI.tipHide) return `<div class="tipbox off"><button onclick="UI.tipHide=false;render()" title="Afficher les conseils de jeu">💡 Conseils</button></div>`;
+  return `<div class="tipbox"><div class="tn"><b>Conseil ${tipIdx()+1}/${GAME_TIPS.length}</b><span><button onclick="UI.tipOff=(UI.tipOff||0)-1;render()" title="Conseil précédent">◂</button><button onclick="UI.tipOff=(UI.tipOff||0)+1;render()" title="Conseil suivant">▸</button><button onclick="UI.tipHide=true;render()" title="Masquer cette fenêtre">✕</button></span></div><div class="tt">${esc(GAME_TIPS[tipIdx()])}</div></div>`;
+}
+
+const AUTOTIPS = [
+ [/doStart/, "Lancer la partie avec ces réglages."],[/load\(\)/, "Recharger la partie sauvegardée dans ce navigateur."],[/helpOpen=true/, "Afficher les règles du jeu."],
+ [/helpOpen=false/, "Fermer cette fenêtre."],[/treeOpen=true/, "Ouvrir l'arbre complet des recherches."],[/treeOpen=false/, "Fermer l'arbre de recherche."],
+ [/nextGang\(-1\)/, "Gang précédent dans ce secteur."],[/nextGang\(1\)/, "Gang suivant dans ce secteur."],
+ [/toggleBribe/, "Payer un pot-de-vin ce tour pour relever la tolérance de police du secteur. Le prix monte si vous répétez."],
+ [/UI\.gfilter/, "Filtrer la liste des gangs."],[/UI\.gsort/, "Changer l'ordre de tri de la liste des gangs."],
+ [/repeatOrders/, "Rejouer les ordres valides du tour précédent."],[/UI\.filter=/, "Filtrer la liste des objets."],
+ [/dipNegotiate/, "Envoyer cette proposition à l'overlord choisi."],[/dipDo\('d'.*reveal/, "Rendre le dossier public : l'adversaire perd de la réputation."],
+ [/ransom/, "Faire payer l'adversaire pour garder le dossier secret."],[/dipDo/, "Réaction diplomatique : accepter, refuser ou agir sur ce dossier."],
+ [/toggleDeck/, "Replier ou déplier le panneau de recrutement."],[/nextIdle/, "Sélectionner le prochain gang sans ordre."],
+ [/endTurn\(UI\.pre/, "Valider vos choix et résoudre le tour."],[/endTurn/, "Terminer le tour : les IA jouent, tout se résout."],
+ [/UI\.pre\[\d+\]\.go=true/, "Poursuivre l'action malgré l'avertissement."],[/UI\.pre\[\d+\]\.go=false/, "Annuler cet ordre et le retirer."],
+ [/preOpen=false/, "Revenir au plan sans finir le tour."],[/advApplyAll/, "Appliquer tous les conseils d'un coup."],[/advApply/, "Appliquer ce conseil à ce gang."],
+ [/advOpen=false/, "Fermer les conseils."],[/advise\(\)/, "Afficher des suggestions d'ordres pour vos gangs."],
+ [/keepPlaying/, "Poursuivre après la victoire, sans limite de tours."],[/UI\.report=null/, "Fermer le rapport et passer au tour suivant."],
+ [/pickHire/, "Choisir ce candidat, puis cliquer un de vos secteurs pour l'y recruter."],[/rerollOne/, "Remplacer un candidat par un tirage au hasard."],
+ [/doSell/, "Revendre l'objet choisi pour la moitié de son prix."],[/doTerm/, "Licencier ce gang, sans remboursement."],
+ [/setOrder\(\d+,\s*null\)/, "Retirer l'ordre en cours de ce gang."],[/clickCell/, "Sélectionner ce secteur."],
+ [/setSide\('closed'\)/, "Replier le panneau."],[/setSide/, "Déplacer ou ouvrir le panneau latéral."],[/toggleFS/, "Passer en plein écran."],[/exportSave/, "Télécharger la partie dans un fichier."],
+ [/menuBtn/, "Revenir au menu principal (demande une confirmation)."],
+];
+const TEXTTIPS = [
+ [/^Appliquer/i,"Appliquer ce conseil."],[/^Fermer|^OK$|^Retour/i,"Fermer cette fenêtre."],[/^Proposer/i,"Envoyer la proposition."],
+ [/^Paix/i,"Proposer la paix."],[/^Pacte/i,"Proposer un pacte d'alliance."],[/Franchise/i,"Proposer ou imposer une franchise (taxe de protection)."],
+ [/^Attaquer/i,"Attaquer ce gang adverse."],[/^Vendre/i,"Revendre l'objet pour moitié prix."],[/^Donner/i,"Donner l'objet à un autre gang du secteur."],
+ [/^Équiper|^Acheter/i,"Acheter l'objet et l'équiper tout de suite."],[/^Leak/i,"Divulguer le dossier."],[/^Shakedown/i,"Extorquer l'adversaire avec le dossier."],
+ [/^Contrôler/i,"Prendre le contrôle du secteur."],[/^Chaos/i,"Semer le chaos pour gagner du cash."],[/^Influence/i,"Influencer un site."],[/^Recherche|^Rechercher/i,"Rechercher l'objet choisi."],
+];
+function autoTips(root){
+  for (const el of (root||document).querySelectorAll("button,select,summary")){
+    if (el.getAttribute("title")) continue;
+    const oc = el.getAttribute("onclick")||el.getAttribute("onchange")||"", tx = (el.textContent||"").trim();
+    let t = null;
+    for (const [re,s] of AUTOTIPS) if (re.test(oc)){ t = s; break; }
+    if (!t) for (const [re,s] of TEXTTIPS) if (re.test(tx)){ t = s; break; }
+    if (t) el.setAttribute("title", t);
+  }
+}
 function render(){
   if (UI.setup){ renderSetup(); return; }
   $("app").className = "side-"+sideMode();
   $("app").innerHTML = sideToggle() + topHTML() + `<div id="map">${mapHTML()}</div><div id="side">${sideHTML()}</div><div id="bot">${botHTML()}</div>`;
   renderModal();
+  autoTips($("app")); autoTips($("modal"));
 }
 function renderSetup(){
   $("app").innerHTML = `<div class="panel setup">
@@ -510,6 +562,7 @@ function renderSetup(){
   </div>`;
   const mi = $("s_mic"); if (mi) mi.innerHTML = ic("mode_"+$("s_m").value, 36);
   renderModal();
+  autoTips($("app")); autoTips($("modal"));
 }
 function doStart(){ startGame({name:$("s_name").value, faction:+document.querySelector('input[name=overlord]:checked').value, players:+$("s_n").value, diff:+$("s_d").value, mode:$("s_m").value, map:$("s_map").value, turns:+$("s_t").value}); }
 
@@ -540,7 +593,7 @@ function topHTML(){
   return `<div id="top"><div class="info"><div style="float:left;margin-right:10px"><button onclick="toggleFS()" title="${esc(TIP.fs)}">${ic("action_fullscreen",16)||"⛶"}</button><button onclick="exportSave()" title="Exporter la partie en cours (fichier JSON)" style="display:block;margin-top:4px;width:100%;font-size:14px">⭳</button></div><div class="dim">${mode.name.toUpperCase()} · TOUR ${G.turn+1} · ${left}</div>
    <div><big class="ib">${ic("res_cash",22)||"¤"} ${fmt(G.cash[me()])}</big> <span class="${net>=0?"ph":"red"}">${net>=0?"+":""}${fmt(net)}/t</span></div>
    <div class="dim">revenus ${fmt(f.inc)} − entretien ${fmt(f.upk)}${f.hire+f.eq+f.br?` · engagé −${f.hire+f.eq+f.br}`:""}</div>
-   ${UI.note?`<div class="amb">${esc(UI.note)}</div>`:""}</div>${chips}</div>`;
+   ${UI.note?`<div class="amb">${esc(UI.note)}</div>`:""}</div>${chips}${tipHTML()}</div>`;
 }
 
 function districtLegend(){

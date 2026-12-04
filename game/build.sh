@@ -20,7 +20,7 @@ D=json.loads(d)
 N=json.load(open('names.json'))
 D['gangs']={N[k]:v for k,v in D['gangs'].items()}
 data="const GANGS="+json.dumps(D['gangs'],separators=(',',':'))+";\nconst ITEMS="+json.dumps(D['items'],separators=(',',':'))+";\nconst SITES="+json.dumps(D['sites'],separators=(',',':'))+";"
-eng=open('engine.js').read().replace('if (typeof module','//')+'\n'+open('diplo.js').read()+'\n'+open('bios.js').read()
+eng=open('engine.js').read().replace('if (typeof module','//')+'\n'+open('diplo.js').read()+'\n'+open('bios.js').read()+'\n'+open('tips.js').read()
 t=t.replace('/*DATA*/',data).replace('/*ENGINE*/',eng).replace('/*AI*/',open('ai.js').read().replace('if (typeof module','//'))
 import os
 t=t.replace('/*ASSETS*/',open('assets.js').read() if os.path.exists('assets.js') else '')
