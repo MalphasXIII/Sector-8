@@ -129,7 +129,7 @@ const AI = {
     res.gangs = orders;
     const cnt = {};
     for (const gid in orders) if (orders[gid][0] === "chaos"){ const l = G.gangs[gid].loc; cnt[l] = (cnt[l]||0)+1; }
-    res.bribe = Object.keys(cnt).filter(l => cnt[l] >= 3 && G.cash[p] > 20).map(Number);
+    res.bribe = Object.keys(cnt).filter(l => cnt[l] >= 3 && G.cash[p] > 20 + 2*bribeCost(G,G.sec[l])).map(Number);
     return res;
   },
   gangScore(pf, kind, turn){

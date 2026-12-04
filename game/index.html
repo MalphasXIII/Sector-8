@@ -510,6 +510,8 @@ function moveRange(g){ let m = 1; for (const it of g.items) m = Math.max(m, ITEM
 function dblAtk(g){ return g.items.some(it => ITEMS[it].dbl); }
 function weapon(g){ return g.items.find(it => ITEMS[it].typ <= 2); }
 function atk(G, g){ return atkInfo(G,g).val; }
+// pot-de-vin : plus un secteur est déjà arrosé, plus c'est cher, et l'effet s'érode plus vite
+const bribeCost = (G,s) => G.P.bribe_cost + Math.floor((s.bribe||0) / (G.P.bribe_step||3));
 function tol(G, s){ return G.P.class_tol[s.cls] + (district(s)?.tolerance ?? 0) + siteSum(G,s,"tol") + s.bribe - s.snitch; }
 function support(G, s){ return siteSum(G, s, "sup"); }
 function countOwner(G, loc, o){ return gl(G).filter(g => g.loc===loc && g.owner===o).length; }
@@ -646,7 +648,7 @@ function step(G, human, AI){
   for (const s of G.sec) s.snitch = 0;
   const gl0 = gl(G).filter(g => !g.isNew);
   for (const g of gl0) g.order = (orders[g.owner] && orders[g.owner].gangs && orders[g.owner].gangs[g.id]) || null;
-  for (const p in orders){ for (const loc of (orders[p].bribe||[])){ const s = G.sec[loc]; if (G.cash[+p] >= P.bribe_cost && s?.owner === +p){ G.cash[+p] -= P.bribe_cost; s.bribe += P.bribe_bonus; ev(G,"bribe",`${pname(G,+p)} arrose les flics en ${sid(loc)} (+${P.bribe_bonus} tolérance)`, loc, [+p]); } } }
+  for (const p in orders){ for (const loc of (orders[p].bribe||[])){ const s = G.sec[loc]; if (s?.owner === +p && G.cash[+p] >= bribeCost(G,s)){ const bc = bribeCost(G,s); G.cash[+p] -= bc; s.bribe += P.bribe_bonus; ev(G,"bribe",`${pname(G,+p)} arrose les flics en ${sid(loc)} (−${bc}, +${P.bribe_bonus} tolérance)`, loc, [+p]); } } }
   let og = gl0.filter(g => g.id in G.gangs && g.order);
   shuffle(G, og);
   if (G.dip) dipStepBegin(G, og, orders);
@@ -777,7 +779,7 @@ function step(G, human, AI){
     }
   }
   for (const s of G.sec) if (s.snitch && s.cops===0 && s.owner!==null && tol(G,s) <= 0) crackdown(G, s);
-  for (const s of G.sec){ if (s.cops > 0){ policeHit(G,s); s.cops--; } if (s.bribe > 0) s.bribe = Math.max(0, s.bribe-1); }
+  for (const s of G.sec){ if (s.cops > 0){ policeHit(G,s); s.cops--; } if (s.bribe > 0) s.bribe = Math.max(0, s.bribe - Math.max(1, Math.round(s.bribe*(G.P.bribe_decay ?? 0.12)))); }
   // revenus
   for (const s of G.sec) if (s.owner !== null) G.cash[s.owner] += sectorIncome(G,s,s.owner);
   if (G.hasPow) for (const g of gl(G)) if (GANGS[g.kind].pow === "rack" && G.sec[g.loc].owner === g.owner) G.cash[g.owner] += 2;
@@ -1559,7 +1561,7 @@ const AI = {
     res.gangs = orders;
     const cnt = {};
     for (const gid in orders) if (orders[gid][0] === "chaos"){ const l = G.gangs[gid].loc; cnt[l] = (cnt[l]||0)+1; }
-    res.bribe = Object.keys(cnt).filter(l => cnt[l] >= 3 && G.cash[p] > 20).map(Number);
+    res.bribe = Object.keys(cnt).filter(l => cnt[l] >= 3 && G.cash[p] > 20 + 2*bribeCost(G,G.sec[l])).map(Number);
     return res;
   },
   gangScore(pf, kind, turn){
@@ -2001,7 +2003,7 @@ function cashForecast(){
   if (UI.pend.hire){ const [slot,loc] = UI.pend.hire; hire = hireCost(G,p,G.queue[p][slot],loc); }
   let eq = 0;
   for (const gid in UI.pend.gangs){ const o = UI.pend.gangs[gid]; if (o[0]==="equip"){ const g = G.gangs[gid]; if (g) eq += itemCost(G,g,o[1]); } }
-  const br = UI.pend.bribe.size * G.P.bribe_cost;
+  const br = [...UI.pend.bribe].reduce((a,l) => a + bribeCost(G,G.sec[l]), 0);
   return {hire, eq, br, inc: incomeOf(G,p), upk: upkeepOf(G,p)};
 }
 
@@ -2335,7 +2337,7 @@ function sectorHTML(){
   if (kf) h += `<div class="amb" style="margin-top:6px">Prise de contrôle : attaque ${fmt(kf.a)} vs défense ${fmt(kf.dv)} → <b>${Math.round(kf.pr*100)}%</b> de réussite.</div>`;
   if (s.owner === p){
     const bp = UI.pend.bribe.has(loc);
-    h += `<div class="row" style="margin-top:6px"><button class="${bp?"on":""}" onclick="toggleBribe(${loc})">Pot-de-vin ¤${G.P.bribe_cost} → tolérance +${G.P.bribe_bonus} (−1/tour)</button></div>`;
+    h += `<div class="row" style="margin-top:6px"><button class="${bp?"on":""}" onclick="toggleBribe(${loc})">Pot-de-vin ¤${bribeCost(G,s)} → tolérance +${G.P.bribe_bonus} (s'érode, plus cher si répété)</button></div>`;
   }
   h += gangsInSector(loc);
   return h;

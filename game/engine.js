@@ -278,6 +278,8 @@ function moveRange(g){ let m = 1; for (const it of g.items) m = Math.max(m, ITEM
 function dblAtk(g){ return g.items.some(it => ITEMS[it].dbl); }
 function weapon(g){ return g.items.find(it => ITEMS[it].typ <= 2); }
 function atk(G, g){ return atkInfo(G,g).val; }
+// pot-de-vin : plus un secteur est déjà arrosé, plus c'est cher, et l'effet s'érode plus vite
+const bribeCost = (G,s) => G.P.bribe_cost + Math.floor((s.bribe||0) / (G.P.bribe_step||3));
 function tol(G, s){ return G.P.class_tol[s.cls] + (district(s)?.tolerance ?? 0) + siteSum(G,s,"tol") + s.bribe - s.snitch; }
 function support(G, s){ return siteSum(G, s, "sup"); }
 function countOwner(G, loc, o){ return gl(G).filter(g => g.loc===loc && g.owner===o).length; }
@@ -414,7 +416,7 @@ function step(G, human, AI){
   for (const s of G.sec) s.snitch = 0;
   const gl0 = gl(G).filter(g => !g.isNew);
   for (const g of gl0) g.order = (orders[g.owner] && orders[g.owner].gangs && orders[g.owner].gangs[g.id]) || null;
-  for (const p in orders){ for (const loc of (orders[p].bribe||[])){ const s = G.sec[loc]; if (G.cash[+p] >= P.bribe_cost && s?.owner === +p){ G.cash[+p] -= P.bribe_cost; s.bribe += P.bribe_bonus; ev(G,"bribe",`${pname(G,+p)} arrose les flics en ${sid(loc)} (+${P.bribe_bonus} tolérance)`, loc, [+p]); } } }
+  for (const p in orders){ for (const loc of (orders[p].bribe||[])){ const s = G.sec[loc]; if (s?.owner === +p && G.cash[+p] >= bribeCost(G,s)){ const bc = bribeCost(G,s); G.cash[+p] -= bc; s.bribe += P.bribe_bonus; ev(G,"bribe",`${pname(G,+p)} arrose les flics en ${sid(loc)} (−${bc}, +${P.bribe_bonus} tolérance)`, loc, [+p]); } } }
   let og = gl0.filter(g => g.id in G.gangs && g.order);
   shuffle(G, og);
   if (G.dip) dipStepBegin(G, og, orders);
@@ -545,7 +547,7 @@ function step(G, human, AI){
     }
   }
   for (const s of G.sec) if (s.snitch && s.cops===0 && s.owner!==null && tol(G,s) <= 0) crackdown(G, s);
-  for (const s of G.sec){ if (s.cops > 0){ policeHit(G,s); s.cops--; } if (s.bribe > 0) s.bribe = Math.max(0, s.bribe-1); }
+  for (const s of G.sec){ if (s.cops > 0){ policeHit(G,s); s.cops--; } if (s.bribe > 0) s.bribe = Math.max(0, s.bribe - Math.max(1, Math.round(s.bribe*(G.P.bribe_decay ?? 0.12)))); }
   // revenus
   for (const s of G.sec) if (s.owner !== null) G.cash[s.owner] += sectorIncome(G,s,s.owner);
   if (G.hasPow) for (const g of gl(G)) if (GANGS[g.kind].pow === "rack" && G.sec[g.loc].owner === g.owner) G.cash[g.owner] += 2;

@@ -465,7 +465,7 @@ function cashForecast(){
   if (UI.pend.hire){ const [slot,loc] = UI.pend.hire; hire = hireCost(G,p,G.queue[p][slot],loc); }
   let eq = 0;
   for (const gid in UI.pend.gangs){ const o = UI.pend.gangs[gid]; if (o[0]==="equip"){ const g = G.gangs[gid]; if (g) eq += itemCost(G,g,o[1]); } }
-  const br = UI.pend.bribe.size * G.P.bribe_cost;
+  const br = [...UI.pend.bribe].reduce((a,l) => a + bribeCost(G,G.sec[l]), 0);
   return {hire, eq, br, inc: incomeOf(G,p), upk: upkeepOf(G,p)};
 }
 
@@ -799,7 +799,7 @@ function sectorHTML(){
   if (kf) h += `<div class="amb" style="margin-top:6px">Prise de contrôle : attaque ${fmt(kf.a)} vs défense ${fmt(kf.dv)} → <b>${Math.round(kf.pr*100)}%</b> de réussite.</div>`;
   if (s.owner === p){
     const bp = UI.pend.bribe.has(loc);
-    h += `<div class="row" style="margin-top:6px"><button class="${bp?"on":""}" onclick="toggleBribe(${loc})">Pot-de-vin ¤${G.P.bribe_cost} → tolérance +${G.P.bribe_bonus} (−1/tour)</button></div>`;
+    h += `<div class="row" style="margin-top:6px"><button class="${bp?"on":""}" onclick="toggleBribe(${loc})">Pot-de-vin ¤${bribeCost(G,s)} → tolérance +${G.P.bribe_bonus} (s'érode, plus cher si répété)</button></div>`;
   }
   h += gangsInSector(loc);
   return h;
