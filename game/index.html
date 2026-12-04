@@ -55,6 +55,7 @@ html,body{height:100%;overflow:hidden}
 .cell .gp{display:flex;gap:4px;font-size:10px}
 .cell.cops::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(216,96,76,.2) 0 5px,rgba(180,180,180,.12) 5px 10px);pointer-events:none}
 .cell.fog .id{opacity:.5}
+svg.cairo,.mapw{user-select:none;-webkit-user-select:none}
 svg.cairo text{font-family:"IBM Plex Mono",monospace;pointer-events:none}
 svg.cairo g.t{cursor:pointer}svg.cairo g.t:hover polygon.b{stroke:#efe7d6}
 .panel{border:1px solid var(--line);background:linear-gradient(180deg,#131312,#0f0f0f);padding:10px 12px}
@@ -237,7 +238,7 @@ h3{font-size:16px;letter-spacing:.10em}
 .bio{margin:6px 0;padding:4px 8px;border-left:2px solid var(--amber,#a8782a);font-style:italic;font-size:12px;line-height:1.35;color:#b9b2a0}
 
 /* ===== HUD transparent par-dessus la carte (bureau) ===== */
-.ovl{display:contents}
+.ovl,.lcol{display:contents}
 @media(min-width:901px){
 #app.hud{--sw:clamp(360px,29vw,500px);--lw:290px;--glass:rgba(9,14,17,.46);--glassb:rgba(150,185,195,.20);position:fixed;inset:0;padding:0;display:block;overflow:hidden;gap:0}
 #app.hud .panel,#app.hud .info,#app.hud .chip,#app.hud .tipbox,#app.hud .district-key{background:var(--glass);background-image:none;border:1px solid var(--glassb);box-shadow:none;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
@@ -251,7 +252,14 @@ h3{font-size:16px;letter-spacing:.10em}
 #app.hud .info .hb{display:flex;gap:3px}#app.hud .info .hb button{min-height:22px;padding:0 6px;font-size:13px;background:transparent;border-color:var(--glassb)}
 #app.hud .info big{font:600 19px/1 "Barlow Condensed",sans-serif}
 #app.hud .info .note{overflow:hidden;text-overflow:ellipsis}
-#app.hud .ovl{display:flex;flex-direction:column;gap:3px;position:absolute;z-index:4;top:46px;left:10px;width:var(--lw);max-height:calc(100% - 270px);overflow:auto}
+#app.hud .lcol{display:flex;flex-direction:column;gap:8px;position:absolute;z-index:4;top:46px;left:10px;width:var(--lw);max-height:calc(100% - 150px);overflow:auto;scrollbar-width:none}
+#app.hud .ovl{display:flex;flex-direction:column;gap:3px;margin-top:3px}
+#app.hud .lh{display:flex;align-items:center;justify-content:space-between;gap:8px;width:fit-content;min-width:120px;padding:2px 10px 2px 14px;cursor:pointer;font:500 11px/1.6 'Barlow Condensed',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);background:rgba(60,66,70,.38);box-shadow:inset 0 0 0 1px rgba(190,205,210,.12);clip-path:polygon(8px 0,100% 0,100% 100%,0 100%,0 8px);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#app.hud .lh:hover{color:var(--ph)}
+#app.hud .lgb{margin-top:3px;padding:6px 10px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--glassb);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);clip-path:var(--chamf)}
+#app.hud .lgb .district-key{display:flex;flex-direction:column;flex-wrap:nowrap;gap:1px;padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;font-size:12px}
+#app.hud .lgb .district-key span{display:flex;align-items:center;gap:6px}
+#app.hud .lgb .legend{position:static;opacity:.65;font-size:10px;margin-top:6px;padding:0;line-height:1.35}
 #app.hud .chip{display:flex;align-items:center;gap:8px;padding:2px 8px;min-height:0}
 #app.hud .chip>div{flex:1;display:grid;grid-template-columns:1fr auto;column-gap:8px;align-items:baseline;min-width:0}
 #app.hud .chip b{display:block;font:600 15px/1.15 "Barlow Condensed",sans-serif;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -303,9 +311,10 @@ h3{font-size:16px;letter-spacing:.10em}
 #app.hud .recruit-info strong{font-size:15px}#app.hud .recruit-info .dim{font-size:11px}
 #app.hud .dock .turn-tools{display:flex;gap:5px}#app.hud .dock .turn-tools button{flex:none;min-height:26px;background:rgba(255,255,255,.04);border-color:rgba(190,205,210,.2)}
 #app.hud .dock .recruit-details{margin:3px 0}
-#app.hud .district-key{position:absolute;z-index:3;left:calc(var(--lw) + 22px);bottom:60px;padding:3px 10px;border-radius:2px}
-#app.hud .legend{position:absolute;z-index:3;left:calc(var(--lw) + 24px);bottom:92px;padding:0;font-size:10px;opacity:.7}
 #app.hud .sidetab{top:8px}
+#app.hud .mapctl{right:146px;top:56px}
+#app.hud.side-closed .mapctl{right:8px}
+#app.hud.side-left .mapctl{right:8px}
 }
 
 /* ===== Style global : verre transparent, bordures fines, coins coupés ===== */
@@ -2419,9 +2428,18 @@ function topHTML(){
   return `<div id="top"><div class="info"><span class="hb"><button onclick="toggleFS()" title="${esc(TIP.fs)}">${ic("action_fullscreen",14)||"⛶"}</button><button onclick="exportSave()" title="Exporter la partie en cours (fichier JSON)">⭳</button></span><span class="dim">${mode.name.toUpperCase()} · TOUR ${G.turn+1} · ${left}</span>
    <span class="cashl"><big class="ib">${ic("res_cash",18)||"¤"} ${fmt(G.cash[me()])}</big> <span class="${net>=0?"ph":"red"}">${net>=0?"+":""}${fmt(net)}/t</span></span>
    <span class="dim">revenus ${fmt(f.inc)} − entretien ${fmt(f.upk)}${f.hire+f.eq+f.br?` · engagé −${f.hire+f.eq+f.br}`:""}</span>
-   ${UI.note?`<span class="amb note">${esc(UI.note)}</span>`:""}</div><div class="ovl">${chips}</div>${tipHTML()}</div>`;
+   ${UI.note?`<span class="amb note">${esc(UI.note)}</span>`:""}</div>${leftColHTML(chips)}${tipHTML()}</div>`;
 }
 
+const LEG_TXT = "■ vos gangs · ▣ gangs rivaux repérés · ✖ police (tours) · ⌂ QG · carrés = sites (pleins : contrôlés) · molette : zoom · glisser : déplacer la carte";
+function lblock(id, title, body){
+  const open = !(UI.lhide && UI.lhide[id]);
+  return `<div class="lb"><div class="lh" onclick="UI.lhide=UI.lhide||{};UI.lhide['${id}']=${open};render()" title="${open?"Replier":"Déplier"} : ${title}" role="button" aria-expanded="${open}"><span>${title}</span>${chevI(open?0:180)}</div>${open?body:""}</div>`;
+}
+function leftColHTML(chips){
+  const legend = districtLegend() + `<div class="legend">${LEG_TXT}</div>`;
+  return `<div class="lcol">${lblock("ovl","Overlords",`<div class="ovl">${chips}</div>`)}${lblock("leg","Légende",`<div class="lgb">${legend}</div>`)}</div>`;
+}
 function districtLegend(){
   return G.sec.some(district) ? `<div class="district-key">${DISTRICTS.map(d=>`<span style="color:${d.color}" title="${d.rule}">${ic("district_"+d.art,20)}${d.name}</span>`).join("")}</div>` : "";
 }
@@ -2482,7 +2500,7 @@ function mapSVG(){
       <text x="${cx}" y="${cy-4}" text-anchor="middle" style="font-size:calc(9.5px*var(--z,1))" fill="#7d786d">${k?CLASS_CODES[s.cls]:"??"}</text>${sites}
       ${mine?svgIc("token_"+tokenOf(myG[0]), cx-(en?42:28), cy+22, 20):""}<text x="${cx+(mine?(en?12:10):0)}" y="${cy+38}" text-anchor="middle" font-weight="600" style="font-size:calc(19px*var(--z,1));font-family:'Barlow Condensed',sans-serif;paint-order:stroke;stroke:#050505;stroke-width:calc(3.5px*var(--z,1));stroke-linejoin:round">${mine?`<tspan fill="#fff4d6" dx="${en?0:0}">×${mine}</tspan>`:""}${en?`<tspan fill="#ff7a62" dx="${mine?10:0}">▣${en}</tspan>`:""}${s.cops?`<tspan fill="#ff7a62" dx="6">✖${s.cops}</tspan>`:""}${pm?`<tspan fill="#e2a24a" dx="6">▸</tspan>`:""}</text></g>`;
   }
-  return h + `</svg><div class="mapctl"><button title="Zoom avant (molette)" onclick="mapZoom(1.35)">+</button><button title="Zoom arrière (molette)" onclick="mapZoom(1/1.35)">−</button><button title="Vue d'ensemble : tout le plan" onclick="mapReset()">⌂</button></div></div>${districtLegend()}<div class="legend">■ vos gangs · ▣ gangs rivaux repérés · ✖ police (tours) · ⌂ QG · carrés = sites (pleins : contrôlés) · molette : zoom · glisser : déplacer la carte</div>`;
+  return h + `</svg><div class="mapctl"><button title="Zoom avant (molette)" onclick="mapZoom(1.35)">+</button><button title="Zoom arrière (molette)" onclick="mapZoom(1/1.35)">−</button><button title="Vue d'ensemble : tout le plan" onclick="mapReset()">⌂</button></div></div>`;
 }
 function mapHTML(){
   if (TOPO.kind === "cairo") return mapSVG();
@@ -2511,9 +2529,10 @@ function mapHTML(){
 function mapSvg(){ return document.querySelector("svg.cairo"); }
 function mapFull(){ const [W,Hh] = TOPO.size; return {x:0,y:0,w:W,h:Hh}; }
 function mapSetView(v){
-  const F = mapFull(); v.w = Math.min(F.w, Math.max(F.w/8, v.w)); v.h = v.w * F.h / F.w;
-  v.x = Math.min(F.w - v.w, Math.max(0, v.x)); v.y = Math.min(F.h - v.h, Math.max(0, v.y));
-  UI.view = v.w >= F.w - 0.5 ? null : v;
+  const F = mapFull(); v.w = Math.min(F.w*2, Math.max(F.w/8, v.w)); v.h = v.w * F.h / F.w;
+  // latitude : la carte peut sortir du cadre, il en reste toujours au moins 25 % visible
+  v.x = Math.min(F.w - v.w*.25, Math.max(-v.w*.75, v.x)); v.y = Math.min(F.h - v.h*.25, Math.max(-v.h*.75, v.y));
+  UI.view = (Math.abs(v.w - F.w) < 0.5 && Math.abs(v.x) < 0.5 && Math.abs(v.y) < 0.5) ? null : v;
   const s = mapSvg(); if (s) s.style.setProperty("--z", UI.view ? (v.w / F.w).toFixed(4) : 1);
   if (s) s.setAttribute("viewBox", UI.view ? `${v.x.toFixed(1)} ${v.y.toFixed(1)} ${v.w.toFixed(1)} ${v.h.toFixed(1)}` : `0 0 ${F.w} ${F.h}`);
 }
@@ -2530,6 +2549,7 @@ function mapPt(s, e){ const p = s.createSVGPoint(); p.x = e.clientX; p.y = e.cli
   document.addEventListener("wheel", e => { const s = e.target.closest && e.target.closest("svg.cairo"); if (!s || !G) return; e.preventDefault();
     const p = mapPt(s, e); mapZoom(Math.exp(-e.deltaY * 0.0015), p.x, p.y); }, {passive:false});
   document.addEventListener("pointerdown", e => { const s = e.target.closest && e.target.closest("svg.cairo"); if (!s || e.button > 0) return;
+    e.preventDefault(); getSelection && getSelection().removeAllRanges();
     drag = {x:e.clientX, y:e.clientY, v:Object.assign({}, UI.view || mapFull()), moved:false, s, ppu:s.getScreenCTM().a}; });
   window.addEventListener("pointermove", e => { if (!drag) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
