@@ -1,5 +1,39 @@
 # Sector 8
 
+Remake cyberpunk d'un jeu de stratégie de 1996 (*Chaos Overlords*) : six overlords se disputent une mégapole, secteur par secteur. Vous recrutez des gangs, prenez le contrôle des quartiers, faites de la recherche, rackettez, trahissez, et tentez d'être le dernier debout ou le premier à remplir un objectif de victoire. Tour par tour, ordres simultanés, IA adverse comprise.
+
+![Carte](docs/screens/02-carte.png)
+
+## Jouer
+
+Aucune installation. Le jeu tient dans **un seul fichier HTML**, hors ligne :
+
+1. Ouvrir [`game/index.html`](game/index.html), cliquer sur **Download raw file** (icône de téléchargement en haut à droite).
+2. Double-cliquer sur le fichier téléchargé : il s'ouvre dans le navigateur (Chrome, Firefox, Safari).
+3. Choisir son overlord, la carte et le mode de victoire, puis **Lancer la partie**. L'onglet **Règles** explique tout en jeu.
+
+La partie est sauvegardée automatiquement dans le navigateur.
+
+| Création de partie | Recrutement |
+|---|---|
+| ![Setup](docs/screens/01-setup.png) | ![Recrutement](docs/screens/05-recrutement.png) |
+
+## Ce qu'il y a dedans
+
+- **Gangs et équipement** : une vingtaine de profils, 4 emplacements d'objets, recherche technologique, armures de mouvement, amplificateurs à double attaque.
+- **Combat sans pitié** : un squad touché de plus de la moitié de sa Force en une attaque meurt sur le coup.
+- **10 modes de victoire**, six overlords, deux cartes, huit profils d'IA (greedy, raider, economist, scientist, stealth, conqueror, turtle, balanced).
+- **Diplomatie et back-channels** : paix, guerre, pactes, franchises, taxes de protection, vente de secteurs, trahisons, coalition contre l'hégémon.
+- **Black ops** : Brownout, Coup de force, Datajack, avec risque d'être repéré. **Contrats Flatline** pour éliminer un lieutenant adverse. **Dossiers noirs** : enquêtes, leak, shakedown, revente ou purge. La **street cred** dépend de la réputation et de la puissance militaire.
+
+![Back-channels](docs/screens/04-back-channels.png)
+
+## Développement
+
+Sources dans `game/` ; `bash game/build.sh` assemble `game/index.html`. Tests : `node --test tests/*.test.js`. Simulations d'équilibrage : `node tools/balance-lab.js --games 24 --seed 8000 --modes dom,greed`.
+
+---
+
 - `game/` : sources du jeu. `bash build.sh` assemble `index.html` (fichier unique jouable hors ligne).
 - `catalog/` : catalogue JSON des assets graphiques (`data/`) et scripts qui le génèrent (`src/`).
 - `assets/` : images finales réduites (64/128/256). `assets/raw/` : originaux 1024, ignorés par Git.
