@@ -61,3 +61,13 @@ Régénérer le catalogue : `python3 catalog/src/build_ui_v2.py`.
 - Constat : 3 portraits d'overlords v1 portent du texte incrusté (« Player overlord (default name The Butcher) », « Saint Vat », « Vantablack »). Ces chaînes sont exactement les champs `name` du catalogue, absents des prompts : le texte vient donc très probablement de la chaîne de génération côté Mac (nom ou description injectés dans le prompt). **Ne lui passer que `prompt` et `negative_prompt`**, jamais `name`, `description` ni le nom de fichier. Les lignes de `batch_ui_v2.jsonl` ne contiennent d'ailleurs ni nom ni description.
 - v2 : chaque prompt contient désormais « surfaces vierges, ni écriture, ni chiffres, ni légendes », le négatif ajoute caption, writing, typography, signage, label, digits ; les sujets qui invitent du texte (panneau, poster, écran, étiquette, prix, horloge à chiffres, emblème « 8 ») ont été reformulés.
 - v1 : `batch_v1_regen_text_risk.jsonl` regroupe les assets à vérifier ou régénérer (3 portraits avec texte constaté en priorité haute, puis ceux dont le sujet contient un mot à risque, comme casino, hôpital, panneau, écran, bannière), avec prompt assaini.
+
+## 6. Retour du pilote (13 déc. : 12 assets générés)
+
+Famille cohérente (pixel art sombre, ambre et cyan), aucun texte. Défauts techniques corrigés dans le catalogue :
+
+- **Fonds non plats** : les icônes montraient des skylines et les marqueurs des dégradés magenta, ce qui casse le détourage. La consigne de fond est maintenant placée en tête du prompt, avec « rien d'autre dans le cadre, ni décor, ni skyline, ni vignette ».
+- **Cônes de lumière** translucides (QG, police, jeton) : venaient de la consigne « lumière ambre ». Retirée pour les assets détourés (éclairage doux, sans faisceau) et ajoutée au négatif.
+- **Pastilles de couleur** dans un cadre de niveau et sur un bouclier : les codes hex de la palette étaient dessinés comme des échantillons. Les listes hex ont disparu des prompts v2 (remplacées par des noms de couleurs) ; la palette est imposée à la quantification.
+- **Cadres** rendus en carré alors que la cible est large : le format de rendu suit maintenant le ratio de l'asset (bouton 1024×448, séparateur 1024×128…), et l'intérieur doit être uni.
+- **Sols** : toits trop colorés et voitures ; consigne « toits et chaussée ternes, très peu de véhicules ».

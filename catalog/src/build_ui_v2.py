@@ -13,8 +13,8 @@ ST = {
  "chaos_dark_icon": ("Dark retro cyberpunk pixel art game icon, dystopian industrial atmosphere, limited color palette of at most 12 colors, crisp hard-edged pixel clusters, 1 pixel dark outline, three-tone shading with one accent highlight, strong contrast, 1990s strategy game inventory icon aesthetic,",
     "Composition: one single object or symbol, centered, readable silhouette at 32 px.", ", scenery, background details, character", (1024,1024), True),
  "chaos_dark_ui_frame": ("Dark retro cyberpunk pixel art user interface element, flat front view, orthographic, crisp hard-edged pixel clusters, scratched dark steel and brass trim, riveted corners, faint cyan and amber edge glow, 1990s strategy game HUD aesthetic modernized,",
-    "Composition: perfectly flat front elevation, symmetrical, empty center left plain dark (#14130f) so content can be placed over it, corners ornamented, edges straight and repeatable for 9-slice stretching.", ", perspective, 3d bevel, drop shadow, scene", (1024,1024), True),
- "chaos_dark_texture": ("Dark retro cyberpunk pixel art seamless tileable ground texture, top-down view, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, low contrast so sprites stay readable on top,",
+    "Composition: perfectly flat front elevation, symmetrical, the whole interior is one single flat uniform dark color with no cells, no sub-panels, no content, no pattern, corners ornamented, edges straight and repeatable for 9-slice stretching.", ", perspective, 3d bevel, drop shadow, scene", (1024,1024), True),
+ "chaos_dark_texture": ("Dark retro cyberpunk pixel art seamless tileable ground texture, top-down view, muted desaturated roofs and pavement, no brightly colored roofs, very few vehicles, dystopian industrial atmosphere, limited color palette of at most 16 colors, crisp hard-edged pixel clusters, low contrast so sprites stay readable on top,",
     "Composition: seamless tile, edges wrap perfectly, uniform density, no central focal point, no border, no horizon.", ", perspective, horizon, single focal object, vignette, border", (1024,1024), False),
  "chaos_dark_token": ("Dark retro cyberpunk pixel art tiny game token sprite, 3/4 top-down view, one single street-gang figure, dystopian industrial atmosphere, limited color palette of at most 12 colors, crisp hard-edged pixel clusters, 1 pixel dark outline, strong readable silhouette,",
     "Composition: one figure full body, centered on a small round base disc, readable at 24 px, no cast shadow.", ", multiple figures, scenery, close-up portrait", (1024,1024), True),
@@ -27,18 +27,27 @@ ST = {
  "chaos_dark_fx": ("Dark retro cyberpunk pixel art visual effect sprite, single frame, crisp hard-edged pixel clusters, limited color palette of at most 12 colors, strong contrast, glowing core fading to dark,",
     "Composition: one effect, centered, symmetrical, readable on a dark background.", ", character, scenery", (1024,1024), True),
 }
-LOCK = ("All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens, no signage with writing. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, "
-        "amber key light from the upper left with cold cyan fill light, 1 pixel near-black (#0b0b0c) outline on foreground shapes, hand-placed pixel shading without dithering, "
-        "mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, no gradients, no glow blur, "
-        "chunky pixel clusters of consistent size, 1990s strategy game aesthetic modernized.")
+LOCK_BASE = ("All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. "
+             "Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, "
+             "hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, "
+             "chunky pixel clusters of consistent size, 1990s strategy game aesthetic modernized.")
+LOCK_LIT = " Amber key light from the upper left with cold cyan fill light."
+LOCK_FLAT = " Lit softly from the upper left, no visible light beams, no light cones, no glow halos, no gradients."
+COLORS = "Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet."
 FPAL = {"gold":"#e3b04b, #a8782a, #6e4a1c","blue":"#78a6c9, #4a7a96, #2c5368","red":"#c9606b, #8e3a44, #5a2229","green":"#93b886, #5f8a55, #3a5a34","violet":"#a58fc8, #6f5a96, #463a66","orange":"#d28d5a, #9a5f33, #5f3a1f"}
 def asset(cat, sub, aid, name, desc_fr, visual, style, w, h, prio, ref, palette="chaos_dark", extra=None, status="pending"):
-    pre, suf, neg, (rw, rh), transp = ST[style]
-    bg = ("Background: perfectly flat solid magenta (%s) color, no gradient. Subject palette limited to %s (max 16 colors); this palette never applies to the background, which stays exactly the flat key color to the very edges. " % (KEY, PAL_HINT)) if transp else ("Palette limited to %s. " % PAL_HINT)
+    pre, suf, neg, _r, transp = ST[style]
+    import math
+    k = 1024 / max(w, h); rw = max(128, int(round(w*k/64))*64); rh = max(128, int(round(h*k/64))*64)
     fp = ("The single accent color of this subject is the faction ramp %s; every other color stays neutral charcoal or grey. " % FPAL[palette[8:]]) if palette.startswith("faction_") else ""
-    prompt = "%s Subject: %s. %s %s%s%s No text, no letters, no watermark, no signature." % (pre, visual, suf, bg, fp, LOCK)
+    if transp:
+        head = "Isolated on a perfectly flat solid magenta (#ff00ff) background that fills the whole frame to the edges, nothing else in the frame, no gradient, no vignette, no scenery, no skyline. "
+        lock = LOCK_BASE + LOCK_FLAT
+    else:
+        head = ""; lock = LOCK_BASE + LOCK_LIT
+    prompt = "%s%s Subject: %s. %s %s%s %s No text, no letters, no watermark, no signature." % (head, pre, visual, suf, fp, lock, COLORS)
     d = {"id": aid, "name": name, "category": cat, "subcategory": sub, "description": desc_fr + " Rendu : " + visual + ".",
-         "generation": {"prompt": prompt, "negative_prompt": NEG + neg, "seed": None, "model": "z-image-turbo", "style_id": style, "render_width": rw, "render_height": rh},
+         "generation": {"prompt": prompt, "negative_prompt": NEG + ", light beam, spotlight cone, volumetric light, vignette, gradient background, skyline, city background, color swatches, rainbow colors, palette chart, grid of cells" + neg, "seed": None, "model": "z-image-turbo", "style_id": style, "render_width": rw, "render_height": rh},
          "output": {"width": w, "height": h, "format": "png", "transparent_background": transp, "palette": palette,
                     "path": "%s/%s/%s.png" % (cat, sub, aid),
                     "postprocess": {"downscale": "box", "quantize_colors": 16, "dither": "none", "background_removal": ("chroma_key:" + KEY) if transp else "none"}},
@@ -128,7 +137,7 @@ for k, n, v, w, h in [("panel","Panneau principal","large dark steel panel frame
 for fid, who, role in FACT:
     add("ui","chrome","ui_card_faction_"+fid,"Fiche overlord — "+who,"Cadre de fiche d'overlord (panneau gauche, setup) aux couleurs de %s."%who,"a character card frame with a faction color (%s) accent bar on the left, notched corners, dark center"%fid,"chaos_dark_ui_frame",96,48,"medium","panneau overlords",palette="faction_"+fid,extra={"nine_slice":True})
 for t in range(0, 11):
-    add("ui","tier","ui_tier_frame_%d"%t,"Cadre de niveau tech %d"%t,"Bordure d'objet / gang selon le niveau tech %d (0–10) : plus c'est haut, plus c'est riche."%t,"an item slot frame, %s"%("plain scratched grey metal" if t<3 else "brass trimmed metal with small studs" if t<6 else "amber glowing alloy with etched circuits" if t<9 else "cyan and violet glowing chrome with energy veins"),"chaos_dark_ui_frame",64,64,"medium" if t in (0,5,10) else "low","tec 0–10 (arsenal, recrutement, popups)")
+    add("ui","tier","ui_tier_frame_%d"%t,"Cadre de niveau tech %d"%t,"Bordure d'objet / gang selon le niveau tech %d (0–10) : plus c'est haut, plus c'est riche."%t,"an empty square item slot frame with a uniform flat dark interior and no inner cells, %s"%("plain scratched grey metal" if t<3 else "brass trimmed metal with small studs" if t<6 else "amber glowing alloy with etched circuits" if t<9 else "cyan and violet glowing chrome with energy veins"),"chaos_dark_ui_frame",64,64,"medium" if t in (0,5,10) else "low","tec 0–10 (arsenal, recrutement, popups)")
 for k, n, v in [("default","Curseur normal","a thin sharp pointer arrow, white with a dark outline, tiny cyan glint"),("select","Curseur sélection","a pointing hand-shaped pixel cursor in amber with dark outline"),
     ("attack","Curseur attaque","a red crosshair cursor with outline"),("move","Curseur déplacement","a cyan four-way arrow cursor"),
     ("op","Curseur black op","a violet cursor with a tiny mask glyph, glitching edges"),("contract","Curseur contrat","an amber cursor with a tiny crosshair and a folded corner")]:
