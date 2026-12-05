@@ -1,8 +1,8 @@
 /* ===== HUD transparent par-dessus la carte (bureau) ===== */
 .ovl,.lcol{display:contents}
 @media(min-width:901px){
-#app.hud{--sw:clamp(360px,29vw,500px);--lw:290px;--glass:rgba(9,14,17,.46);--glassb:rgba(150,185,195,.20);position:fixed;inset:0;padding:0;display:block;overflow:hidden;gap:0}
-#app.hud .panel,#app.hud .info,#app.hud .chip,#app.hud .tipbox,#app.hud .district-key{background:var(--glass);background-image:none;border:1px solid var(--glassb);box-shadow:none;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+#app.hud{--sw:clamp(360px,29vw,500px);--lw:290px;--glass:rgba(9,14,17,.60);--glassb:rgba(150,185,195,.20);position:fixed;inset:0;padding:0;display:block;overflow:hidden;gap:0}
+#app.hud .panel,#app.hud .info,#app.hud .chip,#app.hud .tipbox,#app.hud .district-key{background:var(--glass);background-image:none;border:1px solid var(--glassb);box-shadow:none;}
 #app.hud #map{position:absolute;inset:0;display:block;background:radial-gradient(ellipse at 50% 45%,#1d2b31,#080c0f 78%)}
 #app.hud .mapw{position:absolute;top:0;bottom:50px;left:150px;right:calc(var(--sw) - 130px);background:none;border:0}
 #app.hud.side-closed .mapw{right:10px}
@@ -22,10 +22,10 @@
 #app.hud .info .note{overflow:hidden;text-overflow:ellipsis}
 #app.hud .lcol{display:flex;flex-direction:column;gap:8px;position:absolute;z-index:4;top:46px;left:10px;width:var(--lw);max-height:calc(100% - 150px);overflow:auto;scrollbar-width:none}
 #app.hud .ovl{display:flex;flex-direction:column;gap:3px;margin-top:3px}
-#app.hud .lh{display:flex;align-items:center;justify-content:space-between;gap:8px;width:fit-content;min-width:120px;padding:2px 10px 2px 14px;cursor:pointer;font:500 11px/1.6 'Barlow Condensed',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);background:rgba(60,66,70,.38);box-shadow:inset 0 0 0 1px rgba(190,205,210,.12);clip-path:polygon(8px 0,100% 0,100% 100%,0 100%,0 8px);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#app.hud .lh{display:flex;align-items:center;justify-content:space-between;gap:8px;width:fit-content;min-width:120px;padding:2px 10px 2px 14px;cursor:pointer;font:500 11px/1.6 'Barlow Condensed',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);background:rgba(60,66,70,.38);box-shadow:inset 0 0 0 1px rgba(190,205,210,.12);clip-path:polygon(8px 0,100% 0,100% 100%,0 100%,0 8px);}
 #app.hud .lh:hover{color:var(--ph)}
-#app.hud .lgb{margin-top:3px;padding:6px 10px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--glassb);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);clip-path:var(--chamf)}
-#app.hud .lgb .district-key{display:flex;flex-direction:column;flex-wrap:nowrap;gap:1px;padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;font-size:12px}
+#app.hud .lgb{margin-top:3px;padding:6px 10px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--glassb);clip-path:var(--chamf)}
+#app.hud .lgb .district-key{display:flex;flex-direction:column;flex-wrap:nowrap;gap:1px;padding:0;background:none;border:0;box-shadow:none;font-size:12px}
 #app.hud .lgb .district-key span{display:flex;align-items:center;gap:6px}
 #app.hud .lgb .legend{position:static;opacity:.65;font-size:10px;margin-top:6px;padding:0;line-height:1.35}
 #app.hud .chip{display:flex;align-items:center;gap:8px;padding:2px 8px;min-height:0}
@@ -53,7 +53,7 @@
 #app.hud .sidectl{margin-bottom:2px}#app.hud .sidectl button,#app.hud .chev,#app.hud .tipbox button,#app.hud .sidetab{display:inline-flex;align-items:center;justify-content:center;min-height:22px;min-width:24px;padding:0 6px;background:transparent;border:1px solid transparent;color:var(--dim)}
 #app.hud .sidectl button:hover,#app.hud .chev:hover,#app.hud .tipbox button:hover,#app.hud .sidetab:hover{color:var(--ph);background:rgba(255,255,255,.06);border-color:rgba(190,205,210,.2)}
 #app.hud .cv{display:block;flex:none;transition:none}
-#app.hud .sidetab{gap:4px;background:var(--glass);border-color:var(--glassb);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+#app.hud .sidetab{gap:4px;background:var(--glass);border-color:var(--glassb);}
 #app.hud .chip{border:0;border-left:2px solid}
 #app.hud .tabs button.on{background:rgba(231,182,95,.08)!important;border-color:rgba(231,182,95,.7)!important}
 #app.hud .tabs button span{overflow:hidden;text-overflow:ellipsis}
@@ -64,7 +64,7 @@
 #app.hud .dock{pointer-events:auto;width:fit-content;max-width:calc(50vw - 20px);display:flex;flex-direction:column;background:none;padding:0}
 #app.hud .cdock{margin-left:auto}
 #app.hud .dtop{display:flex;justify-content:space-between;align-items:flex-end;gap:40px}
-#app.hud .dpill,#app.hud .dglass{background:rgba(60,66,70,.38);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:inset 0 0 0 1px rgba(190,205,210,.12);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+#app.hud .dpill,#app.hud .dglass{background:rgba(60,66,70,.38);box-shadow:inset 0 0 0 1px rgba(190,205,210,.12);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
 #app.hud .dpill h3{font:500 11px/1 'Barlow Condensed',sans-serif;letter-spacing:.18em;color:var(--dim);text-transform:uppercase;margin:0;padding:0;border:0}
 #app.hud .dpill{padding:3px 16px 2px;display:flex;gap:5px;align-items:center;min-height:26px}
 #app.hud .dpill button{min-height:22px;font-size:13px;background:transparent;border-color:rgba(190,205,210,.2)}
