@@ -262,3 +262,30 @@ test("légendaire : Trigger Jack arrive équipé, ses objets sont verrouillés (
   const other = E.addGang(G,0,"ROOFTOP SHOOTERS",tj.loc); assert.equal(E.canUse(other,"OLD SUIT"), false);
   assert.equal(E.canResearch(G,tj,"OLD SUIT"), false);
 });
+
+test("Trigger Jack : exige 3 Casinos, exemplaire unique, licencié il redevient disponible, tué il se retire et évite son ancien employeur", () => {
+  const G = mk(); const hq = own(G,0)[0];
+  const K = "TRIGGER JACK";
+  assert.equal(E.legendHirable(G,0,K), false, "sans casino");
+  const free = G.sec.filter(s => s.owner === null).slice(0,3);
+  for (const s of free){ s.owner = 0; s.sites[0] = "CASINO"; s.active[0] = true; }
+  assert.equal(E.legendMet(G,0,K), true);
+  assert.equal(E.legendHirable(G,1,K), false, "l'autre overlord n'a pas ses casinos");
+  G.queue[0][0] = K; G.cash[0] = 100; G.queue[1][0] = K;
+  const loc = G.sec.find(s => s.owner === 0).loc;
+  E.step(G,{hire:[0,loc],gangs:{}},E.AI);
+  const tj = E.gl(G).find(g => g.kind === K); assert.ok(tj && tj.owner === 0, "embauché");
+  assert.ok(!G.queue.some(q => q.includes(K)), "plus proposé à personne tant qu'il travaille");
+  // licencié : redevient disponible pour le même overlord
+  assert.equal(E.actTerminate(G,0,tj.id), true);
+  E.step(G,null,E.AI);
+  assert.equal(E.legendHirable(G,0,K), true);
+  // tué : il se retire, évite 10 tours son ancien employeur
+  const t2 = E.addGang(G,0,K,loc); t2.force = 0.1;
+  const L = E.legend(G,K); L.shun = L.shun || {};
+  // simulation directe d'une mort au combat via une attaque meurtrière n'est pas déterministe : on vérifie la règle par killGang
+  E.killGang(G,t2.id,"test",[1]);
+  assert.equal(E.gl(G).some(g => g.kind === K), false);
+  assert.equal(E.legendHirable(G,0,K), false, "tenu à l'écart de son ancien employeur");
+  G.turn += 11; assert.equal(E.legendHirable(G,0,K), true);
+});

@@ -12,8 +12,8 @@ function botHTML(){
       const loc = sel ? hire[1] : G.sec[UI.sel]?.owner === p ? UI.sel : G.hq[p];
       const cost = hireCost(G,p,k,loc), afford = G.cash[p] >= cost;
       const attack = g.com+Math.max(g.str+g.fig,g.mar);
-      return `<button type="button" class="qc ${sel?"sel":""}" onclick="pickHire(${i})" aria-pressed="${!!sel}">
-      ${face(k,OC[p],40)}<span class="recruit-info"><strong>${esc(nm(k))}</strong>
+      return `<button type="button" class="qc ${sel?"sel":""} ${g.leg?"legc":""}" title="${g.leg?esc("Légendaire — exemplaire unique : "+(g.need?g.need.n+" "+g.need.site+" contrôlés requis":"")):""}" onclick="pickHire(${i})" aria-pressed="${!!sel}">
+      ${face(k,OC[p],40)}<span class="recruit-info"><strong>${esc(nm(k))}${legTag(k)}</strong>
       <span class="dim">Atq. ${attack} · Déf. ${g.def} · Tech. ${g.tec} · Ent. ${g.upk}</span>
       ${sel?`<span class="amb">Prévu en ${sid(loc)}</span>`:""}</span><b class="${afford?"amb":"red"}">¤${cost}</b></button>`;
     }).join("");

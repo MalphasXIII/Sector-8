@@ -20,7 +20,7 @@ const POWER_GANGS = {
   "TOLL COLLECTORS": {pow:"rack",hir:6,  upk:1, tec:3, com:2, def:1, stl:1, det:1, cha:2, ctr:1, hel:0, inf:1, res:0, str:1, bla:1, ran:0, fig:1, mar:0},
 };
 Object.assign(GANGS, POWER_GANGS);
-const GANG_POOL = Object.keys(GANGS).filter(n => n !== "RIGHT HANDS" && !GANGS[n].veh);   // les machines ne se tirent qu'une fois leur plan recherché
+const GANG_POOL = Object.keys(GANGS).filter(n => n !== "RIGHT HANDS" && !GANGS[n].veh && !GANGS[n].leg);   // les légendaires ne sortent pas du tirage ordinaire   // les machines ne se tirent qu'une fois leur plan recherché
 const SITE_POOL = Object.keys(SITES).filter(n => n !== "HEADQUARTERS");
 const CLASS_NAMES = ["Haut-quartier","Quartier aisé","Banlieue moyenne","Quartier ouvrier","Bas-fonds"];
 const CLASS_CODES = ["UP","UM","MI","LM","LO"];
@@ -227,7 +227,33 @@ function newGame(opt){
 }
 // une machine ne s'achète qu'une fois par overlord : perdue, elle ne revient pas
 const vehBought = (G,p) => (G.vehBought = G.vehBought || [])[p] || (G.vehBought[p] = []);
-function drawGang(G, p){ return pick(G, GANG_POOL); }
+// gangs légendaires : un seul exemplaire par partie, proposés à un overlord qui remplit la condition (ex. 3 Casinos).
+// Licencié ou déserteur, il redevient disponible ; tué, il « se retire » et ne revient pas chez son ancien employeur avant 10 tours.
+const LEGENDS = Object.keys(GANGS).filter(k => GANGS[k].leg);
+const legend = (G,k) => (G.legend = G.legend || {})[k] || (G.legend[k] = {shun:{}});
+function legendMet(G,p,k){
+  const n = GANGS[k].need; if (!n) return true; let c = 0;
+  for (const s of G.sec) if (s.owner === p) for (let i=0;i<3;i++) if (s.active[i] && s.sites[i] === n.site) c++;
+  return c >= n.n;
+}
+const legendHirable = (G,p,k) => !gl(G).some(g => g.kind === k) && legendMet(G,p,k) && !((legend(G,k).shun||{})[p] > G.turn);
+const legendQueued = (G,k) => G.queue.some(q => q.includes(k));
+function drawGang(G, p){
+  if (p != null){ const L = LEGENDS.find(k => legendHirable(G,p,k) && !legendQueued(G,k)); if (L && G.r() < 0.3) return L; }
+  return pick(G, GANG_POOL);
+}
+function legendSync(G){
+  for (const k of LEGENDS){
+    const L = legend(G,k), exists = gl(G).some(g => g.kind === k);
+    if (L.on && !exists){ ev(G,"level",`${k} quitte son employeur et redevient disponible`, G.hq[L.owner] ?? 0, [L.owner]); }
+    const own = exists ? gl(G).find(g => g.kind === k).owner : null; L.on = exists; L.owner = own;
+    for (let p=0;p<G.n;p++) G.queue[p].forEach((q,i) => { if (q === k && !legendHirable(G,p,k)) G.queue[p][i] = drawGang(G,p); });
+    if (!exists && !legendQueued(G,k)){
+      const ok = []; for (let p=0;p<G.n;p++) if (G.alive[p] && legendHirable(G,p,k)) ok.push(p);
+      if (ok.length && G.r() < 0.2){ const p = pick(G,ok); G.queue[p][Math.floor(G.r()*G.queue[p].length)] = k; ev(G,"level",`${k} cherche du travail : proposé à ${pname(G,p)}`, G.hq[p], [p]); }
+    }
+  }
+}
 // machines : hors de la file de recrutement, achat direct dès que le plan est recherché, une seule fois
 const VEH_KINDS = Object.keys(GANGS).filter(k => GANGS[k].veh);
 const vehUnlocked = (G,p,kind) => [...G.researched[p]].some(k => ITEMS[k] && ITEMS[k].unit === kind);
@@ -414,6 +440,7 @@ function setOwner(G, s, o){
 function killGang(G, gid, why, killers){
   const g = G.gangs[gid]; if (!g) return;
   delete G.gangs[gid];
+  if (GANGS[g.kind].leg){ legend(G,g.kind).shun[g.owner] = G.turn + 10; legend(G,g.kind).on = false; ev(G, "level", `${g.kind} (${pname(G,g.owner)}) se retire en ${sid(g.loc)} : il ne meurt pas, il ira voir ailleurs`, g.loc, [g.owner].concat(killers||[])); if (G.dip && typeof dipOnKill === "function") dipOnKill(G, g); return; }
   const by = killers && killers.length ? " par " + killers.map(o => pname(G,o)).join(" et ") : (why ? " (" + why + ")" : "");
   ev(G, "kill", `${g.kind} (${pname(G,g.owner)}) détruit en ${sid(g.loc)}${by}`, g.loc, [g.owner].concat(killers||[]));
   if (G.dip && typeof dipOnKill === "function") dipOnKill(G, g);
@@ -473,6 +500,7 @@ function step(G, human, AI){
       const [slot, loc] = od.hire; const kind = G.queue[pi][slot];
       if (!GANGS[kind] || G.sec[loc]?.owner !== pi) continue;
       if (GANGS[kind].veh) continue;
+      if (GANGS[kind].leg && !legendHirable(G,pi,kind)) continue;
       const gh = hireCost(G,pi,kind,loc);
       if (G.cash[pi] >= gh && hireRoom(G,pi,kind) && G.sec[loc].owner === pi && countOwner(G,loc,pi) < P.max_per_sector){
         G.cash[pi] -= gh; led(G,pi,"hire",-gh); addGang(G, pi, kind, loc); G.queue[pi][slot] = drawGang(G,pi);
@@ -663,6 +691,7 @@ function step(G, human, AI){
     for (const s of G.sec) if (s.owner===p) setOwner(G, s, null);
     ev(G,"elim",`${pname(G,p)} EST ÉLIMINÉ`, G.hq[p], [p]);
   }
+  legendSync(G);
   if (G.dip) dipEnd(G);
   // clôture du grand livre du tour (les actions immédiates de la phase de commandement y sont déjà)
   { const L = G.led || Array.from({length:G.n}, () => ({in:{}, out:{}})); (G.ledHist = G.ledHist || []).push({t:G.turn, p:L.map(x => ({in:x.in||{}, out:x.out||{}}))}); if (G.ledHist.length > 150) G.ledHist.shift(); G.led = Array.from({length:G.n}, () => ({in:{}, out:{}})); }
