@@ -445,20 +445,23 @@ function step(G, human, AI){
       }
     }
   }
-  for (const g of og){
-    if (g.order[0] === "move" && Number.isInteger(g.order[1]) && g.order[1] >= 0 && g.order[1] < TOPO.adj.length && g.order[1] !== g.loc && TOPO.dist[g.loc][g.order[1]] <= moveRange(g)) g.loc = g.order[1];
-    else if (g.order[0] === "hide") g.hide = true;
-  }
+  for (const g of og) if (g.order[0] === "hide") g.hide = true;
   // combats
   const attacks = og.filter(g => g.order[0]==="attack" && g.id in G.gangs).map(g => [g, G.gangs[g.order[1]]]);
-  const valid = attacks.filter(([a,t]) => t && t.loc === a.loc && t.owner !== a.owner && !t.away && !a.away);
+  // Les attaques et ripostes se résolvent avant les déplacements : fuir ne protège pas du coup déjà porté.
+  const skip = (a,t,reason) => G.combats.push({loc:a.loc, att:a.id, tgt:t?.id, attName:a.kind, tgtName:t?.kind||null, attOwner:a.owner, tgtOwner:t?.owner, reason});
+  const valid = attacks.filter(([a,t]) => {
+    if (!t || t.owner === a.owner || t.away || a.away){ skip(a,t,"unavailable"); return false; }
+    if (t.loc !== a.loc){ skip(a,t,"outOfSector"); return false; }
+    return true;
+  });
   const pend = [];
   for (const [a,t] of valid){
     G.stat.attacks++;
     if (G.dip) dipIncident(G, a.owner, t.owner, "attack", a.loc);
     if (t.hide){
       const hp = Math.min(0.85, Math.max(0.15, 0.5 + 0.05*(stlEff(G,t) - bestDet(G,a.loc,a.owner))));
-      if (G.r() < hp){ ev(G,"miss",`${a.kind} (${pname(G,a.owner)}) ne trouve pas ${t.kind} (${pname(G,t.owner)}) en ${sid(a.loc)}`, a.loc, [a.owner,t.owner]); continue; }
+      if (G.r() < hp){ skip(a,{...t,kind:null},"hidden"); ev(G,"miss",`${a.kind} (${pname(G,a.owner)}) ne trouve pas ${t.kind} (${pname(G,t.owner)}) en ${sid(a.loc)}`, a.loc, [a.owner,t.owner]); continue; }
     }
     const ai = atkInfo(G,a), df = stat(G,t,"def"), nn = Math.max(0, ai.val + a.force - df);
     pend.push([t.id, bv(G,nn), a.id, nn, {atk:ai.val, w:ai.w, df, retal:false}]);
@@ -492,6 +495,10 @@ function step(G, human, AI){
     for (const rec of crec) if (rec.tgt === +gid) rec.killed = true;
     for (const [tid,d,aid] of pend) if (tid === +gid && d > 0) giveXp(G, G.gangs[aid], 2);
     G.stat.kills++; killGang(G, +gid, "au combat", hitters[gid] ? [...hitters[gid]] : []);
+  }
+  // déplacements des survivants
+  for (const g of og){
+    if (g.id in G.gangs && g.order[0] === "move" && Number.isInteger(g.order[1]) && g.order[1] >= 0 && g.order[1] < TOPO.adj.length && g.order[1] !== g.loc && TOPO.dist[g.loc][g.order[1]] <= moveRange(g)) g.loc = g.order[1];
   }
   // contrôle
   const byloc = {};

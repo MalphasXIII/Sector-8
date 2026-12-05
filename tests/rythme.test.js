@@ -42,3 +42,26 @@ test("double attaque : deux jets, une seule riposte ; blessure sous 50 % = mort"
   const big = recs.some(c => c.dmg > 5);
   if (big) assert.ok(!T); else if (T) assert.ok(T.force > 0);
 });
+
+test("attaques et ripostes se résolvent avant les déplacements ; double attaque incluse", () => {
+  const G = mk(); const a = own(G,0)[0], t = own(G,1)[0];
+  a.isNew = false; t.isNew = false; t.loc = a.loc; t.hide = false;
+  a.items = ["BODY STABILIZER"]; a.force = 10; t.force = 30;
+  const topo = E.buildTopo(G.map), dest = topo.adj[a.loc][0], from = a.loc;
+  E.step(G,{gangs:{[a.id]:["attack",t.id]}},{decide:(g,p) => p === 1 ? {gangs:{[t.id]:["move",dest]}} : {gangs:{}}});
+  const recs = G.combats.filter(c => c.att === a.id && c.tgt === t.id && !c.reason);
+  assert.equal(recs.length, 2, "les deux jets de l'amplificateur ont lieu malgré la fuite");
+  assert.equal(G.combats.filter(c => c.reason).length, 0);
+  assert.ok(G.combats.some(c => c.retal), "la cible qui bouge riposte");
+  assert.equal(G.gangs[t.id]?.loc ?? dest, dest, "la cible survivante a bien bougé après le combat");
+  assert.notEqual(from, dest);
+});
+
+test("attaque sur une cible déjà partie : non résolue, signalée dans le rapport", () => {
+  const G = mk(); const a = own(G,0)[0], t = own(G,1)[0];
+  a.isNew = false; t.isNew = false; t.hide = false;
+  assert.notEqual(a.loc, t.loc);
+  E.step(G,{gangs:{[a.id]:["attack",t.id]}},{decide:() => ({gangs:{}})});
+  const rec = G.combats.find(c => c.att === a.id && c.tgt === t.id);
+  assert.equal(rec.reason, "outOfSector");
+});

@@ -1,6 +1,10 @@
 function diceHTML(n, k){ n = Math.min(n, 40); const hit = ic("status_dice_hit",20)||"<span class=h>●</span>", miss = ic("status_dice_miss",20)||"<span class=m>○</span>"; return `<span class="dice ib" style="gap:2px;flex-wrap:wrap">${hit.repeat(Math.min(k,n))}${miss.repeat(Math.max(0,n-k))}</span>`; }
 function combatCard(c){
   const ca = OC[c.attOwner], ct = OC[c.tgtOwner];
+  if (c.reason){
+    const why = {unavailable:"Cible indisponible", outOfSector:"La cible a quitté le secteur", hidden:"La cible s’est dissimulée"}[c.reason];
+    return `<div class="cb"><b style="color:${ca}">${esc(nm(c.attName))}</b> · ${sid(c.loc)}${c.tgtName?` → <b style="color:${ct}">${esc(nm(c.tgtName))}</b>`:""}<div class="dim">Attaque non résolue · ${why}</div></div>`;
+  }
   const arme = c.w ? esc(c.w) : "mains nues";
   return `<div class="cb ${c.retal?"ret":""}">
    <div class="row" style="justify-content:space-between"><div>${c.retal?(ic("status_retaliation",20)||"↩")+" <span class='amb'>Riposte</span> · ":""}${c.second?"<span class='amb'>2e attaque</span> · ":""}<b style="color:${ca}">${esc(nm(c.attName))}</b> <span class="dim">N${c.lvA||1} · ${esc(G.names[c.attOwner])} · ${sid(c.loc)}</span> → <b style="color:${ct}">${esc(nm(c.tgtName))}</b> <span class="dim">(${esc(G.names[c.tgtOwner])})</span></div>
@@ -21,7 +25,8 @@ function evScene(r){
   const k = pick ? pick[1] : (r.combats.length ? "ev_combat" : ""); return k && IMG[k] ? `<img class="evscene" alt="" src="${IMG[k]}">` : "";
 }
 function reportHTML(r){
-  const cs = r.combats.length ? `<h3>Combats (${r.combats.length})</h3>${r.combats.map(combatCard).join("")}` : "";
+  const sk = r.combats.filter(c => c.reason).length;
+  const cs = r.combats.length ? `<h3>Combats · ${r.combats.length-sk} résolus${sk?` · ${sk} non résolus`:""}</h3>${r.combats.map(combatCard).join("")}` : "";
   const lv = r.evs.filter(e => e.kind==="level");
   return `<div class="modal"><div><h2>Rapport — tour ${r.turn}</h2><div class="dim">Variation de cash : ${r.cash>=0?"+":""}${fmt(r.cash)}</div>
   ${evScene(r)}<h3>Événements</h3>${r.evs.map(e=>`<div class="ev k-${e.kind}">${EV_IC[e.kind]?ic(EV_IC[e.kind],20)+" ":""}${esc(e.text)}</div>`).join("")||'<div class="dim">Calme plat.</div>'}${cs}

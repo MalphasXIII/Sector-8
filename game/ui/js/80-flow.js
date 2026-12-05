@@ -75,7 +75,7 @@ function endTurn(abort){
   step(G, orders, AI);
   const mine = G.events.filter(e => e.players.includes(p) || ["crack","elim","lost","capture"].includes(e.kind));
   UI.adv = null; UI.advOpen = false; UI.preOpen = false; UI.pre = null;
-  UI.report = {turn:G.turn, evs: mine, cash: G.cash[p]-cashBefore, combats: G.combats.filter(c => c.attOwner===p || c.tgtOwner===p)};
+  UI.report = {turn:G.turn, evs: mine, cash: G.cash[p]-cashBefore, combats: G.combats.filter(c => c.attOwner===p || (!c.reason && c.tgtOwner===p))};
   resetPend(); if (!G.over){ const cx = carryOrders(); for (const t of cx) UI.report.evs.push({turn:G.turn, kind:"info", text:t, loc:null, players:[p]}); } UI.hq = null; UI.move = false; UI.gpop = null; UI.note = G.mode==="elim"?"Cible : "+G.names[G.target[p]]:"";
   if (G.over) { try{ localStorage.removeItem("co_save"); }catch(e){} } else save();
   render();
