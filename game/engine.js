@@ -281,13 +281,24 @@ function atk(G, g){ return atkInfo(G,g).val; }
 // armure portée : une pièce du slot Armure avec au moins 3 de Défense (les vêtements ne comptent pas)
 const armored = g => g.items.some(it => ITEMS[it].typ === 3 && (ITEMS[it].def||0) >= 3);
 // dés d'une attaque de a sur t : l'arme modifie la Défense adverse (pen) ou le nombre de dés selon l'armure (arm/bare)
-function strike(G, a, t){
+function strike(G, a, t, chainIdx){
+  const far = a.loc !== t.loc;     // tir en aveugle depuis un secteur adjacent
   const ai = atkInfo(G,a), W = ai.w ? ITEMS[ai.w] : null;
+  let val = ai.val;
+  if (far){ const mel = a.items.find(it => ITEMS[it].typ <= 1); val = stat(G,a,"com") - (mel ? ITEMS[mel].com||0 : 0) + stat(G,a,"ran"); }
+  if (chainIdx != null && W && W.chain) val += W.chain[chainIdx] - (W.com||0);
   const dfFull = stat(G,t,"def"), df = W && W.pen ? Math.floor(dfFull * W.pen) : dfFull;
-  let nn = Math.max(0, ai.val + a.force - df);
+  let nn = Math.max(0, val + a.force - df);
   const mult = W && W.arm ? (armored(t) ? W.arm : W.bare) : 1;
   if (mult !== 1) nn = Math.round(nn * mult);
-  return {ai, df, nn};
+  if (far) nn = Math.max(0, nn - (G.P.blind_pen ?? 2));
+  return {ai: far || chainIdx != null ? {...ai, val} : ai, df, nn};
+}
+// Blind Shot : un tireur à distance peut viser un secteur adjacent où un allié lui donne la position
+function blindOk(G, a, t){
+  if (!GANGS[a.kind].blind || !a.items.some(it => ITEMS[it].typ === 2)) return false;
+  if (!TOPO.adj[a.loc].includes(t.loc)) return false;
+  return gl(G).some(x => x.id !== a.id && x.loc === t.loc && !x.away && (x.owner === a.owner || (G.dip && G.dip.rel[a.owner][x.owner] === "ally")));
 }
 const riposteAll = g => g.items.some(it => ITEMS[it].rip);
 // pot-de-vin : plus un secteur est déjà arrosé, plus c'est cher, et l'effet s'érode plus vite
@@ -464,7 +475,7 @@ function step(G, human, AI){
   const skip = (a,t,reason) => G.combats.push({loc:a.loc, att:a.id, tgt:t?.id, attName:a.kind, tgtName:t?.kind||null, attOwner:a.owner, tgtOwner:t?.owner, reason});
   const valid = attacks.filter(([a,t]) => {
     if (!t || t.owner === a.owner || t.away || a.away){ skip(a,t,"unavailable"); return false; }
-    if (t.loc !== a.loc){ skip(a,t,"outOfSector"); return false; }
+    if (t.loc !== a.loc && !blindOk(G,a,t)){ skip(a,t,"outOfSector"); return false; }
     return true;
   });
   const pend = [];
@@ -472,19 +483,26 @@ function step(G, human, AI){
     G.stat.attacks++;
     if (G.dip) dipIncident(G, a.owner, t.owner, "attack", a.loc);
     if (t.hide){
-      const hp = Math.min(0.85, Math.max(0.15, 0.5 + 0.05*(stlEff(G,t) - bestDet(G,a.loc,a.owner))));
+      const hp = Math.min(0.85, Math.max(0.15, 0.5 + 0.05*(stlEff(G,t) - bestDet(G,t.loc,a.owner))));
       if (G.r() < hp){ skip(a,{...t,kind:null},"hidden"); ev(G,"miss",`${a.kind} (${pname(G,a.owner)}) ne trouve pas ${t.kind} (${pname(G,t.owner)}) en ${sid(a.loc)}`, a.loc, [a.owner,t.owner]); continue; }
     }
     const {ai, df, nn} = strike(G,a,t);
     pend.push([t.id, bv(G,nn), a.id, nn, {atk:ai.val, w:ai.w, df, retal:false}]);
     if (dblAtk(a)) pend.push([t.id, bv(G,nn), a.id, nn, {atk:ai.val, w:ai.w, df, retal:false, second:true}]);
+    const W = ai.w && ITEMS[ai.w];
+    if (W && W.chain){   // arc électrique : jusqu'à deux cibles de plus dans le secteur, sans allié ni gang caché
+      const others = gl(G).filter(x => x.loc === t.loc && x.id !== t.id && x.owner !== a.owner && !x.away && !x.hide && !(G.dip && G.dip.rel[a.owner][x.owner] === "ally")).sort((x,y) => y.force - x.force);
+      W.chain.forEach((_, i) => { const v = others[i]; if (!v) return; const c = strike(G,a,v,i);
+        if (G.dip) dipIncident(G, a.owner, v.owner, "attack", a.loc);
+        pend.push([v.id, bv(G,c.nn), a.id, c.nn, {atk:c.ai.val, w:ai.w, df:c.df, retal:false, chain:true}]); });
+    }
   }
   const retal = new Set();
   for (const [tid,d,aid] of pend.slice()){
     const t = G.gangs[tid], a = G.gangs[aid]; if (!t || !a) continue;
     const to = t.order;
     const key = riposteAll(t) ? t.id + ":" + a.id : t.id;
-    if ((!to || to[0] !== "attack") && !t.hide && !retal.has(key)){
+    if ((!to || to[0] !== "attack") && !t.hide && a.loc === t.loc && !retal.has(key)){
       retal.add(key);
       const {ai, df, nn} = strike(G,t,a);
       pend.push([a.id, bv(G,nn), t.id, nn, {atk:ai.val, w:ai.w, df, retal:true}]);
@@ -498,7 +516,7 @@ function step(G, human, AI){
     if (d > P.wound_death*10) wound[tid] = true; // une seule attaque qui retire plus de la moitié de la force max : mort
     if (d > 0 && G.gangs[aid]){ hitter[tid] = G.gangs[aid].owner; (hitters[tid] = hitters[tid]||new Set()).add(G.gangs[aid].owner); }
     const A = G.gangs[aid], T = G.gangs[tid];
-    if (A && T){ const rec = {loc:A.loc, att:aid, tgt:tid, attName:A.kind, tgtName:T.kind, attOwner:A.owner, tgtOwner:T.owner, dice:nn, dmg:d, atk:info.atk, w:info.w, force:A.force, df:info.df, retal:info.retal, second:!!info.second, tf0:f0[tid], lvA:A.lvl||1}; G.combats.push(rec); crec.push(rec); giveXp(G, A, d); }
+    if (A && T){ const rec = {loc:A.loc, att:aid, tgt:tid, attName:A.kind, tgtName:T.kind, attOwner:A.owner, tgtOwner:T.owner, dice:nn, dmg:d, atk:info.atk, w:info.w, force:A.force, df:info.df, retal:info.retal, second:!!info.second, chain:!!info.chain, far:A.loc !== T.loc, tf0:f0[tid], lvA:A.lvl||1}; G.combats.push(rec); crec.push(rec); giveXp(G, A, d); }
   }
   for (const gid in dmg){ const g = G.gangs[gid]; if (g) g.force -= dmg[gid]; }
   for (const rec of crec){ const T = G.gangs[rec.tgt]; rec.tf1 = T ? Math.max(0, T.force) : 0; }
@@ -557,6 +575,7 @@ function step(G, human, AI){
     if (G.rprog[g.owner][it] >= ITEMS[it].rc){ G.researched[g.owner].add(it); giveXp(G, g, 3); ev(G,"research",`${pname(G,g.owner)} a terminé la recherche : ${it}`, g.loc, [g.owner]); }
   }
   // soin
+  for (const g of gl(G)){ const r = g.items.reduce((n,it) => n + (ITEMS[it].regen||0), 0); if (r > 0 && g.force < 10) g.force = Math.min(10, g.force + r); }
   for (const g of og) if (g.id in G.gangs && g.order[0]==="heal") g.force = Math.min(10, g.force + Math.max(0, healAmount(G,g)));
   // pouvoir médic
   if (G.hasPow) for (const m of gl(G)){

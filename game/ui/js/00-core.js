@@ -39,6 +39,8 @@ function itemNote(it){
   if (d.arm) x.push(`Dégâts ×${d.arm} sur un porteur d'armure, ×${d.bare} sans armure`);
   if (d.dbl) x.push("Double attaque (une seule riposte)");
   if (d.rip) x.push("Riposte à chaque agression");
+  if (d.chain) x.push(`Arc : 2e cible combat +${d.chain[0]}, 3e cible combat +${d.chain[1]}`);
+  if (d.regen) x.push(`+${d.regen} Force par tour`);
   return [d.desc, x.join(" · ")].filter(Boolean).join(" — ");
 }
 const itemIc = (it, sz, t) => ic("item_"+slug(it), sz, "", t);

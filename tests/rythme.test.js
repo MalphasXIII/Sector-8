@@ -106,3 +106,38 @@ test("armure à riposte : riposte à chaque agresseur, les autres une seule fois
 test("toutes les armes ont une description", () => {
   for (const [k,v] of Object.entries(E.ITEMS)) if (v.typ <= 2) assert.ok(v.desc, k);
 });
+
+test("electric gun : arc sur 2 cibles de plus (+3, +1), sans allié ni caché", () => {
+  const G = mk(); const a = own(G,0)[0], t = own(G,1)[0], v2 = own(G,2)[0], v3 = own(G,3)[0];
+  for (const g of [a,t,v2,v3]) { g.isNew = false; g.loc = a.loc; g.hide = false; }
+  a.items = ["ELECTRIC GUN"]; a.force = 10;
+  assert.equal(E.strike(G,a,t,0).ai.val - E.strike(G,a,t).ai.val, 3 - E.ITEMS["ELECTRIC GUN"].com);
+  E.step(G,{gangs:{[a.id]:["attack",t.id]}},{decide:() => ({gangs:{}})});
+  const chain = G.combats.filter(c => c.chain);
+  assert.ok(chain.length >= 1 && chain.length <= 2);
+  assert.ok(chain.every(c => c.att === a.id && c.tgt !== t.id && c.attOwner !== c.tgtOwner));
+});
+
+test("Duration Neural System et Metabolic Booster", () => {
+  assert.ok(E.ITEMS["DURATION NEURAL SYSTEM"].dbl);
+  const G = mk(); const g = own(G,0)[0]; g.isNew = false; g.force = 5; g.items = ["METABOLIC BOOSTER"];
+  const id = g.id; E.step(G,{gangs:{}},{decide:() => ({gangs:{}})});
+  assert.equal(G.gangs[id].force, 6);
+});
+
+test("Blind Shot : sniper armé à distance, allié sur la case adjacente", () => {
+  const G = mk(); const a = own(G,0)[0], t = own(G,1)[0];
+  const al = E.addGang(G,0,Object.keys(E.GANGS).find(k => k !== "ROOFTOP SHOOTERS"),a.loc);
+  const adj = E.buildTopo(G.map).adj[a.loc][0];
+  a.kind = "ROOFTOP SHOOTERS"; a.isNew = false; t.isNew = false; al.isNew = false; a.items = ["COMBAT PISTOL"]; a.force = 10;
+  t.loc = adj; al.loc = adj; t.hide = false;
+  assert.equal(E.blindOk(G,a,t), true);
+  const far = E.strike(G,a,t), near = (t.loc = a.loc, E.strike(G,a,t)); t.loc = adj;
+  assert.ok(far.nn >= 0);
+  E.step(G,{gangs:{[a.id]:["attack",t.id]}},{decide:() => ({gangs:{}})});
+  const rec = G.combats.filter(c => c.att === a.id && c.tgt === t.id);
+  assert.ok(rec.length && rec.every(c => c.far && !c.reason));
+  assert.equal(G.combats.filter(c => c.retal && c.tgt === a.id).length, 0, "pas de riposte sur un tir aveugle");
+  al.loc = a.loc; assert.equal(E.blindOk(G,a,t), false, "sans allié sur la case, pas de tir");
+  a.items = []; al.loc = adj; assert.equal(E.blindOk(G,a,t), false, "sans arme à distance, pas de tir");
+});
