@@ -332,3 +332,19 @@ test("légendaires de la série : cinq gangs verrouillés, festin de Count Vlad,
   assert.ok(!J.gangs[vic.id], "victime tuée");
   assert.ok(J.explored[0].size >= before);
 });
+
+test("Jack Baumer : ni achat ni vente d'arme à distance, il ramasse le flingue du dernier mort de son secteur", () => {
+  const G = mk(); const loc = own(G,0)[0].loc;
+  const b = E.addGang(G,0,"JACK BAUMER",loc); b.isNew = false;
+  G.researched[0].add("COMBAT PISTOL"); G.cash[0] = 100;
+  assert.equal(E.canUse(b,"COMBAT PISTOL"), false);
+  assert.notEqual(E.actEquip(G,0,b.id,"COMBAT PISTOL"), null);
+  const v1 = E.addGang(G,1,"TROUBLE CREW",loc); v1.items = ["ASSAULT RIFLE"];
+  E.killGang(G,v1.id,"test",[]);
+  assert.deepEqual(JSON.parse(JSON.stringify(b.items.filter(i => E.ITEMS[i].typ===2))), ["ASSAULT RIFLE"]);
+  assert.equal(E.actSell(G,0,b.id,"ASSAULT RIFLE"), false);
+  const v2 = E.addGang(G,1,"TROUBLE CREW",loc); v2.items = ["LASER GUN"]; E.killGang(G,v2.id,"test",[]);
+  assert.deepEqual(JSON.parse(JSON.stringify(b.items.filter(i => E.ITEMS[i].typ===2))), ["LASER GUN"], "le dernier perdu remplace le précédent");
+  const far = G.sec.find(s => s.loc !== loc).loc; const v3 = E.addGang(G,1,"TROUBLE CREW",far); v3.items = ["FUSION GUN"]; E.killGang(G,v3.id,"test",[]);
+  assert.ok(b.items.includes("LASER GUN"), "un mort dans un autre secteur ne compte pas");
+});

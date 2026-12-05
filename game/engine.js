@@ -278,7 +278,10 @@ const here = (G, loc) => gl(G).filter(g => g.loc === loc && !g.away);
 const slotOf = it => { const t = ITEMS[it].typ; return t<=1 ? "m" : t===2 ? "r" : t===3 ? "a" : "x"; };
 // objets verrouillés (équipement de légende) : ni vente, ni don, ni remplacement
 const isLocked = it => !!ITEMS[it].lock;
-const slotLocked = (g, it) => g.items.some(x => isLocked(x) && x !== it && slotOf(x) === slotOf(it));
+// Jack Baumer ne peut ni acheter ni vendre d'arme à distance : il ramasse celle du dernier mort de son secteur
+const scavSlot = (g, it) => !!GANGS[g.kind].scav && slotOf(it) === "r";
+const heldLocked = (g, it) => isLocked(it) || scavSlot(g, it);
+const slotLocked = (g, it) => scavSlot(g, it) || g.items.some(x => isLocked(x) && x !== it && slotOf(x) === slotOf(it));
 const SLOT_NAMES = {m:"Corps à corps", r:"Distance", a:"Armure", x:"Amplification"};
 const XPT = [0, 10, 26, 52, 90];
 
@@ -370,7 +373,7 @@ function bestDet(G, loc, o){
   return Math.max(...gs.map(g => stat(G,g,"det"))) + (gs.length-1);
 }
 function visible(G, g, o){ return bestDet(G, g.loc, o) >= stlEff(G, g) || (typeof csActive === "function" && csActive(G,o) && g.owner !== o && G.sec[g.loc].owner === o); }
-function canUse(g, it){ if (ITEMS[it].only && ITEMS[it].only !== g.kind) return false; return !GANGS[g.kind].veh && ITEMS[it].typ !== 5 && GANGS[g.kind].tec >= ITEMS[it].tec; }   // ni équipement pour les machines, ni plan équipable
+function canUse(g, it){ if (scavSlot(g,it)) return false; if (ITEMS[it].only && ITEMS[it].only !== g.kind) return false; return !GANGS[g.kind].veh && ITEMS[it].typ !== 5 && GANGS[g.kind].tec >= ITEMS[it].tec; }   // ni équipement pour les machines, ni plan équipable
 function rLane(it){ const t = ITEMS[it].typ; return t<=1 ? 0 : t-1; }
 function rCap(G, p, it){
   if (ITEMS[it].typ === 5 || ITEMS[it].only) return 99;   // les machines ne dépendent pas d'un palier : la techno 7-10 et le labo suffisent // tech max recherchable dans la filière : dernier palier acquis + research_ahead
@@ -440,6 +443,12 @@ function setOwner(G, s, o){
 function killGang(G, gid, why, killers){
   const g = G.gangs[gid]; if (!g) return;
   delete G.gangs[gid];
+  {   // le flingue du mort est ramassé par le charognard du secteur (Jack Baumer)
+    const w = g.items.find(x => ITEMS[x].typ === 2);
+    if (w) for (const b of gl(G)) if (b.id !== g.id && b.loc === g.loc && !b.away && GANGS[b.kind].scav){
+      b.items = b.items.filter(x => slotOf(x) !== "r").concat([w]);
+      ev(G,"equip",`${b.kind} (${pname(G,b.owner)}) ramasse ${w}, tombé de ${g.kind} en ${sid(g.loc)}`, g.loc, [b.owner]); }
+  }
   if (GANGS[g.kind].leg){ legend(G,g.kind).shun[g.owner] = G.turn + 10; legend(G,g.kind).on = false; ev(G, "level", `${g.kind} (${pname(G,g.owner)}) se retire en ${sid(g.loc)} : il ne meurt pas, il ira voir ailleurs`, g.loc, [g.owner].concat(killers||[])); if (G.dip && typeof dipOnKill === "function") dipOnKill(G, g); return; }
   const by = killers && killers.length ? " par " + killers.map(o => pname(G,o)).join(" et ") : (why ? " (" + why + ")" : "");
   ev(G, "kill", `${g.kind} (${pname(G,g.owner)}) détruit en ${sid(g.loc)}${by}`, g.loc, [g.owner].concat(killers||[]));
@@ -757,12 +766,12 @@ function checkVictory(G){
 // ======= ACTIONS IMMÉDIATES (phase de commandement) =======
 const sellValue = it => Math.floor(ITEMS[it].cos / 2);
 function actSell(G, p, gid, it){
-  const g = G.gangs[gid]; if (!g || g.owner!==p || !g.items.includes(it) || isLocked(it)) return false;
+  const g = G.gangs[gid]; if (!g || g.owner!==p || !g.items.includes(it) || heldLocked(g,it)) return false;
   g.items = g.items.filter(x => x!==it); G.cash[p] += sellValue(it); led(G,p,"sell",sellValue(it)); return true;
 }
 function actGive(G, p, from, to, it){
   const a = G.gangs[from], b = G.gangs[to];
-  if (!a||!b||a.owner!==p||b.owner!==p||a.loc!==b.loc||!a.items.includes(it)||!canUse(b,it)||isLocked(it)||slotLocked(b,it)) return false;
+  if (!a||!b||a.owner!==p||b.owner!==p||a.loc!==b.loc||!a.items.includes(it)||!canUse(b,it)||heldLocked(a,it)||slotLocked(b,it)) return false;
   const keep = b.items.filter(x => slotOf(x) !== slotOf(it));
   const lost = b.items.find(x => slotOf(x) === slotOf(it));   // l'objet remplacé est revendu, pas détruit en silence
   if (lost){ G.cash[p] += sellValue(lost); led(G,p,"sell",sellValue(lost)); }

@@ -23,7 +23,7 @@ function sideHTML(){
 function gangCard(g, mineFlag){
   const k = GANGS[g.kind], col = OC[g.owner];
   const fl = Math.round(g.force*10);
-  const eq = g.items.map(i => `<span class="tag ib${isLocked(i)?" legit":""}" title="${esc(itemTip(i))}">${itemIc(i,16)}${esc(i)}</span>`).join("");
+  const eq = g.items.map(i => `<span class="tag ib${heldLocked(g,i)?" legit":""}" title="${esc(itemTip(i))}">${itemIc(i,16)}${esc(i)}</span>`).join("");
   const o = UI.pend.gangs[g.id];
   return `<div class="gcard ${UI.gpop===g.id?"sel":""} ${mineFlag?"":"en"} ${k.leg?"legc":""}" onclick="openGang(${g.id})">${face(g.kind,col,56)}
    <div><div class="row" style="justify-content:space-between"><b style="color:${col};letter-spacing:.04em">${nm(g.kind)} ${galonTag(g)} <span class="dim" style="font-weight:400" title="Niveau d'expérience">N${g.lvl||1}</span>${powTag(g.kind)}${vehTag(g.kind)}</b><span class="mono"><b class="gold">Atq ${atk(G,g)+g.force}</b> <span class="dim">· Déf ${stat(G,g,"def")} · Force ${g.force}/10 · ent. ${k.upk}</span></span></div>

@@ -82,7 +82,7 @@ const GANG_BIO = {
 "KANE SPINKLESS": "Il explique venir d\'une île-prison qui s\'appelle Los Angeles. Personne ne sait si c\'est vrai, et personne ne lui pose la question deux fois. Il a un œil en moins et une grande envie de s\'en aller.",
 "COUNT VLAD": "Le vacarme de la ville l\'a réveillé. Il a la fâcheuse manie de manger ses victimes, ce qui lui rend des forces à chaque attaque.",
 "RED JUDGE": "Un culturiste qui passe son temps à hurler que la loi, c\'est lui. Personne ne l\'a encore contredit en face, et ceux qui l\'ont frappé ont reçu la réponse.",
-"JACK BAUMER": "Un ancien flic toujours en quête d\'indice. Il a la manie de tuer tout le monde, mais il garde l\'espoir de faire parler les téléphones de ses victimes.",
+"JACK BAUMER": "Un ancien flic toujours en quête d\'indice. Il a la manie de tuer tout le monde, mais il garde l\'espoir de faire parler les téléphones de ses victimes. Il n\'achète jamais d\'arme : il ramasse le dernier flingue qu\'un mort a laissé près de lui.",
 "WALKER KARATE": "Il a la sale manie d\'envoyer ses brodequins dans le visage des gens quand il est en colère. Et il est souvent en colère.",
 "ED209": "Un génie a eu la bonne idée de montrer Roboflic à la machine. Ça lui a plu. Mais pas le roboflic.",
 "SCOLOPENDRA": "Le tunnel s'est effondré sur eux alors qu'ils creusaient. Et au-dessus, on a considéré qu'il était trop cher de les secourir. Alors ils sont sortis avec leurs mains. Et un overlord leur a confié un char. Vengeance.",

@@ -20,7 +20,7 @@ function loadGame(){
     newGame,step,AI,PROFILES,MODES,OVERLORD_RULES,DISTRICTS,gl,buildTopo,checkVictory,
     tol,hireCost,itemCost,sectorIncome,stat,influenceDice,researchDice,healAmount,actEquip,
     dipPropose,dipReply,dossierAct,opPreview,declareWar,setRel,dipEnd,opCheck,opResolve,investigate,dipEval,contractList,contractQuote,contractSign,contractResolve,streetCred,overlordPower,gangPower,dipOnKill,dipInit,DIP_P,OP_KINDS,DIPAI,sectorCount,
-    addGang,drawGang,dipEnsure,sellValue,actSell,actGive,actTerminate,canUse,slotOf,hireRoom,countOwner,canResearch,upkeepOf,incomeOf,gangCount,moveRange,bribeCost,cheb,strike,blindOk,armored,visible,atWar,slotsOf,drawGang,vehBought,led,galon,killGang,legend,legendMet,legendHirable,legendSync,LEGENDS,vehAvailable,buyVeh,opTarget,contractList,atkInfo,
+    addGang,drawGang,dipEnsure,sellValue,actSell,actGive,actTerminate,canUse,slotOf,hireRoom,countOwner,canResearch,upkeepOf,incomeOf,gangCount,moveRange,bribeCost,cheb,strike,blindOk,armored,visible,atWar,slotsOf,drawGang,vehBought,led,galon,killGang,heldLocked,legend,legendMet,legendHirable,legendSync,LEGENDS,vehAvailable,buyVeh,opTarget,contractList,atkInfo,
     makeR,restore(G){ TOPO = buildTopo(G.map); G.r = makeR(G); },
     GANGS,ITEMS,SITES
   })`, context);
