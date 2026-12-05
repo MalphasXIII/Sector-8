@@ -922,7 +922,8 @@ function step(G, human, AI){
   for (const g of og) if (g.order[0] === "hide") g.hide = true;
   // combats
   const attacks = og.filter(g => g.order[0]==="attack" && g.id in G.gangs).map(g => [g, G.gangs[g.order[1]]]);
-  // Les attaques et ripostes se résolvent avant les déplacements : fuir ne protège pas du coup déjà porté.
+  // RÈGLE FIXE : les attaques et ripostes se résolvent TOUJOURS avant les déplacements (fuir ne protège pas du coup déjà porté).
+  // Ne jamais déplacer ce bloc après « déplacements des survivants » ; tests/rythme.test.js le verrouille.
   const skip = (a,t,reason) => G.combats.push({loc:a.loc, att:a.id, tgt:t?.id, attName:a.kind, tgtName:t?.kind||null, attOwner:a.owner, tgtOwner:t?.owner, reason});
   const valid = attacks.filter(([a,t]) => {
     if (!t || t.owner === a.owner || t.away || a.away){ skip(a,t,"unavailable"); return false; }
@@ -1871,8 +1872,8 @@ const GAME_TIPS = [
 "Le cash non dépensé ne rapporte rien. Si vous êtes riche, équipez, recrutez ou achetez de la recherche.",
 "Un gang mort ne se récupère pas, mais son équipement non plus. Pensez à le vendre ou à le donner avant un combat risqué.",
 "Avant de valider le tour, regardez le récapitulatif des dépenses engagées : embauche, équipement, pots-de-vin.",
-"Le tour est résolu dans cet ordre : recrutement, entretien, pots-de-vin, déplacements, combats, contrôle, influence, recherche, soin, chaos, police, revenus.",
-"Les déplacements sont résolus avant les combats. Un gang qui se déplace peut donc être attaqué à l'arrivée.",
+"Le tour est résolu dans cet ordre : recrutement, entretien, pots-de-vin, équipement, cachettes, attaques et ripostes, déplacements, contrôle, influence, recherche, soin, chaos, police, revenus.",
+"Les attaques et les ripostes sont résolues avant les déplacements : fuir ne protège pas d'un coup déjà porté, et la cible qui s'enfuit riposte quand même.",
 "Un gang qui se déplace ne peut pas semer le chaos ce tour-là.",
 "Avant une décision risquée, exportez la partie avec le bouton ⭳ : vous pourrez la recharger.",
 ];
@@ -3236,7 +3237,7 @@ function logHTML(){
 }
 function helpHTML(){
   return `<div class="help scroll"><p><b class="ph">Boucle d'un tour.</b> Vous donnez des ordres à vos gangs, recrutez un des 3 gangs proposés, puis FIN DE TOUR : les IA jouent, tout se résout, vous lisez le rapport.</p>
-  <p><b class="ph">Ordre de résolution :</b> recrutement → entretien → pots-de-vin → déplacements/cachettes → combats → contrôle → influence → recherche → soin → chaos/descentes → police → revenus → faillite → victoire. Un gang recruté ce tour n'agit pas.</p>
+  <p><b class="ph">Ordre de résolution :</b> recrutement → entretien → pots-de-vin → équipement/cachettes → attaques et ripostes → déplacements → contrôle → influence → recherche → soin → chaos/descentes → police → revenus → faillite → victoire. Un gang recruté ce tour n'agit pas.</p>
   <p><b class="ph">Diplomatie.</b> Attaquer une unité ou prendre un secteur d'un overlord en paix déclenche la guerre et lui donne un grief légitime ; en revanche, repousser sur votre propre territoire une unité d'un overlord en paix (ni guerre, ni pacte) est de la légitime défense : ni guerre, ni perte de réputation, ni grief pour lui ; s'il vous attaque chez vous, c'est lui l'agresseur ; trahir un allié ou reprendre un secteur qu'on vient de vendre coûte réputation et compatibilité. On peut proposer paix, pacte, franchise (taxe de protection automatique de 20 % des revenus, intégration possible), taxe de protection, vente et achat de secteurs, contrat conjoint. Le hégémon attire la méfiance des moyens (qui se liguent) et l'allégeance des petits.</p>
   <p><b class="ph">Black ops.</b> Un gang assez furtif peut saboter (revenus et recherche −50 % 5 tours), lancer un coup de force (le secteur redevient neutre), voler une technologie ou flatliner via contrat (onglet Back-channels : choisissez l'overlord puis l'un de ses 5 meilleurs lieutenants, 2 à 15 tours de préparation, réussite plafonnée à 75 %, l'agent revient au QG ; faire sauter un gros calibre coûte de la street cred à son propriétaire, et la street cred intègre aussi la puissance militaire). Résultat : réussite discrète, réussite repérée (auteur identifié, grief), échec (agent récupéré ou capturé) ou échec critique (agent détruit, preuves). Un avertissement vous prévient si l'agent se croit repéré. « Traque » retire l'unité de la carte et remonte les faits récents en dossier (indices, faisceau, preuve) : à révéler, monnayer, vendre, partager ou enterrer. « ICE » révèle les furtifs adverses sur votre territoire.</p>
   <p><b class="ph">Dés.</b> Chaque dé réussit 1 fois sur 3. Combat : (Combat + arme + Force du gang − Défense adverse) dés, chaque succès retire 1 point de Force. Un gang attaqué qui n'attaquait pas riposte une fois.</p>

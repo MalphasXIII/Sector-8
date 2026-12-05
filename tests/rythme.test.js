@@ -348,3 +348,17 @@ test("Jack Baumer : ni achat ni vente d'arme à distance, il ramasse le flingue 
   const far = G.sec.find(s => s.loc !== loc).loc; const v3 = E.addGang(G,1,"TROUBLE CREW",far); v3.items = ["FUSION GUN"]; E.killGang(G,v3.id,"test",[]);
   assert.ok(b.items.includes("LASER GUN"), "un mort dans un autre secteur ne compte pas");
 });
+
+test("RÈGLE FIXE : le moteur résout attaques et ripostes avant les déplacements, et l'aide le dit", () => {
+  const fs = require("node:fs"), path = require("node:path");
+  const root = path.join(__dirname, "..", "game");
+  const eng = fs.readFileSync(path.join(root, "engine.js"), "utf8");
+  const iCombat = eng.indexOf("  // combats\n"), iMove = eng.indexOf("  // déplacements des survivants");
+  assert.ok(iCombat > 0 && iMove > 0, "repères introuvables dans engine.js");
+  assert.ok(iCombat < iMove, "les combats doivent précéder les déplacements");
+  for (const f of ["tips.js", "ui/js/70-tabs.js"]){
+    const t = fs.readFileSync(path.join(root, f), "utf8");
+    assert.ok(!/déplacements\s*(?:\/cachettes\s*)?(?:→|,)\s*combats/.test(t), f+" annonce l'ancien ordre");
+    assert.ok(!/déplacements sont résolus avant les combats/.test(t), f+" annonce l'ancien ordre");
+  }
+});

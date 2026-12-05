@@ -543,7 +543,8 @@ function step(G, human, AI){
   for (const g of og) if (g.order[0] === "hide") g.hide = true;
   // combats
   const attacks = og.filter(g => g.order[0]==="attack" && g.id in G.gangs).map(g => [g, G.gangs[g.order[1]]]);
-  // Les attaques et ripostes se résolvent avant les déplacements : fuir ne protège pas du coup déjà porté.
+  // RÈGLE FIXE : les attaques et ripostes se résolvent TOUJOURS avant les déplacements (fuir ne protège pas du coup déjà porté).
+  // Ne jamais déplacer ce bloc après « déplacements des survivants » ; tests/rythme.test.js le verrouille.
   const skip = (a,t,reason) => G.combats.push({loc:a.loc, att:a.id, tgt:t?.id, attName:a.kind, tgtName:t?.kind||null, attOwner:a.owner, tgtOwner:t?.owner, reason});
   const valid = attacks.filter(([a,t]) => {
     if (!t || t.owner === a.owner || t.away || a.away){ skip(a,t,"unavailable"); return false; }

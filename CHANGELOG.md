@@ -2,6 +2,7 @@
 
 ## Décembre 2026
 
+- Règle fixe : attaques et ripostes avant les déplacements, verrouillée par des tests sur le moteur et sur les textes d'aide (l'aide et les astuces annonçaient encore l'ancien ordre).
 - Anti-abus : plancher du prix d'équipement (plus de pompe à cash achat/revente avec les usines), ordres et propositions diplomatiques validés, extorsion plafonnée à 25 % des revenus et unique par couple, objet remplacé lors d'un don revendu. Nouveaux tests : `exploits.test.js` (fuzz d'actions) et `browser_monkey.py` (clics aléatoires).
 - IA : correction du blocage introduit par le plafond « 1 gang par secteur ». Les six overlords restaient à 1 secteur et 1 gang ; l'IA sort maintenant son gang pour s'étendre.
 - Refactorisation : `ui.html` découpé en modules (`game/ui/`), fonctions mortes supprimées, README mis à jour.

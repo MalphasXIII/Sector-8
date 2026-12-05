@@ -110,8 +110,8 @@ const GAME_TIPS = [
 "Le cash non dépensé ne rapporte rien. Si vous êtes riche, équipez, recrutez ou achetez de la recherche.",
 "Un gang mort ne se récupère pas, mais son équipement non plus. Pensez à le vendre ou à le donner avant un combat risqué.",
 "Avant de valider le tour, regardez le récapitulatif des dépenses engagées : embauche, équipement, pots-de-vin.",
-"Le tour est résolu dans cet ordre : recrutement, entretien, pots-de-vin, déplacements, combats, contrôle, influence, recherche, soin, chaos, police, revenus.",
-"Les déplacements sont résolus avant les combats. Un gang qui se déplace peut donc être attaqué à l'arrivée.",
+"Le tour est résolu dans cet ordre : recrutement, entretien, pots-de-vin, équipement, cachettes, attaques et ripostes, déplacements, contrôle, influence, recherche, soin, chaos, police, revenus.",
+"Les attaques et les ripostes sont résolues avant les déplacements : fuir ne protège pas d'un coup déjà porté, et la cible qui s'enfuit riposte quand même.",
 "Un gang qui se déplace ne peut pas semer le chaos ce tour-là.",
 "Avant une décision risquée, exportez la partie avec le bouton ⭳ : vous pourrez la recharger.",
 ];
