@@ -19,3 +19,15 @@ table th,table td{border-color:rgba(150,185,195,.1)}
 .gcard,.qc,.ord,.cb,.dpanel{border-width:1px;border-color:rgba(150,185,195,.14)}
 .advline{padding:3px 0;font-size:14px;border-bottom:1px solid rgba(150,185,195,.1)}.advline.ph{color:var(--ph)}.advline.amb{color:var(--amb)}.advline.red{color:var(--red)}.advline.dim{color:var(--dim)}
 .advline .lnk{min-height:0;padding:0 7px;font-size:12px;margin-left:6px}.advans{margin-top:8px;padding:6px 10px;border:1px solid rgba(150,185,195,.14);background:rgba(255,255,255,.02)}.advans h3{margin:6px 0 4px}.advans .ord{margin:5px 0}
+
+.galon{color:#e2a24a;font-size:10px;letter-spacing:-.12em;margin-left:3px;white-space:nowrap}
+.ecg{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;margin:6px 0}
+.ecp h3{margin:2px 0 4px}
+.ecl{display:flex;flex-direction:column;gap:2px;font-size:12px;min-width:0;flex:1}
+.ecl>div{display:grid;grid-template-columns:12px 1fr auto 38px;gap:6px;align-items:center}
+.ecl i{width:10px;height:10px;display:inline-block}
+.ecl em{font-style:normal;color:var(--dim);text-align:right}
+.ecl .bar{display:block;height:8px;background:#1c1b18}.ecl .bar i{height:8px;width:0;display:block}
+.ecdot{width:9px;height:9px;display:inline-block;margin-right:6px}
+.ek{border:1px solid var(--line);padding:4px 8px;min-width:120px;background:rgba(255,255,255,.02)}.ek span{display:block;font-size:11px}.ek b{font-size:16px}
+tr.tot td{border-top:1px solid var(--line);font-weight:600}

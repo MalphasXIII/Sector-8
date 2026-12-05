@@ -26,7 +26,7 @@ function gangCard(g, mineFlag){
   const eq = g.items.map(i => `<span class="tag ib" title="${esc(itemTip(i))}">${itemIc(i,16)}${esc(i)}</span>`).join("");
   const o = UI.pend.gangs[g.id];
   return `<div class="gcard ${UI.gpop===g.id?"sel":""} ${mineFlag?"":"en"}" onclick="openGang(${g.id})">${face(g.kind,col,56)}
-   <div><div class="row" style="justify-content:space-between"><b style="color:${col};letter-spacing:.04em">${nm(g.kind)} <span class="dim" style="font-weight:400" title="Niveau d'expérience">N${g.lvl||1}</span>${powTag(g.kind)}${vehTag(g.kind)}</b><span class="mono"><b class="gold">Atq ${atk(G,g)+g.force}</b> <span class="dim">· Déf ${stat(G,g,"def")} · Force ${g.force}/10 · ent. ${k.upk}</span></span></div>
+   <div><div class="row" style="justify-content:space-between"><b style="color:${col};letter-spacing:.04em">${nm(g.kind)} ${galonTag(g)} <span class="dim" style="font-weight:400" title="Niveau d'expérience">N${g.lvl||1}</span>${powTag(g.kind)}${vehTag(g.kind)}</b><span class="mono"><b class="gold">Atq ${atk(G,g)+g.force}</b> <span class="dim">· Déf ${stat(G,g,"def")} · Force ${g.force}/10 · ent. ${k.upk}</span></span></div>
    <div class="bar ${g.force<=3?"low":""}"><i style="width:${fl}%"></i></div>
    ${statGrid(totVals(g), atk(G,g)+g.force)}
    <div>${eq}${g.isNew?'<span class="tag amb ib">nouveau : inactif ce tour</span>':""}${g.hide?'<span class="tag ib">caché</span>':""}</div>
@@ -76,7 +76,7 @@ function enemiesBlock(g){
     const dice = strike(G,g,e).nn, back = strike(G,e,g).nn;
     const dm = dice/3, bk = back/3, sel = o && o[0]==="attack" && o[1]===e.id;
     const retal = e.hide ? "" : "";
-    h += `<tr style="${sel?"background:#2b2416":""}"><td><span class="ib">${face(e.kind,OC[e.owner],32)}<span><b style="color:${OC[e.owner]}">${esc(nm(e.kind))}</b><br><span class="dim">${e.loc!==g.loc?`<b class="amb">Tir aveugle · ${sid(e.loc)}</b> · `:""}${esc(G.names[e.owner])}${e.items.length?" · "+e.items.map(i => `<span title="${esc(itemTip(i))}">${esc(i)}</span>`).join(", "):""}</span></span></span></td>
+    h += `<tr style="${sel?"background:#2b2416":""}"><td><span class="ib">${face(e.kind,OC[e.owner],32)}<span><b style="color:${OC[e.owner]}">${esc(nm(e.kind))}</b> ${galonTag(e)}<br><span class="dim">${e.loc!==g.loc?`<b class="amb">Tir aveugle · ${sid(e.loc)}</b> · `:""}${esc(G.names[e.owner])}${e.items.length?" · "+e.items.map(i => `<span title="${esc(itemTip(i))}">${esc(i)}</span>`).join(", "):""}</span></span></span></td>
       <td class="${e.force<=3?"red":""}">${e.force}</td><td>${atk(G,e)+e.force}</td><td>${stat(G,e,"def")}</td><td>${stat(G,e,"stl")}</td><td>${stat(G,e,"det")}</td>
       <td class="mono">${dice} dés → <b class="${dm>=e.force?"ph":""}">~${fmt(dm)}</b> dégâts<br><span class="dim">riposte : ${back} dés → <span class="${bk>=g.force?"red":""}">~${fmt(bk)}</span></span></td>
       <td><button class="danger ${sel?"on":""}" onclick="setOrder(${g.id},['attack',${e.id}])">${sel?"✔ ":""}Attaquer</button></td></tr>`;

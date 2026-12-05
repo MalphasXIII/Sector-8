@@ -345,6 +345,18 @@ table th,table td{border-color:rgba(150,185,195,.1)}
 .gcard,.qc,.ord,.cb,.dpanel{border-width:1px;border-color:rgba(150,185,195,.14)}
 .advline{padding:3px 0;font-size:14px;border-bottom:1px solid rgba(150,185,195,.1)}.advline.ph{color:var(--ph)}.advline.amb{color:var(--amb)}.advline.red{color:var(--red)}.advline.dim{color:var(--dim)}
 .advline .lnk{min-height:0;padding:0 7px;font-size:12px;margin-left:6px}.advans{margin-top:8px;padding:6px 10px;border:1px solid rgba(150,185,195,.14);background:rgba(255,255,255,.02)}.advans h3{margin:6px 0 4px}.advans .ord{margin:5px 0}
+
+.galon{color:#e2a24a;font-size:10px;letter-spacing:-.12em;margin-left:3px;white-space:nowrap}
+.ecg{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;margin:6px 0}
+.ecp h3{margin:2px 0 4px}
+.ecl{display:flex;flex-direction:column;gap:2px;font-size:12px;min-width:0;flex:1}
+.ecl>div{display:grid;grid-template-columns:12px 1fr auto 38px;gap:6px;align-items:center}
+.ecl i{width:10px;height:10px;display:inline-block}
+.ecl em{font-style:normal;color:var(--dim);text-align:right}
+.ecl .bar{display:block;height:8px;background:#1c1b18}.ecl .bar i{height:8px;width:0;display:block}
+.ecdot{width:9px;height:9px;display:inline-block;margin-right:6px}
+.ek{border:1px solid var(--line);padding:4px 8px;min-width:120px;background:rgba(255,255,255,.02)}.ek span{display:block;font-size:11px}.ek b{font-size:16px}
+tr.tot td{border-top:1px solid var(--line);font-weight:600}
 </style>
 </head>
 <body>
@@ -504,6 +516,12 @@ function districtLayout(G, topo){
     seeds.reduce((best,seed,i) => topo.dist[c][seed] < topo.dist[c][seeds[best]] ? i : best, 0));
 }
 
+// grand livre : chaque mouvement d'argent est rangé par catégorie (entrées / sorties) pour la fenêtre Économie
+function led(G, p, cat, amt){
+  if (!amt || p == null || !G.n) return;
+  const L = (G.led = G.led || Array.from({length:G.n}, () => ({in:{}, out:{}}))); const side = amt > 0 ? "in" : "out", o = (L[p] = L[p] || {in:{}, out:{}})[side];
+  o[cat] = (o[cat]||0) + Math.abs(amt);
+}
 const slotsOf = kind => GANGS[kind].slots || 1;
 const hireRoom = (G,p,kind) => gangCount(G,p) + (kind ? slotsOf(kind) : 1) <= Math.min(G.P.max_gangs, G.sec.reduce((n,s)=>n+(s.owner===p?1:0),0));
 function hireCost(G,p,kind,loc){
@@ -591,7 +609,7 @@ function buyVeh(G, pi, kind, loc){
   if (!GANGS[kind] || !GANGS[kind].veh || !vehAvailable(G,pi).includes(kind) || G.sec[loc]?.owner !== pi) return false;
   const gh = hireCost(G,pi,kind,loc);
   if (G.cash[pi] < gh || !hireRoom(G,pi,kind) || countOwner(G,loc,pi) >= G.P.max_per_sector) return false;
-  G.cash[pi] -= gh; addGang(G, pi, kind, loc); vehBought(G,pi).push(kind);
+  G.cash[pi] -= gh; led(G,pi,"veh",-gh); addGang(G, pi, kind, loc); vehBought(G,pi).push(kind);
   ev(G,"hire",`${pname(G,pi)} achète la machine ${kind} en ${sid(loc)} (−${gh})`, loc, [pi]);
   return true;
 }
@@ -634,8 +652,11 @@ function aura(G, g, k){
   }
   return v + jam + eye - 2*nsap - 2*nsab;
 }
+// galons : 1, 2, 5, 10 et 20 victimes donnent les galons 1 à 5 ; chaque galon vaut +1 en Combat (vétéran)
+const GALON_AT = [1, 2, 5, 10, 20];
+const galon = g => GALON_AT.filter(n => (g.kills||0) >= n).length;
 function stat(G, g, k){
-  let v = (GANGS[g.kind][k]||0) + lvlBonus(g,k);
+  let v = (GANGS[g.kind][k]||0) + lvlBonus(g,k) + (k === "com" ? galon(g) : 0);
   for (const it of g.items) v += ITEMS[it][k]||0;
   const s = G.sec[g.loc];
   if (s.owner === g.owner) v += siteSum(G, s, k);
@@ -643,7 +664,7 @@ function stat(G, g, k){
 }
 // meilleure option d'attaque : mains nues, arme de mêlée ou arme à distance (les bonus de Combat d'une arme inutilisée ne comptent pas)
 function atkInfo(G, g){
-  if (GANGS[g.kind].veh){ const v = GANGS[g.kind].atk + 2*((g.lvl||1)-1); return {val: v, w: null, sk: v, com: 0, lab: "Armement embarqué"}; }
+  if (GANGS[g.kind].veh){ const v = GANGS[g.kind].atk + 2*((g.lvl||1)-1) + galon(g); return {val: v, w: null, sk: v, com: 0, lab: "Armement embarqué"}; }
   const com = stat(G,g,"com"), mel = g.items.find(it => ITEMS[it].typ <= 1), ran = g.items.find(it => ITEMS[it].typ === 2);
   const cm = mel ? ITEMS[mel].com||0 : 0, cr = ran ? ITEMS[ran].com||0 : 0;
   const un = Math.max(stat(G,g,"str")+stat(G,g,"fig"), stat(G,g,"mar"));
@@ -823,19 +844,19 @@ function step(G, human, AI){
       if (GANGS[kind].veh) continue;
       const gh = hireCost(G,pi,kind,loc);
       if (G.cash[pi] >= gh && hireRoom(G,pi,kind) && G.sec[loc].owner === pi && countOwner(G,loc,pi) < P.max_per_sector){
-        G.cash[pi] -= gh; addGang(G, pi, kind, loc); G.queue[pi][slot] = drawGang(G,pi);
+        G.cash[pi] -= gh; led(G,pi,"hire",-gh); addGang(G, pi, kind, loc); G.queue[pi][slot] = drawGang(G,pi);
         ev(G,"hire",`${pname(G,pi)} recrute ${kind} en ${sid(loc)} (−${gh})`, loc, [pi]);
       }
     } else if (Number.isInteger(od.dismiss) && od.dismiss >= 0 && od.dismiss < G.queue[pi].length) G.queue[pi][od.dismiss] = drawGang(G,pi);
     if (Array.isArray(od.buyVeh)) buyVeh(G, pi, od.buyVeh[0], od.buyVeh[1]);
   }
   // entretien
-  for (const g of gl(G)){ const u = GANGS[g.kind].upk; G.cash[g.owner] -= u > 0 ? u*P.upkeep_mult : u; }
+  for (const g of gl(G)){ const u = GANGS[g.kind].upk, c = u > 0 ? u*P.upkeep_mult : u; G.cash[g.owner] -= c; led(G,g.owner,g.kind && GANGS[g.kind].veh ? "upkeep_veh" : "upkeep",-c); }
   for (const g of gl(G)) g.hide = false;
   for (const s of G.sec) s.snitch = 0;
   const gl0 = gl(G).filter(g => !g.isNew);
   for (const g of gl0) g.order = cleanOrder(G, orders[g.owner] && orders[g.owner].gangs && orders[g.owner].gangs[g.id]);
-  for (const p in orders){ for (const loc of (orders[p].bribe||[])){ const s = G.sec[loc]; if (s?.owner === +p && G.cash[+p] >= bribeCost(G,s)){ const bc = bribeCost(G,s); G.cash[+p] -= bc; s.bribe += P.bribe_bonus; ev(G,"bribe",`${pname(G,+p)} arrose les flics en ${sid(loc)} (−${bc}, +${P.bribe_bonus} tolérance)`, loc, [+p]); } } }
+  for (const p in orders){ for (const loc of (orders[p].bribe||[])){ const s = G.sec[loc]; if (s?.owner === +p && G.cash[+p] >= bribeCost(G,s)){ const bc = bribeCost(G,s); G.cash[+p] -= bc; led(G,+p,"bribe",-bc); s.bribe += P.bribe_bonus; ev(G,"bribe",`${pname(G,+p)} arrose les flics en ${sid(loc)} (−${bc}, +${P.bribe_bonus} tolérance)`, loc, [+p]); } } }
   let og = gl0.filter(g => g.id in G.gangs && g.order);
   shuffle(G, og);
   if (G.dip) dipStepBegin(G, og, orders);
@@ -847,7 +868,7 @@ function step(G, human, AI){
       const cost = itemCost(G,g,it);
       if (G.cash[g.owner] >= cost){
         const keep = g.items.filter(x => slotOf(x) !== slotOf(it));
-        { G.cash[g.owner] -= cost; g.items = keep.concat([it]); ev(G,"equip",`${g.kind} (${pname(G,g.owner)}) équipé : ${it} (−${cost})`, g.loc, [g.owner]); }
+        { G.cash[g.owner] -= cost; led(G,g.owner,"equip",-cost); g.items = keep.concat([it]); ev(G,"equip",`${g.kind} (${pname(G,g.owner)}) équipé : ${it} (−${cost})`, g.loc, [g.owner]); }
       }
     }
   }
@@ -905,9 +926,15 @@ function step(G, human, AI){
   for (const rec of crec){ const T = G.gangs[rec.tgt]; rec.tf1 = T ? Math.max(0, T.force) : 0; }
   for (const gid of Object.keys(G.gangs).filter(i => G.gangs[i].force <= 0 || wound[i])){
     const g = G.gangs[gid];
-    if (gid in hitter && P.loot_frac > 0){ const l = Math.floor(GANGS[g.kind].hir*P.loot_frac); G.cash[hitter[gid]] += l; }
+    if (gid in hitter && P.loot_frac > 0){ const l = Math.floor(GANGS[g.kind].hir*P.loot_frac); G.cash[hitter[gid]] += l; led(G,hitter[gid],"loot",l); }
     for (const rec of crec) if (rec.tgt === +gid) rec.killed = true;
     for (const [tid,d,aid] of pend) if (tid === +gid && d > 0) giveXp(G, G.gangs[aid], 2);
+    {   // le tueur est le gang qui a infligé le plus de dégâts à la victime : il gagne une victime, et peut-être un galon
+      const dd = {}; for (const [tid,d,aid] of pend) if (tid === +gid && d > 0) dd[aid] = (dd[aid]||0) + d;
+      const top = Object.keys(dd).sort((x,y) => dd[y] - dd[x])[0], K = top != null ? G.gangs[top] : null;
+      if (K){ const b = galon(K); K.kills = (K.kills||0) + 1; G.killsBy = G.killsBy || {}; G.killsBy[K.owner] = (G.killsBy[K.owner]||0) + 1;
+        if (galon(K) > b) ev(G,"level",`${K.kind} (${pname(G,K.owner)}) gagne son galon ${galon(K)} : vétéran, +1 Combat`, K.loc, [K.owner]); }
+    }
     G.stat.kills++; killGang(G, +gid, "au combat", hitters[gid] ? [...hitters[gid]] : []);
   }
   // déplacements des survivants
@@ -977,15 +1004,15 @@ function step(G, human, AI){
       if (c > 0) giveXp(G, cg, 1);
       const k = s.owner === o ? 1 : 0.5;
       const cash = Math.floor(c * P.class_mult[s.cls] * k * P.chaos_cash_mult);
-      G.cash[o] += cash; G.stat.chaos_cash += cash;
+      G.cash[o] += cash; led(G,o,"chaos",cash); G.stat.chaos_cash += cash;
       if (o === G.human) ev(G,"chaos",`Chaos en ${sid(+loc)} : +${cash} (${tot}/${tol(G,s)} de tolérance)`, +loc, [o]);
     }
   }
   for (const s of G.sec) if (s.snitch && s.cops===0 && s.owner!==null && tol(G,s) <= 0) crackdown(G, s);
   for (const s of G.sec){ if (s.cops > 0){ policeHit(G,s); s.cops--; } if (s.bribe > 0) s.bribe = Math.max(0, s.bribe - Math.max(1, Math.round(s.bribe*(G.P.bribe_decay ?? 0.12)))); }
   // revenus
-  for (const s of G.sec) if (s.owner !== null) G.cash[s.owner] += sectorIncome(G,s,s.owner);
-  if (G.hasPow) for (const g of gl(G)) if (GANGS[g.kind].pow === "rack" && G.sec[g.loc].owner === g.owner) G.cash[g.owner] += 2;
+  for (const s of G.sec) if (s.owner !== null){ const inc = sectorIncome(G,s,s.owner); G.cash[s.owner] += inc; led(G,s.owner,"sectors",inc); }
+  if (G.hasPow) for (const g of gl(G)) if (GANGS[g.kind].pow === "rack" && G.sec[g.loc].owner === g.owner){ G.cash[g.owner] += 2; led(G,g.owner,"rack",2); }
   for (const s of G.sec) if (s.owner !== null) s.held = (s.held||0) + 1;
   levelUps(G);
   for (const g of gl(G)) g.isNew = false;
@@ -1006,6 +1033,8 @@ function step(G, human, AI){
     ev(G,"elim",`${pname(G,p)} EST ÉLIMINÉ`, G.hq[p], [p]);
   }
   if (G.dip) dipEnd(G);
+  // clôture du grand livre du tour (les actions immédiates de la phase de commandement y sont déjà)
+  { const L = G.led || Array.from({length:G.n}, () => ({in:{}, out:{}})); (G.ledHist = G.ledHist || []).push({t:G.turn, p:L.map(x => ({in:x.in||{}, out:x.out||{}}))}); if (G.ledHist.length > 150) G.ledHist.shift(); G.led = Array.from({length:G.n}, () => ({in:{}, out:{}})); }
   G.hist.push({t:G.turn, sec:Array.from({length:n},(_,p)=>sectorCount(G,p)), cash:G.cash.slice(), gangs:Array.from({length:n},(_,p)=>gangCount(G,p))});
   G.evHist.push(...G.events);
   checkVictory(G);
@@ -1056,14 +1085,14 @@ function checkVictory(G){
 const sellValue = it => Math.floor(ITEMS[it].cos / 2);
 function actSell(G, p, gid, it){
   const g = G.gangs[gid]; if (!g || g.owner!==p || !g.items.includes(it)) return false;
-  g.items = g.items.filter(x => x!==it); G.cash[p] += sellValue(it); return true;
+  g.items = g.items.filter(x => x!==it); G.cash[p] += sellValue(it); led(G,p,"sell",sellValue(it)); return true;
 }
 function actGive(G, p, from, to, it){
   const a = G.gangs[from], b = G.gangs[to];
   if (!a||!b||a.owner!==p||b.owner!==p||a.loc!==b.loc||!a.items.includes(it)||!canUse(b,it)) return false;
   const keep = b.items.filter(x => slotOf(x) !== slotOf(it));
   const lost = b.items.find(x => slotOf(x) === slotOf(it));   // l'objet remplacé est revendu, pas détruit en silence
-  if (lost) G.cash[p] += sellValue(lost);
+  if (lost){ G.cash[p] += sellValue(lost); led(G,p,"sell",sellValue(lost)); }
   a.items = a.items.filter(x => x!==it); b.items = keep.concat([it]); return true;
 }
 function actEquip(G, p, gid, it){
@@ -1075,7 +1104,7 @@ function actEquip(G, p, gid, it){
   const cost = itemCost(G,g,it);
   if (G.cash[p] < cost) return "Pas assez de cash.";
   const keep = g.items.filter(x => slotOf(x) !== slotOf(it));
-  G.cash[p] -= cost; g.items = keep.concat([it]); return null;
+  G.cash[p] -= cost; led(G,p,"equip",-cost); g.items = keep.concat([it]); return null;
 }
 function actTerminate(G, p, gid){
   const g = G.gangs[gid]; if (!g || g.owner!==p || g.kind==="HOLLOW HANDS") return false;
@@ -1154,7 +1183,7 @@ function contractSign(G, p, agentGid, tgtGid, prep){
   if (!a || !t || a.owner !== p || t.owner === p || !G.alive[t.owner] || GANGS[t.kind].veh) return {ok:false, msg:"Contrat impossible."};
   if (a.isNew || a.contract || a.away || stat(G,a,"stl") < G.P.op_min_stl) return {ok:false, msg:"Agent indisponible ou trop peu furtif."};
   const q = contractQuote(G,a,tgtGid,prep); if (G.cash[p] < q.cost) return {ok:false, msg:"Fonds insuffisants."};
-  G.cash[p] -= q.cost; a.contract = {tgt:tgtGid, victim:t.owner, due:G.turn+q.prep, prob:q.prob, cost:q.cost}; a.away = true; a.order = null;
+  G.cash[p] -= q.cost; led(G,p,"contract",-q.cost); a.contract = {tgt:tgtGid, victim:t.owner, due:G.turn+q.prep, prob:q.prob, cost:q.cost}; a.away = true; a.order = null;
   ev(G,"dip",`Contrat Flatline signé contre ${t.kind} (${pname(G,t.owner)}) : ${q.prep} tours, ${Math.round(q.prob*100)} %`,null,[p]);
   return {ok:true, msg:`Contrat signé : ${q.prep} tours, ${Math.round(q.prob*100)} % de réussite, ¤${q.cost}.`, q};
 }
@@ -1271,12 +1300,12 @@ function execOffer(G, o){
       if (d.rel[a][b] === "war") setRel(G,a,b,"peace");
       d.tribs.push({from:pay, to:rec, amt:o.amt, until:G.turn+o.turns}); break; }
     case "sell": case "buy": { const seller = o.kind === "sell" ? a : b, buyer = o.kind === "sell" ? b : a, s = G.sec[o.loc];
-      G.cash[buyer] -= o.price; G.cash[seller] += o.price; setOwner(G, s, buyer);
+      G.cash[buyer] -= o.price; G.cash[seller] += o.price; led(G,buyer,"deal",-o.price); led(G,seller,"deal",o.price); setOwner(G, s, buyer);
       d.sold.push({loc:o.loc, seller, buyer, until:G.turn+G.P.sale_memory}); addCompat(G,seller,buyer,0.5); addCompat(G,buyer,seller,0.5); break; }
     case "joint": declareWar(G, b, o.tgt, "à la demande de "+pname(G,a)); break;
     case "integrate": absorb(G, a, b); break;
-    case "ransom": G.cash[b] -= o.price; G.cash[a] += o.price; dossierDrop(G, a, o.did); addCompat(G,b,a,-1); break;
-    case "dsell": { G.cash[b] -= o.price; G.cash[a] += o.price; const e = d.dossiers[a].find(x => x.did === o.did);
+    case "ransom": G.cash[b] -= o.price; G.cash[a] += o.price; led(G,b,"deal",-o.price); led(G,a,"deal",o.price); dossierDrop(G, a, o.did); addCompat(G,b,a,-1); break;
+    case "dsell": { G.cash[b] -= o.price; G.cash[a] += o.price; led(G,b,"deal",-o.price); led(G,a,"deal",o.price); const e = d.dossiers[a].find(x => x.did === o.did);
       if (e) d.dossiers[b].push({did: ++d.nd, fid: e.fid, level: e.level, t: G.turn, src: "achat"}); dossierDrop(G, a, o.did); addCompat(G,b,a,0.5);
       const f = d.facts.find(x => x.id === o.fid); if (f && f.victim === b && e && e.level >= 1) cbSet(G,b,f.author); break; }
   }
@@ -1287,7 +1316,7 @@ function absorb(G, m, v){
   for (const s of G.sec) if (s.owner === v) setOwner(G, s, m);
   const room = Math.max(0, G.P.max_gangs - gangCount(G,m));
   gl(G).filter(g => g.owner === v).forEach((g,i) => { if (i < room) g.owner = m; else delete G.gangs[g.id]; });
-  G.cash[m] += Math.max(0, G.cash[v]); G.cash[v] = 0; G.alive[v] = false; d.master[v] = null;
+  led(G,m,"absorb",Math.max(0, G.cash[v])); G.cash[m] += Math.max(0, G.cash[v]); G.cash[v] = 0; G.alive[v] = false; d.master[v] = null;
   dipLog(G, `${pname(G,v)} est absorbé par ${pname(G,m)}`, [m,v]);
 }
 // une proposition venue de l'extérieur (interface, script) doit être bien formée : types, bornes, propriété du secteur, fonds
@@ -1425,13 +1454,13 @@ function opResolve(G, g, o, orders){
   const P = G.P, p = g.owner, d = G.dip, t = opTarget(G,g,o), kind = o[1], K = OP_KINDS[kind];
   if (!t) return;
   const pre = d.pre[g.id];
-  if (p === G.human){ if ((orders[p]?.opAbort||[]).includes(g.id)){ G.cash[p] -= Math.round(P.op_cost[kind]*P.op_abort); g.opT = G.turn; ev(G,"dip",`${g.kind} annule ${K.name.toLowerCase()} en ${sid(t.loc)}`,t.loc,[p]); return; } }
+  if (p === G.human){ if ((orders[p]?.opAbort||[]).includes(g.id)){ G.cash[p] -= Math.round(P.op_cost[kind]*P.op_abort); led(G,p,"ops",-Math.round(P.op_cost[kind]*P.op_abort)); g.opT = G.turn; ev(G,"dip",`${g.kind} annule ${K.name.toLowerCase()} en ${sid(t.loc)}`,t.loc,[p]); return; } }
   const od = opOdds(G,g,kind,t.loc,t.victim);
   const base = pre && pre.turn === G.turn ? pre.u : G.r();
   if (p !== G.human && typeof DIPAI !== "undefined" && !DIPAI.confirm(G,p,g,kind,t,od,pre && pre.turn === G.turn ? pre.flagged : (base < (1-od.s*od.h)+0.05))){
-    G.cash[p] -= Math.round(P.op_cost[kind]*P.op_abort); g.opT = G.turn; return;
+    G.cash[p] -= Math.round(P.op_cost[kind]*P.op_abort); led(G,p,"ops",-Math.round(P.op_cost[kind]*P.op_abort)); g.opT = G.turn; return;
   }
-  G.cash[p] -= P.op_cost[kind]; g.opT = G.turn; if (K.once) g.spent = true; d.stat.ops++;
+  G.cash[p] -= P.op_cost[kind]; led(G,p,"ops",-P.op_cost[kind]); g.opT = G.turn; if (K.once) g.spent = true; d.stat.ops++;
   const v = clampN(base + (G.r()-0.5)*0.4, 0, 0.9999);
   const where = sid(t.loc), me = pname(G,p), vic = pname(G,t.victim);
   let res;
@@ -1533,10 +1562,10 @@ function dipEnd(G){
   // taxe de protections et franchise
   for (const t of d.tribs.slice()){
     if (!G.alive[t.from] || !G.alive[t.to] || t.until < G.turn){ d.tribs.splice(d.tribs.indexOf(t),1); continue; }
-    if (G.cash[t.from] >= t.amt){ G.cash[t.from] -= t.amt; G.cash[t.to] += t.amt; }
+    if (G.cash[t.from] >= t.amt){ G.cash[t.from] -= t.amt; G.cash[t.to] += t.amt; led(G,t.from,"tribute",-t.amt); led(G,t.to,"tribute",t.amt); }
     else { d.tribs.splice(d.tribs.indexOf(t),1); repAdd(G,t.from,-1); cbSet(G,t.to,t.from); addCompat(G,t.to,t.from,-3); dipLog(G,`${pname(G,t.from)} ne paie plus son taxe de protection à ${pname(G,t.to)}`,[t.from,t.to]); }
   }
-  for (const v of A){ const m = d.master[v]; if (m != null && G.alive[m]){ const pay = Math.floor(incomeOf(G,v)*P.franchisé_pct); if (pay > 0 && G.cash[v] >= pay){ G.cash[v] -= pay; G.cash[m] += pay; } } else if (m != null) d.master[v] = null; }
+  for (const v of A){ const m = d.master[v]; if (m != null && G.alive[m]){ const pay = Math.floor(incomeOf(G,v)*P.franchisé_pct); if (pay > 0 && G.cash[v] >= pay){ G.cash[v] -= pay; G.cash[m] += pay; led(G,v,"franchise",-pay); led(G,m,"franchise",pay); } } else if (m != null) d.master[v] = null; }
   for (const a of A) for (const b of A) if (d.rel[a][b] === "vassal" && d.master[a] !== b && d.master[b] !== a) d.rel[a][b] = "peace";
   // compatibilité
   for (const a of A) for (const b of A){
@@ -2584,7 +2613,7 @@ function topHTML(){
   const mode = MODES[G.mode];
   const left = G.free ? "partie libre" : mode.timed ? `${Math.max(0,G.P.turns-G.turn)} tours restants` : `limite ${G.P.cap||150}`;
   return `<div id="top"><div class="info"><span class="hb"><button onclick="toggleFS()" title="${esc(TIP.fs)}">${ic("icon_hud_fullscreen",20)||ic("action_fullscreen",14)||"⛶"}</button><button onclick="exportSave()" title="Exporter la partie en cours (fichier JSON)">${ic("icon_hud_export",20)||"⭳"}</button></span><span class="dim">${mode.name.toUpperCase()} · TOUR ${G.turn+1} · ${left}</span>
-   <span class="cashl"><big class="ib">${ic("res_cash",18)||"¤"} ${fmt(G.cash[me()])}</big> <span class="${net>=0?"ph":"red"}">${net>=0?"+":""}${fmt(net)}/t</span></span>
+   <span class="hb"><button onclick="UI.ecoOpen=true;render()" title="Économie : toutes les sources de revenus et de dépenses, graphiques et camemberts">¤ Économie</button><button onclick="UI.sqOpen=true;render()" title="Squads : tous les squads, leur matériel, leurs stats et le classement par létalité">Squads</button></span><span class="cashl"><big class="ib">${ic("res_cash",18)||"¤"} ${fmt(G.cash[me()])}</big> <span class="${net>=0?"ph":"red"}">${net>=0?"+":""}${fmt(net)}/t</span></span>
    <span class="dim">revenus ${fmt(f.inc)} − entretien ${fmt(f.upk)}${f.hire+f.eq+f.br?` · engagé −${f.hire+f.eq+f.br}`:""}</span>
    ${UI.note?`<span class="amb note">${esc(UI.note)}</span>`:""}</div>${leftColHTML(chips)}${tipHTML()}</div>`;
 }
@@ -2763,7 +2792,7 @@ function gangCard(g, mineFlag){
   const eq = g.items.map(i => `<span class="tag ib" title="${esc(itemTip(i))}">${itemIc(i,16)}${esc(i)}</span>`).join("");
   const o = UI.pend.gangs[g.id];
   return `<div class="gcard ${UI.gpop===g.id?"sel":""} ${mineFlag?"":"en"}" onclick="openGang(${g.id})">${face(g.kind,col,56)}
-   <div><div class="row" style="justify-content:space-between"><b style="color:${col};letter-spacing:.04em">${nm(g.kind)} <span class="dim" style="font-weight:400" title="Niveau d'expérience">N${g.lvl||1}</span>${powTag(g.kind)}${vehTag(g.kind)}</b><span class="mono"><b class="gold">Atq ${atk(G,g)+g.force}</b> <span class="dim">· Déf ${stat(G,g,"def")} · Force ${g.force}/10 · ent. ${k.upk}</span></span></div>
+   <div><div class="row" style="justify-content:space-between"><b style="color:${col};letter-spacing:.04em">${nm(g.kind)} ${galonTag(g)} <span class="dim" style="font-weight:400" title="Niveau d'expérience">N${g.lvl||1}</span>${powTag(g.kind)}${vehTag(g.kind)}</b><span class="mono"><b class="gold">Atq ${atk(G,g)+g.force}</b> <span class="dim">· Déf ${stat(G,g,"def")} · Force ${g.force}/10 · ent. ${k.upk}</span></span></div>
    <div class="bar ${g.force<=3?"low":""}"><i style="width:${fl}%"></i></div>
    ${statGrid(totVals(g), atk(G,g)+g.force)}
    <div>${eq}${g.isNew?'<span class="tag amb ib">nouveau : inactif ce tour</span>':""}${g.hide?'<span class="tag ib">caché</span>':""}</div>
@@ -2813,7 +2842,7 @@ function enemiesBlock(g){
     const dice = strike(G,g,e).nn, back = strike(G,e,g).nn;
     const dm = dice/3, bk = back/3, sel = o && o[0]==="attack" && o[1]===e.id;
     const retal = e.hide ? "" : "";
-    h += `<tr style="${sel?"background:#2b2416":""}"><td><span class="ib">${face(e.kind,OC[e.owner],32)}<span><b style="color:${OC[e.owner]}">${esc(nm(e.kind))}</b><br><span class="dim">${e.loc!==g.loc?`<b class="amb">Tir aveugle · ${sid(e.loc)}</b> · `:""}${esc(G.names[e.owner])}${e.items.length?" · "+e.items.map(i => `<span title="${esc(itemTip(i))}">${esc(i)}</span>`).join(", "):""}</span></span></span></td>
+    h += `<tr style="${sel?"background:#2b2416":""}"><td><span class="ib">${face(e.kind,OC[e.owner],32)}<span><b style="color:${OC[e.owner]}">${esc(nm(e.kind))}</b> ${galonTag(e)}<br><span class="dim">${e.loc!==g.loc?`<b class="amb">Tir aveugle · ${sid(e.loc)}</b> · `:""}${esc(G.names[e.owner])}${e.items.length?" · "+e.items.map(i => `<span title="${esc(itemTip(i))}">${esc(i)}</span>`).join(", "):""}</span></span></span></td>
       <td class="${e.force<=3?"red":""}">${e.force}</td><td>${atk(G,e)+e.force}</td><td>${stat(G,e,"def")}</td><td>${stat(G,e,"stl")}</td><td>${stat(G,e,"det")}</td>
       <td class="mono">${dice} dés → <b class="${dm>=e.force?"ph":""}">~${fmt(dm)}</b> dégâts<br><span class="dim">riposte : ${back} dés → <span class="${bk>=g.force?"red":""}">~${fmt(bk)}</span></span></td>
       <td><button class="danger ${sel?"on":""}" onclick="setOrder(${g.id},['attack',${e.id}])">${sel?"✔ ":""}Attaquer</button></td></tr>`;
@@ -3262,6 +3291,105 @@ function vehHTML(){
    <div class="row" style="margin-bottom:8px;gap:8px">Livraison dans <select onchange="UI.vehLoc=+this.value;if(UI.pend.buyVeh)UI.pend.buyVeh[1]=+this.value;render()">${mine.map(s => `<option value="${s.loc}" ${s.loc===loc?"selected":""}>${sid(s.loc)}</option>`).join("")}</select><span class="dim">Cash ¤${fmt(G.cash[p])} · emplacements ${gangCount(G,p)}/${Math.min(G.P.max_gangs, mine.length)}</span></div>
    ${rows}<p class="amb">${esc(UI.note||"")}</p></div></div>`;
 }
+// Fenêtre Économie : grand livre par catégorie, graphiques et camemberts
+const ECO_IN = {sectors:["Revenus des secteurs","#e3b04b"], chaos:["Chaos (racket)","#d8604c"], loot:["Butin de combat","#c9606b"], sell:["Revente d'équipement","#93b886"], tribute:["Tributs reçus","#78a6c9"], deal:["Ventes et rançons","#a58fc8"], franchise:["Franchises reçues","#72bdcf"], absorb:["Héritage d'un vassal","#d28d5a"], rack:["Racket des gangs spéciaux","#b99a52"]};
+const ECO_OUT = {upkeep:["Entretien des gangs","#d8604c"], upkeep_veh:["Entretien des machines","#d28d5a"], hire:["Recrutement","#e3b04b"], veh:["Achat de machines","#c9606b"], equip:["Équipement","#78a6c9"], bribe:["Pots-de-vin","#93b886"], ops:["Opérations","#a58fc8"], contract:["Contrats Flatline","#72bdcf"], tribute:["Tributs versés","#b99a52"], deal:["Achats et rançons","#8d8a7c"], franchise:["Franchises versées","#c78fb0"]};
+const ECO_X = ["#e3b04b","#78a6c9","#c9606b","#93b886","#a58fc8","#d28d5a","#72bdcf","#b99a52","#c78fb0","#8d8a7c"];
+function ecoLast(p){ const L = G.ledHist || []; return L.length ? L[L.length-1].p[p] : {in:{}, out:{}}; }
+function ecoSum(o){ return Object.values(o||{}).reduce((a,b) => a+b, 0); }
+function ecoAvg(p, side, n){ const L = (G.ledHist || []).slice(-n); if (!L.length) return {}; const r = {}; for (const e of L) for (const k in e.p[p][side]) r[k] = (r[k]||0) + e.p[p][side][k]/L.length; return r; }
+function ecoTot(p, side){ const r = {}; for (const e of (G.ledHist || [])) for (const k in e.p[p][side]) r[k] = (r[k]||0) + e.p[p][side][k]; return r; }
+function pieSVG(items, sz){   // items : [{label, v, c}] ; anneau avec total au centre
+  const T = items.reduce((a,x) => a + x.v, 0), r = sz/2, ri = r*0.58;
+  if (!T) return `<svg viewBox="0 0 ${sz} ${sz}" width="${sz}" height="${sz}"><circle cx="${r}" cy="${r}" r="${(r+ri)/2}" fill="none" stroke="#2c2a26" stroke-width="${r-ri}"/><text x="${r}" y="${r+4}" text-anchor="middle" fill="#7d786d" font-size="12">aucune donnée</text></svg>`;
+  let a0 = -Math.PI/2, out = "";
+  for (const it of items){
+    const da = it.v/T*Math.PI*2, a1 = a0 + da, big = da > Math.PI ? 1 : 0;
+    const P = (R,a) => `${(r + R*Math.cos(a)).toFixed(2)} ${(r + R*Math.sin(a)).toFixed(2)}`;
+    out += items.length === 1 ? `<circle cx="${r}" cy="${r}" r="${(r+ri)/2}" fill="none" stroke="${it.c}" stroke-width="${r-ri}"><title>${esc(it.label)} : ¤${fmt(it.v)}</title></circle>`
+      : `<path d="M ${P(r,a0)} A ${r} ${r} 0 ${big} 1 ${P(r,a1)} L ${P(ri,a1)} A ${ri} ${ri} 0 ${big} 0 ${P(ri,a0)} Z" fill="${it.c}" stroke="#0c0c0b" stroke-width="1.5"><title>${esc(it.label)} : ¤${fmt(it.v)} (${Math.round(it.v/T*100)} %)</title></path>`;
+    a0 = a1;
+  }
+  return `<svg viewBox="0 0 ${sz} ${sz}" width="${sz}" height="${sz}" role="img">${out}<text x="${r}" y="${r-2}" text-anchor="middle" fill="#efe7d6" font-size="${sz/6.5}" font-family="IBM Plex Mono">${fmt(T)}</text><text x="${r}" y="${r+sz/10}" text-anchor="middle" fill="#7d786d" font-size="${sz/16}">total ¤</text></svg>`;
+}
+function pieBlock(title, items, note){
+  items = items.filter(x => x.v > 0).sort((a,b) => b.v - a.v); const T = items.reduce((a,x) => a + x.v, 0);
+  return `<div class="ecp"><h3>${esc(title)}</h3><div class="row" style="gap:12px;align-items:center">${pieSVG(items, 150)}<div class="ecl">${items.map(x => `<div><i style="background:${x.c}"></i><span>${esc(x.label)}</span><b>${fmt(x.v)}</b><em>${Math.round(x.v/T*100)} %</em></div>`).join("") || '<span class="dim">Rien à afficher.</span>'}</div></div>${note?`<div class="dim" style="font-size:11px">${note}</div>`:""}</div>`;
+}
+function catItems(o, M){ return Object.keys(o).map(k => ({label:(M[k]||[k,"#888"])[0], v:o[k], c:(M[k]||[k,"#888"])[1]})); }
+function ecoStack(p){   // colonnes empilées : revenus (haut) et dépenses (bas) par tour + courbe de net
+  const L = (G.ledHist || []).slice(-30); if (L.length < 2) return '<div class="dim">Le graphique apparaît après deux tours.</div>';
+  const W = 640, H = 190, pl = 40, pr = 8, pt = 8, pb = 22, n = L.length, bw = (W-pl-pr)/n;
+  const inc = L.map(e => ecoSum(e.p[p].in)), exp = L.map(e => ecoSum(e.p[p].out)), mx = Math.max(10, ...inc, ...exp), y0 = pt + (H-pt-pb)/2, sc = (H-pt-pb)/2/mx;
+  let out = `<line x1="${pl}" y1="${y0}" x2="${W-pr}" y2="${y0}" stroke="#4a463d"/>`;
+  for (const f of [0.5,1]) out += `<text x="${pl-4}" y="${y0 - mx*f*sc + 3}" text-anchor="end" fill="#7d786d" font-size="10">${fmt(mx*f)}</text><text x="${pl-4}" y="${y0 + mx*f*sc + 3}" text-anchor="end" fill="#7d786d" font-size="10">−${fmt(mx*f)}</text><line x1="${pl}" x2="${W-pr}" y1="${y0 - mx*f*sc}" y2="${y0 - mx*f*sc}" stroke="#23211d"/><line x1="${pl}" x2="${W-pr}" y1="${y0 + mx*f*sc}" y2="${y0 + mx*f*sc}" stroke="#23211d"/>`;
+  L.forEach((e,i) => {
+    const x = pl + i*bw + bw*0.12, w = bw*0.76; let yi = y0, ye = y0;
+    for (const k of Object.keys(ECO_IN)){ const v = e.p[p].in[k]||0; if (!v) continue; yi -= v*sc; out += `<rect x="${x.toFixed(1)}" y="${yi.toFixed(1)}" width="${w.toFixed(1)}" height="${(v*sc).toFixed(1)}" fill="${ECO_IN[k][1]}"><title>Tour ${e.t} · ${esc(ECO_IN[k][0])} : +¤${fmt(v)}</title></rect>`; }
+    for (const k of Object.keys(ECO_OUT)){ const v = e.p[p].out[k]||0; if (!v) continue; out += `<rect x="${x.toFixed(1)}" y="${ye.toFixed(1)}" width="${w.toFixed(1)}" height="${(v*sc).toFixed(1)}" fill="${ECO_OUT[k][1]}" opacity=".78"><title>Tour ${e.t} · ${esc(ECO_OUT[k][0])} : −¤${fmt(v)}</title></rect>`; ye += v*sc; }
+    if (i % Math.ceil(n/10) === 0) out += `<text x="${(x+w/2).toFixed(1)}" y="${H-6}" text-anchor="middle" fill="#7d786d" font-size="10">${e.t}</text>`;
+  });
+  const net = L.map((e,i) => `${(pl + i*bw + bw/2).toFixed(1)},${(y0 - (inc[i]-exp[i])*sc).toFixed(1)}`).join(" ");
+  out += `<polyline points="${net}" fill="none" stroke="#efe7d6" stroke-width="1.6"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">${out}</svg><div class="dim" style="font-size:11px">Colonnes vers le haut : revenus par source · vers le bas : dépenses par poste · ligne : net par tour (30 derniers tours).</div>`;
+}
+function ecoCash(){   // trésorerie de tous les overlords
+  const H = G.hist || []; if (H.length < 2) return '<div class="dim">Le graphique apparaît après deux tours.</div>';
+  const W = 640, Hh = 170, pl = 40, pr = 8, pt = 8, pb = 20, mx = Math.max(10, ...H.map(x => Math.max(...x.cash))), n = H.length;
+  let out = [0,0.5,1].map(f => `<line x1="${pl}" x2="${W-pr}" y1="${pt + (1-f)*(Hh-pt-pb)}" y2="${pt + (1-f)*(Hh-pt-pb)}" stroke="#23211d"/><text x="${pl-4}" y="${pt + (1-f)*(Hh-pt-pb) + 3}" text-anchor="end" fill="#7d786d" font-size="10">${fmt(mx*f)}</text>`).join("");
+  for (let q = 0; q < G.n; q++){ const pts = H.map((x,i) => `${(pl + i/(n-1)*(W-pl-pr)).toFixed(1)},${(pt + (1 - Math.max(0,x.cash[q])/mx)*(Hh-pt-pb)).toFixed(1)}`).join(" "); out += `<polyline points="${pts}" fill="none" stroke="${OC[q]}" stroke-width="${q===me()?2.6:1.3}" opacity="${G.alive[q]?1:.35}"><title>${esc(G.names[q])}</title></polyline>`; }
+  return `<svg viewBox="0 0 ${W} ${Hh}" width="100%">${out}</svg><div class="row" style="gap:10px;flex-wrap:wrap;font-size:11px">${[...Array(G.n).keys()].map(q => `<span style="color:${OC[q]}">■ ${esc(G.names[q])} · ¤${fmt(Math.max(0,G.cash[q]))}</span>`).join("")}</div>`;
+}
+function ecoHTML(){
+  const p = me(), last = ecoLast(p), inL = ecoSum(last.in), outL = ecoSum(last.out), a10i = ecoSum(ecoAvg(p,"in",10)), a10o = ecoSum(ecoAvg(p,"out",10));
+  const f = cashForecast();
+  const secs = G.sec.filter(s => s.owner === p).map(s => ({label:sid(s.loc)+" · "+s.name, v:sectorIncome(G,s,p), c:""})).sort((a,b) => b.v - a.v);
+  const top = secs.slice(0,7).map((x,i) => Object.assign(x,{c:ECO_X[i]})); const rest = secs.slice(7).reduce((a,x) => a + x.v, 0); if (rest > 0) top.push({label:"Autres secteurs", v:rest, c:"#555"});
+  const ups = gl(G).filter(g => g.owner === p).map(g => ({label:nm(g.kind)+" ("+sid(g.loc)+")", v:Math.max(0, GANGS[g.kind].upk*G.P.upkeep_mult), c:""})).sort((a,b) => b.v - a.v);
+  const topU = ups.slice(0,7).map((x,i) => Object.assign(x,{c:ECO_X[i]})); const restU = ups.slice(7).reduce((a,x) => a + x.v, 0); if (restU > 0) topU.push({label:"Autres gangs", v:restU, c:"#555"});
+  const cats = (M, side) => { const t = ecoTot(p, side), l = last[side], a = ecoAvg(p, side, 10); return Object.keys(M).filter(k => t[k] || l[k]).map(k => `<tr><td><i class="ecdot" style="background:${M[k][1]}"></i>${esc(M[k][0])}</td><td>${fmt(l[k]||0)}</td><td>${fmt(a[k]||0)}</td><td>${fmt(t[k]||0)}</td></tr>`).join(""); };
+  const k = (l, v, c) => `<div class="ek"><span class="dim">${l}</span><b class="${c||""}">${v}</b></div>`;
+  return `<div class="modal" onclick="UI.ecoOpen=false;render()"><div onclick="event.stopPropagation()" style="max-width:1000px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Économie · ${esc(G.names[p])}</h2><button class="chev" onclick="UI.ecoOpen=false;render()" title="Fermer">${chevI(0)}</button></div>
+  <div class="row" style="gap:8px;margin:8px 0;flex-wrap:wrap">${k("Cash","¤"+fmt(G.cash[p]),"amb")}${k("Revenus prévus ce tour","¤"+fmt(f.inc),"ph")}${k("Entretien prévu","¤"+fmt(f.upk),"red")}${k("Net prévu",(f.inc-f.upk>=0?"+":"")+fmt(f.inc-f.upk),f.inc-f.upk>=0?"ph":"red")}${k("Dernier tour : entrées / sorties",`+${fmt(inL)} / −${fmt(outL)}`)}${k("Moyenne 10 tours (net)",(a10i-a10o>=0?"+":"")+fmt(a10i-a10o),a10i-a10o>=0?"ph":"red")}</div>
+  <h3>Revenus et dépenses par tour</h3>${ecoStack(p)}
+  <div class="ecg">${pieBlock("Revenus du dernier tour, par source", catItems(last.in, ECO_IN))}${pieBlock("Dépenses du dernier tour, par poste", catItems(last.out, ECO_OUT))}
+  ${pieBlock("Revenus prévus, par secteur", top, "Revenu net de chaque secteur contrôlé, avant chaos et butin.")}${pieBlock("Entretien prévu, par gang", topU, "Entretien effectif (coefficient "+G.P.upkeep_mult+").")}</div>
+  <h3>Détail par catégorie</h3><div class="ecg"><table><tr><th>Entrées</th><th>Dernier tour</th><th>Moy. 10 t.</th><th>Total partie</th></tr>${cats(ECO_IN,"in") || '<tr><td colspan="4" class="dim">Pas encore de tour joué.</td></tr>'}<tr class="tot"><td>Total</td><td>${fmt(inL)}</td><td>${fmt(a10i)}</td><td>${fmt(ecoSum(ecoTot(p,"in")))}</td></tr></table>
+  <table><tr><th>Sorties</th><th>Dernier tour</th><th>Moy. 10 t.</th><th>Total partie</th></tr>${cats(ECO_OUT,"out") || '<tr><td colspan="4" class="dim">Pas encore de tour joué.</td></tr>'}<tr class="tot"><td>Total</td><td>${fmt(outL)}</td><td>${fmt(a10o)}</td><td>${fmt(ecoSum(ecoTot(p,"out")))}</td></tr></table></div>
+  <h3>Trésorerie des overlords</h3>${ecoCash()}</div></div>`;
+}
+// Page Squads : tous les squads connus, leur matériel, leurs stats, et le classement par létalité
+const GALON_NAMES = ["Recrue","Galon 1","Galon 2","Galon 3","Galon 4","Galon 5"];
+function galonTag(g){
+  const r = galon(g), k = g.kills||0, nxt = GALON_AT.find(n => n > k);
+  const tip = `${GALON_NAMES[r]} · ${k} victime${k>1?"s":""}${r ? " · vétéran : +"+r+" en Combat" : ""}${nxt ? " · prochain galon à "+nxt+" victimes" : " · galon maximal"}`;
+  return r ? `<span class="galon" title="${esc(tip)}">${"▲".repeat(r)}</span>` : "";
+}
+function squadRow(g, mine){
+  const a = atkInfo(G,g), it = g.items;
+  const eq = GANGS[g.kind].veh ? '<span class="dim">machine</span>' : it.length ? it.map(i => `<span class="tag ib" title="${esc(itemTip(i))}">${itemIc(i,16)}${esc(i)}</span>`).join(" ") : '<span class="dim">—</span>';
+  return `<tr class="clk" onclick="${mine?`UI.sqOpen=false;UI.tab='sector';openGang(${g.id})`:""}"><td><span class="ib">${face(g.kind,OC[g.owner],30)}<span><b style="color:${OC[g.owner]}">${esc(nm(g.kind))}</b> ${galonTag(g)}<br><span class="dim">${esc(G.names[g.owner])} · ${sid(g.loc)} · N${g.lvl||1}</span></span></span></td>
+   <td class="${g.force<=3?"red":""}">${g.force}</td><td><b>${g.kills||0}</b></td><td>${a.val}</td><td>${stat(G,g,"def")}</td><td>${stat(G,g,"stl")}</td><td>${stat(G,g,"det")}</td><td>${moveRange(g)}</td><td>${eq}</td></tr>`;
+}
+function squadsHTML(){
+  const p = me(), tab = UI.sqTab || "mine";
+  const mineL = gl(G).filter(g => g.owner === p), seen = gl(G).filter(g => g.owner !== p && !g.away && visible(G,g,p));
+  const head = `<tr><th>Squad</th><th>F</th><th>Victimes</th><th>Atq</th><th>Déf</th><th>Fur</th><th>Dét</th><th>Mvt</th><th>Matériel</th></tr>`;
+  const sortK = (a,b) => (b.kills||0) - (a.kills||0) || galon(b) - galon(a) || (b.lvl||1) - (a.lvl||1) || b.force - a.force;
+  let body;
+  if (tab === "mine") body = `<table>${head}${mineL.slice().sort(sortK).map(g => squadRow(g,true)).join("") || '<tr><td colspan="9" class="dim">Aucun squad.</td></tr>'}</table>`;
+  else if (tab === "seen") body = `<div class="dim" style="margin-bottom:4px">Squads adverses que ta Détection repère en ce moment.</div><table>${head}${seen.sort(sortK).map(g => squadRow(g,false)).join("") || '<tr><td colspan="9" class="dim">Aucun adversaire repéré.</td></tr>'}</table>`;
+  else {
+    const all = mineL.concat(seen).filter(g => (g.kills||0) > 0).sort(sortK).slice(0,15);
+    const kb = G.killsBy || {}, mx = Math.max(1, ...[...Array(G.n).keys()].map(q => kb[q]||0));
+    body = `<h3>Squads les plus létaux</h3><table><tr><th>#</th><th>Squad</th><th>Victimes</th><th>Galon</th><th>Force</th></tr>${all.map((g,i) => `<tr><td>${i+1}</td><td><span class="ib">${face(g.kind,OC[g.owner],26)}<span><b style="color:${OC[g.owner]}">${esc(nm(g.kind))}</b><br><span class="dim">${esc(G.names[g.owner])} · ${sid(g.loc)}</span></span></span></td><td><b>${g.kills}</b></td><td>${galonTag(g)||'<span class="dim">—</span>'}</td><td>${g.force}</td></tr>`).join("") || "<tr><td colspan=\"5\" class=\"dim\">Aucune victime pour l'instant.</td></tr>"}</table>
+    <h3>Tableau de chasse des overlords</h3><div class="ecl">${[...Array(G.n).keys()].sort((a,b) => (kb[b]||0)-(kb[a]||0)).map(q => `<div style="grid-template-columns:130px 1fr 36px"><span style="color:${OC[q]}">${esc(G.names[q])}</span><span class="bar"><i style="width:${(kb[q]||0)/mx*100}%;background:${OC[q]}"></i></span><b>${kb[q]||0}</b></div>`).join("")}</div>
+    <div class="dim" style="font-size:11px;margin-top:6px">Une victime est créditée au squad qui a infligé le plus de dégâts. Galons : 1, 2, 5, 10 et 20 victimes ; chaque galon donne +1 en Combat (vétéran). Le classement ne compte que les squads encore en vie.</div>`;
+  }
+  const T = (k,l) => `<button class="${tab===k?"on":""}" onclick="UI.sqTab='${k}';render()">${l}</button>`;
+  return `<div class="modal" onclick="UI.sqOpen=false;render()"><div onclick="event.stopPropagation()" style="max-width:1000px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Squads</h2><button class="chev" onclick="UI.sqOpen=false;render()" title="Fermer">${chevI(0)}</button></div>
+  <div class="row" style="gap:6px;margin:8px 0">${T("mine","Mes squads ("+mineL.length+")")}${T("seen","Adverses repérés ("+seen.length+")")}${T("rank","Classement par létalité")}</div><div class="scroll" style="max-height:62vh">${body}</div></div></div>`;
+}
 function itemState(it){
   const p = me();
   if (G.researched[p].has(it)) return "done";
@@ -3544,6 +3672,8 @@ function renderModal(){
   if (G && !UI.setup && !G.over && UI.preOpen && UI.pre){ m.innerHTML = preflightHTML(); return; }
   if (G && !UI.setup && !G.over && !UI.report && UI.treeOpen){ m.innerHTML = treeHTML(); return; }
   if (G && !UI.setup && !G.over && !UI.report && UI.advOpen && UI.adv){ m.innerHTML = adviceHTML(); return; }
+  if (G && !UI.setup && !G.over && !UI.report && UI.ecoOpen){ m.innerHTML = ecoHTML(); return; }
+  if (G && !UI.setup && !G.over && !UI.report && UI.sqOpen){ m.innerHTML = squadsHTML(); return; }
   if (G && !UI.setup && !G.over && !UI.report && UI.vehOpen){ m.innerHTML = vehHTML(); return; }
   if (G && !UI.setup && !G.over && !UI.report && UI.gpop){ m.innerHTML = gangPopupHTML(); return; }
   if (G && !UI.setup && G.over){

@@ -68,7 +68,7 @@ function contractSign(G, p, agentGid, tgtGid, prep){
   if (!a || !t || a.owner !== p || t.owner === p || !G.alive[t.owner] || GANGS[t.kind].veh) return {ok:false, msg:"Contrat impossible."};
   if (a.isNew || a.contract || a.away || stat(G,a,"stl") < G.P.op_min_stl) return {ok:false, msg:"Agent indisponible ou trop peu furtif."};
   const q = contractQuote(G,a,tgtGid,prep); if (G.cash[p] < q.cost) return {ok:false, msg:"Fonds insuffisants."};
-  G.cash[p] -= q.cost; a.contract = {tgt:tgtGid, victim:t.owner, due:G.turn+q.prep, prob:q.prob, cost:q.cost}; a.away = true; a.order = null;
+  G.cash[p] -= q.cost; led(G,p,"contract",-q.cost); a.contract = {tgt:tgtGid, victim:t.owner, due:G.turn+q.prep, prob:q.prob, cost:q.cost}; a.away = true; a.order = null;
   ev(G,"dip",`Contrat Flatline signé contre ${t.kind} (${pname(G,t.owner)}) : ${q.prep} tours, ${Math.round(q.prob*100)} %`,null,[p]);
   return {ok:true, msg:`Contrat signé : ${q.prep} tours, ${Math.round(q.prob*100)} % de réussite, ¤${q.cost}.`, q};
 }
@@ -185,12 +185,12 @@ function execOffer(G, o){
       if (d.rel[a][b] === "war") setRel(G,a,b,"peace");
       d.tribs.push({from:pay, to:rec, amt:o.amt, until:G.turn+o.turns}); break; }
     case "sell": case "buy": { const seller = o.kind === "sell" ? a : b, buyer = o.kind === "sell" ? b : a, s = G.sec[o.loc];
-      G.cash[buyer] -= o.price; G.cash[seller] += o.price; setOwner(G, s, buyer);
+      G.cash[buyer] -= o.price; G.cash[seller] += o.price; led(G,buyer,"deal",-o.price); led(G,seller,"deal",o.price); setOwner(G, s, buyer);
       d.sold.push({loc:o.loc, seller, buyer, until:G.turn+G.P.sale_memory}); addCompat(G,seller,buyer,0.5); addCompat(G,buyer,seller,0.5); break; }
     case "joint": declareWar(G, b, o.tgt, "à la demande de "+pname(G,a)); break;
     case "integrate": absorb(G, a, b); break;
-    case "ransom": G.cash[b] -= o.price; G.cash[a] += o.price; dossierDrop(G, a, o.did); addCompat(G,b,a,-1); break;
-    case "dsell": { G.cash[b] -= o.price; G.cash[a] += o.price; const e = d.dossiers[a].find(x => x.did === o.did);
+    case "ransom": G.cash[b] -= o.price; G.cash[a] += o.price; led(G,b,"deal",-o.price); led(G,a,"deal",o.price); dossierDrop(G, a, o.did); addCompat(G,b,a,-1); break;
+    case "dsell": { G.cash[b] -= o.price; G.cash[a] += o.price; led(G,b,"deal",-o.price); led(G,a,"deal",o.price); const e = d.dossiers[a].find(x => x.did === o.did);
       if (e) d.dossiers[b].push({did: ++d.nd, fid: e.fid, level: e.level, t: G.turn, src: "achat"}); dossierDrop(G, a, o.did); addCompat(G,b,a,0.5);
       const f = d.facts.find(x => x.id === o.fid); if (f && f.victim === b && e && e.level >= 1) cbSet(G,b,f.author); break; }
   }
@@ -201,7 +201,7 @@ function absorb(G, m, v){
   for (const s of G.sec) if (s.owner === v) setOwner(G, s, m);
   const room = Math.max(0, G.P.max_gangs - gangCount(G,m));
   gl(G).filter(g => g.owner === v).forEach((g,i) => { if (i < room) g.owner = m; else delete G.gangs[g.id]; });
-  G.cash[m] += Math.max(0, G.cash[v]); G.cash[v] = 0; G.alive[v] = false; d.master[v] = null;
+  led(G,m,"absorb",Math.max(0, G.cash[v])); G.cash[m] += Math.max(0, G.cash[v]); G.cash[v] = 0; G.alive[v] = false; d.master[v] = null;
   dipLog(G, `${pname(G,v)} est absorbé par ${pname(G,m)}`, [m,v]);
 }
 // une proposition venue de l'extérieur (interface, script) doit être bien formée : types, bornes, propriété du secteur, fonds
@@ -339,13 +339,13 @@ function opResolve(G, g, o, orders){
   const P = G.P, p = g.owner, d = G.dip, t = opTarget(G,g,o), kind = o[1], K = OP_KINDS[kind];
   if (!t) return;
   const pre = d.pre[g.id];
-  if (p === G.human){ if ((orders[p]?.opAbort||[]).includes(g.id)){ G.cash[p] -= Math.round(P.op_cost[kind]*P.op_abort); g.opT = G.turn; ev(G,"dip",`${g.kind} annule ${K.name.toLowerCase()} en ${sid(t.loc)}`,t.loc,[p]); return; } }
+  if (p === G.human){ if ((orders[p]?.opAbort||[]).includes(g.id)){ G.cash[p] -= Math.round(P.op_cost[kind]*P.op_abort); led(G,p,"ops",-Math.round(P.op_cost[kind]*P.op_abort)); g.opT = G.turn; ev(G,"dip",`${g.kind} annule ${K.name.toLowerCase()} en ${sid(t.loc)}`,t.loc,[p]); return; } }
   const od = opOdds(G,g,kind,t.loc,t.victim);
   const base = pre && pre.turn === G.turn ? pre.u : G.r();
   if (p !== G.human && typeof DIPAI !== "undefined" && !DIPAI.confirm(G,p,g,kind,t,od,pre && pre.turn === G.turn ? pre.flagged : (base < (1-od.s*od.h)+0.05))){
-    G.cash[p] -= Math.round(P.op_cost[kind]*P.op_abort); g.opT = G.turn; return;
+    G.cash[p] -= Math.round(P.op_cost[kind]*P.op_abort); led(G,p,"ops",-Math.round(P.op_cost[kind]*P.op_abort)); g.opT = G.turn; return;
   }
-  G.cash[p] -= P.op_cost[kind]; g.opT = G.turn; if (K.once) g.spent = true; d.stat.ops++;
+  G.cash[p] -= P.op_cost[kind]; led(G,p,"ops",-P.op_cost[kind]); g.opT = G.turn; if (K.once) g.spent = true; d.stat.ops++;
   const v = clampN(base + (G.r()-0.5)*0.4, 0, 0.9999);
   const where = sid(t.loc), me = pname(G,p), vic = pname(G,t.victim);
   let res;
@@ -447,10 +447,10 @@ function dipEnd(G){
   // taxe de protections et franchise
   for (const t of d.tribs.slice()){
     if (!G.alive[t.from] || !G.alive[t.to] || t.until < G.turn){ d.tribs.splice(d.tribs.indexOf(t),1); continue; }
-    if (G.cash[t.from] >= t.amt){ G.cash[t.from] -= t.amt; G.cash[t.to] += t.amt; }
+    if (G.cash[t.from] >= t.amt){ G.cash[t.from] -= t.amt; G.cash[t.to] += t.amt; led(G,t.from,"tribute",-t.amt); led(G,t.to,"tribute",t.amt); }
     else { d.tribs.splice(d.tribs.indexOf(t),1); repAdd(G,t.from,-1); cbSet(G,t.to,t.from); addCompat(G,t.to,t.from,-3); dipLog(G,`${pname(G,t.from)} ne paie plus son taxe de protection à ${pname(G,t.to)}`,[t.from,t.to]); }
   }
-  for (const v of A){ const m = d.master[v]; if (m != null && G.alive[m]){ const pay = Math.floor(incomeOf(G,v)*P.franchisé_pct); if (pay > 0 && G.cash[v] >= pay){ G.cash[v] -= pay; G.cash[m] += pay; } } else if (m != null) d.master[v] = null; }
+  for (const v of A){ const m = d.master[v]; if (m != null && G.alive[m]){ const pay = Math.floor(incomeOf(G,v)*P.franchisé_pct); if (pay > 0 && G.cash[v] >= pay){ G.cash[v] -= pay; G.cash[m] += pay; led(G,v,"franchise",-pay); led(G,m,"franchise",pay); } } else if (m != null) d.master[v] = null; }
   for (const a of A) for (const b of A) if (d.rel[a][b] === "vassal" && d.master[a] !== b && d.master[b] !== a) d.rel[a][b] = "peace";
   // compatibilité
   for (const a of A) for (const b of A){

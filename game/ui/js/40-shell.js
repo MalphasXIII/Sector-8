@@ -123,7 +123,7 @@ function topHTML(){
   const mode = MODES[G.mode];
   const left = G.free ? "partie libre" : mode.timed ? `${Math.max(0,G.P.turns-G.turn)} tours restants` : `limite ${G.P.cap||150}`;
   return `<div id="top"><div class="info"><span class="hb"><button onclick="toggleFS()" title="${esc(TIP.fs)}">${ic("icon_hud_fullscreen",20)||ic("action_fullscreen",14)||"⛶"}</button><button onclick="exportSave()" title="Exporter la partie en cours (fichier JSON)">${ic("icon_hud_export",20)||"⭳"}</button></span><span class="dim">${mode.name.toUpperCase()} · TOUR ${G.turn+1} · ${left}</span>
-   <span class="cashl"><big class="ib">${ic("res_cash",18)||"¤"} ${fmt(G.cash[me()])}</big> <span class="${net>=0?"ph":"red"}">${net>=0?"+":""}${fmt(net)}/t</span></span>
+   <span class="hb"><button onclick="UI.ecoOpen=true;render()" title="Économie : toutes les sources de revenus et de dépenses, graphiques et camemberts">¤ Économie</button><button onclick="UI.sqOpen=true;render()" title="Squads : tous les squads, leur matériel, leurs stats et le classement par létalité">Squads</button></span><span class="cashl"><big class="ib">${ic("res_cash",18)||"¤"} ${fmt(G.cash[me()])}</big> <span class="${net>=0?"ph":"red"}">${net>=0?"+":""}${fmt(net)}/t</span></span>
    <span class="dim">revenus ${fmt(f.inc)} − entretien ${fmt(f.upk)}${f.hire+f.eq+f.br?` · engagé −${f.hire+f.eq+f.br}`:""}</span>
    ${UI.note?`<span class="amb note">${esc(UI.note)}</span>`:""}</div>${leftColHTML(chips)}${tipHTML()}</div>`;
 }

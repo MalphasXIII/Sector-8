@@ -216,3 +216,19 @@ test("machines : l'ordre d'achat passe par step() et l'IA achète une machine di
   assert.ok(E.gl(G).some(g => g.owner === 0 && g.kind === "NIETZSCHE BIKERS"));
   assert.ok(E.gl(G).some(g => g.owner === 1 && g.kind === "NIETZSCHE BIKERS"), "l'IA achète aussi");
 });
+
+test("galons : 1/2/5/10/20 victimes donnent les galons 1 à 5, chacun +1 en Combat (machines comprises)", () => {
+  const G = mk(); const g = own(G,0)[0];
+  const base = E.stat(G,g,"com");
+  const rows = [[0,0],[1,1],[2,2],[4,2],[5,3],[9,3],[10,4],[19,4],[20,5],[50,5]];
+  for (const [k,n] of rows){ g.kills = k; assert.equal(E.galon(g), n, "kills "+k); assert.equal(E.stat(G,g,"com"), base+n); }
+  const v = E.addGang(G,0,"ED209",g.loc); v.kills = 0; const a0 = E.atkInfo(G,v).val; v.kills = 5; assert.equal(E.atkInfo(G,v).val, a0+3);
+});
+
+test("économie : le registre des tours reste cohérent avec la variation de cash, et un vieux save sans registre passe", () => {
+  const G = mk();
+  for (let i = 0; i < 6; i++){ const c0 = G.cash[0]; E.step(G,null,E.AI); const h = G.ledHist[G.ledHist.length-1].p[0], sm = o => Object.values(o).reduce((a,b) => a+b, 0); assert.ok(Math.abs((c0 + sm(h.in) - sm(h.out)) - G.cash[0]) < 1e-6, "tour "+i); }
+  const O = G; delete O.led; delete O.ledHist; delete O.killsBy;
+  E.step(O,null,E.AI);
+  assert.ok(Array.isArray(O.ledHist));
+});

@@ -143,6 +143,12 @@ function districtLayout(G, topo){
     seeds.reduce((best,seed,i) => topo.dist[c][seed] < topo.dist[c][seeds[best]] ? i : best, 0));
 }
 
+// grand livre : chaque mouvement d'argent est rangé par catégorie (entrées / sorties) pour la fenêtre Économie
+function led(G, p, cat, amt){
+  if (!amt || p == null || !G.n) return;
+  const L = (G.led = G.led || Array.from({length:G.n}, () => ({in:{}, out:{}}))); const side = amt > 0 ? "in" : "out", o = (L[p] = L[p] || {in:{}, out:{}})[side];
+  o[cat] = (o[cat]||0) + Math.abs(amt);
+}
 const slotsOf = kind => GANGS[kind].slots || 1;
 const hireRoom = (G,p,kind) => gangCount(G,p) + (kind ? slotsOf(kind) : 1) <= Math.min(G.P.max_gangs, G.sec.reduce((n,s)=>n+(s.owner===p?1:0),0));
 function hireCost(G,p,kind,loc){
@@ -230,7 +236,7 @@ function buyVeh(G, pi, kind, loc){
   if (!GANGS[kind] || !GANGS[kind].veh || !vehAvailable(G,pi).includes(kind) || G.sec[loc]?.owner !== pi) return false;
   const gh = hireCost(G,pi,kind,loc);
   if (G.cash[pi] < gh || !hireRoom(G,pi,kind) || countOwner(G,loc,pi) >= G.P.max_per_sector) return false;
-  G.cash[pi] -= gh; addGang(G, pi, kind, loc); vehBought(G,pi).push(kind);
+  G.cash[pi] -= gh; led(G,pi,"veh",-gh); addGang(G, pi, kind, loc); vehBought(G,pi).push(kind);
   ev(G,"hire",`${pname(G,pi)} achète la machine ${kind} en ${sid(loc)} (−${gh})`, loc, [pi]);
   return true;
 }
@@ -273,8 +279,11 @@ function aura(G, g, k){
   }
   return v + jam + eye - 2*nsap - 2*nsab;
 }
+// galons : 1, 2, 5, 10 et 20 victimes donnent les galons 1 à 5 ; chaque galon vaut +1 en Combat (vétéran)
+const GALON_AT = [1, 2, 5, 10, 20];
+const galon = g => GALON_AT.filter(n => (g.kills||0) >= n).length;
 function stat(G, g, k){
-  let v = (GANGS[g.kind][k]||0) + lvlBonus(g,k);
+  let v = (GANGS[g.kind][k]||0) + lvlBonus(g,k) + (k === "com" ? galon(g) : 0);
   for (const it of g.items) v += ITEMS[it][k]||0;
   const s = G.sec[g.loc];
   if (s.owner === g.owner) v += siteSum(G, s, k);
@@ -282,7 +291,7 @@ function stat(G, g, k){
 }
 // meilleure option d'attaque : mains nues, arme de mêlée ou arme à distance (les bonus de Combat d'une arme inutilisée ne comptent pas)
 function atkInfo(G, g){
-  if (GANGS[g.kind].veh){ const v = GANGS[g.kind].atk + 2*((g.lvl||1)-1); return {val: v, w: null, sk: v, com: 0, lab: "Armement embarqué"}; }
+  if (GANGS[g.kind].veh){ const v = GANGS[g.kind].atk + 2*((g.lvl||1)-1) + galon(g); return {val: v, w: null, sk: v, com: 0, lab: "Armement embarqué"}; }
   const com = stat(G,g,"com"), mel = g.items.find(it => ITEMS[it].typ <= 1), ran = g.items.find(it => ITEMS[it].typ === 2);
   const cm = mel ? ITEMS[mel].com||0 : 0, cr = ran ? ITEMS[ran].com||0 : 0;
   const un = Math.max(stat(G,g,"str")+stat(G,g,"fig"), stat(G,g,"mar"));
@@ -462,19 +471,19 @@ function step(G, human, AI){
       if (GANGS[kind].veh) continue;
       const gh = hireCost(G,pi,kind,loc);
       if (G.cash[pi] >= gh && hireRoom(G,pi,kind) && G.sec[loc].owner === pi && countOwner(G,loc,pi) < P.max_per_sector){
-        G.cash[pi] -= gh; addGang(G, pi, kind, loc); G.queue[pi][slot] = drawGang(G,pi);
+        G.cash[pi] -= gh; led(G,pi,"hire",-gh); addGang(G, pi, kind, loc); G.queue[pi][slot] = drawGang(G,pi);
         ev(G,"hire",`${pname(G,pi)} recrute ${kind} en ${sid(loc)} (−${gh})`, loc, [pi]);
       }
     } else if (Number.isInteger(od.dismiss) && od.dismiss >= 0 && od.dismiss < G.queue[pi].length) G.queue[pi][od.dismiss] = drawGang(G,pi);
     if (Array.isArray(od.buyVeh)) buyVeh(G, pi, od.buyVeh[0], od.buyVeh[1]);
   }
   // entretien
-  for (const g of gl(G)){ const u = GANGS[g.kind].upk; G.cash[g.owner] -= u > 0 ? u*P.upkeep_mult : u; }
+  for (const g of gl(G)){ const u = GANGS[g.kind].upk, c = u > 0 ? u*P.upkeep_mult : u; G.cash[g.owner] -= c; led(G,g.owner,g.kind && GANGS[g.kind].veh ? "upkeep_veh" : "upkeep",-c); }
   for (const g of gl(G)) g.hide = false;
   for (const s of G.sec) s.snitch = 0;
   const gl0 = gl(G).filter(g => !g.isNew);
   for (const g of gl0) g.order = cleanOrder(G, orders[g.owner] && orders[g.owner].gangs && orders[g.owner].gangs[g.id]);
-  for (const p in orders){ for (const loc of (orders[p].bribe||[])){ const s = G.sec[loc]; if (s?.owner === +p && G.cash[+p] >= bribeCost(G,s)){ const bc = bribeCost(G,s); G.cash[+p] -= bc; s.bribe += P.bribe_bonus; ev(G,"bribe",`${pname(G,+p)} arrose les flics en ${sid(loc)} (−${bc}, +${P.bribe_bonus} tolérance)`, loc, [+p]); } } }
+  for (const p in orders){ for (const loc of (orders[p].bribe||[])){ const s = G.sec[loc]; if (s?.owner === +p && G.cash[+p] >= bribeCost(G,s)){ const bc = bribeCost(G,s); G.cash[+p] -= bc; led(G,+p,"bribe",-bc); s.bribe += P.bribe_bonus; ev(G,"bribe",`${pname(G,+p)} arrose les flics en ${sid(loc)} (−${bc}, +${P.bribe_bonus} tolérance)`, loc, [+p]); } } }
   let og = gl0.filter(g => g.id in G.gangs && g.order);
   shuffle(G, og);
   if (G.dip) dipStepBegin(G, og, orders);
@@ -486,7 +495,7 @@ function step(G, human, AI){
       const cost = itemCost(G,g,it);
       if (G.cash[g.owner] >= cost){
         const keep = g.items.filter(x => slotOf(x) !== slotOf(it));
-        { G.cash[g.owner] -= cost; g.items = keep.concat([it]); ev(G,"equip",`${g.kind} (${pname(G,g.owner)}) équipé : ${it} (−${cost})`, g.loc, [g.owner]); }
+        { G.cash[g.owner] -= cost; led(G,g.owner,"equip",-cost); g.items = keep.concat([it]); ev(G,"equip",`${g.kind} (${pname(G,g.owner)}) équipé : ${it} (−${cost})`, g.loc, [g.owner]); }
       }
     }
   }
@@ -544,9 +553,15 @@ function step(G, human, AI){
   for (const rec of crec){ const T = G.gangs[rec.tgt]; rec.tf1 = T ? Math.max(0, T.force) : 0; }
   for (const gid of Object.keys(G.gangs).filter(i => G.gangs[i].force <= 0 || wound[i])){
     const g = G.gangs[gid];
-    if (gid in hitter && P.loot_frac > 0){ const l = Math.floor(GANGS[g.kind].hir*P.loot_frac); G.cash[hitter[gid]] += l; }
+    if (gid in hitter && P.loot_frac > 0){ const l = Math.floor(GANGS[g.kind].hir*P.loot_frac); G.cash[hitter[gid]] += l; led(G,hitter[gid],"loot",l); }
     for (const rec of crec) if (rec.tgt === +gid) rec.killed = true;
     for (const [tid,d,aid] of pend) if (tid === +gid && d > 0) giveXp(G, G.gangs[aid], 2);
+    {   // le tueur est le gang qui a infligé le plus de dégâts à la victime : il gagne une victime, et peut-être un galon
+      const dd = {}; for (const [tid,d,aid] of pend) if (tid === +gid && d > 0) dd[aid] = (dd[aid]||0) + d;
+      const top = Object.keys(dd).sort((x,y) => dd[y] - dd[x])[0], K = top != null ? G.gangs[top] : null;
+      if (K){ const b = galon(K); K.kills = (K.kills||0) + 1; G.killsBy = G.killsBy || {}; G.killsBy[K.owner] = (G.killsBy[K.owner]||0) + 1;
+        if (galon(K) > b) ev(G,"level",`${K.kind} (${pname(G,K.owner)}) gagne son galon ${galon(K)} : vétéran, +1 Combat`, K.loc, [K.owner]); }
+    }
     G.stat.kills++; killGang(G, +gid, "au combat", hitters[gid] ? [...hitters[gid]] : []);
   }
   // déplacements des survivants
@@ -616,15 +631,15 @@ function step(G, human, AI){
       if (c > 0) giveXp(G, cg, 1);
       const k = s.owner === o ? 1 : 0.5;
       const cash = Math.floor(c * P.class_mult[s.cls] * k * P.chaos_cash_mult);
-      G.cash[o] += cash; G.stat.chaos_cash += cash;
+      G.cash[o] += cash; led(G,o,"chaos",cash); G.stat.chaos_cash += cash;
       if (o === G.human) ev(G,"chaos",`Chaos en ${sid(+loc)} : +${cash} (${tot}/${tol(G,s)} de tolérance)`, +loc, [o]);
     }
   }
   for (const s of G.sec) if (s.snitch && s.cops===0 && s.owner!==null && tol(G,s) <= 0) crackdown(G, s);
   for (const s of G.sec){ if (s.cops > 0){ policeHit(G,s); s.cops--; } if (s.bribe > 0) s.bribe = Math.max(0, s.bribe - Math.max(1, Math.round(s.bribe*(G.P.bribe_decay ?? 0.12)))); }
   // revenus
-  for (const s of G.sec) if (s.owner !== null) G.cash[s.owner] += sectorIncome(G,s,s.owner);
-  if (G.hasPow) for (const g of gl(G)) if (GANGS[g.kind].pow === "rack" && G.sec[g.loc].owner === g.owner) G.cash[g.owner] += 2;
+  for (const s of G.sec) if (s.owner !== null){ const inc = sectorIncome(G,s,s.owner); G.cash[s.owner] += inc; led(G,s.owner,"sectors",inc); }
+  if (G.hasPow) for (const g of gl(G)) if (GANGS[g.kind].pow === "rack" && G.sec[g.loc].owner === g.owner){ G.cash[g.owner] += 2; led(G,g.owner,"rack",2); }
   for (const s of G.sec) if (s.owner !== null) s.held = (s.held||0) + 1;
   levelUps(G);
   for (const g of gl(G)) g.isNew = false;
@@ -645,6 +660,8 @@ function step(G, human, AI){
     ev(G,"elim",`${pname(G,p)} EST ÉLIMINÉ`, G.hq[p], [p]);
   }
   if (G.dip) dipEnd(G);
+  // clôture du grand livre du tour (les actions immédiates de la phase de commandement y sont déjà)
+  { const L = G.led || Array.from({length:G.n}, () => ({in:{}, out:{}})); (G.ledHist = G.ledHist || []).push({t:G.turn, p:L.map(x => ({in:x.in||{}, out:x.out||{}}))}); if (G.ledHist.length > 150) G.ledHist.shift(); G.led = Array.from({length:G.n}, () => ({in:{}, out:{}})); }
   G.hist.push({t:G.turn, sec:Array.from({length:n},(_,p)=>sectorCount(G,p)), cash:G.cash.slice(), gangs:Array.from({length:n},(_,p)=>gangCount(G,p))});
   G.evHist.push(...G.events);
   checkVictory(G);
@@ -695,14 +712,14 @@ function checkVictory(G){
 const sellValue = it => Math.floor(ITEMS[it].cos / 2);
 function actSell(G, p, gid, it){
   const g = G.gangs[gid]; if (!g || g.owner!==p || !g.items.includes(it)) return false;
-  g.items = g.items.filter(x => x!==it); G.cash[p] += sellValue(it); return true;
+  g.items = g.items.filter(x => x!==it); G.cash[p] += sellValue(it); led(G,p,"sell",sellValue(it)); return true;
 }
 function actGive(G, p, from, to, it){
   const a = G.gangs[from], b = G.gangs[to];
   if (!a||!b||a.owner!==p||b.owner!==p||a.loc!==b.loc||!a.items.includes(it)||!canUse(b,it)) return false;
   const keep = b.items.filter(x => slotOf(x) !== slotOf(it));
   const lost = b.items.find(x => slotOf(x) === slotOf(it));   // l'objet remplacé est revendu, pas détruit en silence
-  if (lost) G.cash[p] += sellValue(lost);
+  if (lost){ G.cash[p] += sellValue(lost); led(G,p,"sell",sellValue(lost)); }
   a.items = a.items.filter(x => x!==it); b.items = keep.concat([it]); return true;
 }
 function actEquip(G, p, gid, it){
@@ -714,7 +731,7 @@ function actEquip(G, p, gid, it){
   const cost = itemCost(G,g,it);
   if (G.cash[p] < cost) return "Pas assez de cash.";
   const keep = g.items.filter(x => slotOf(x) !== slotOf(it));
-  G.cash[p] -= cost; g.items = keep.concat([it]); return null;
+  G.cash[p] -= cost; led(G,p,"equip",-cost); g.items = keep.concat([it]); return null;
 }
 function actTerminate(G, p, gid){
   const g = G.gangs[gid]; if (!g || g.owner!==p || g.kind==="RIGHT HANDS") return false;
