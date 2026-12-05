@@ -32,6 +32,14 @@ const AI = {
       const value = scores[i] + (GANGS[k].hir-cost)/14 + siteSum(G,s,"hel")*.12;
       if (value > quality && spend >= cost){ quality = value; res.hire = [i,s.loc]; }
     }
+    {   // machines : on achète la plus chère que l'on peut s'offrir avec une marge, dans le secteur le moins chargé
+      let bk = null, bs = null;
+      for (const k of vehAvailable(G,p)){
+        const s = pool.filter(x => hireRoom(G,p,k)).sort((a,b) => countOwner(G,a.loc,p) - countOwner(G,b.loc,p))[0];
+        if (s && spend >= hireCost(G,p,k,s.loc) + 25 && (!bk || GANGS[k].hir > GANGS[bk].hir)){ bk = k; bs = s; }
+      }
+      if (bk){ res.buyVeh = [bk, bs.loc]; spend -= hireCost(G,p,bk,bs.loc); }
+    }
     if (res.hire) spend -= hireCost(G,p,G.queue[p][res.hire[0]],res.hire[1]);
     else {
       const worst = scores.indexOf(Math.min(...scores));

@@ -27,7 +27,7 @@ function botHTML(){
   }
   const rdock = `<section class="dock rdock" id="recruitment-panel" aria-label="Recrutement">${rOpen?rc.split("<div class=\"dc\">")[0]:""}<div class="dglass">${rOpen?"<div class=\"dc\">"+rc.split("<div class=\"dc\">")[1]:""}<div class="dh">${chev(rOpen,"toggleDeck()",rOpen?"Replier le recrutement":"Déplier le recrutement")}<span class="dim">${status}</span></div></div></section>`;
   let cc = "";
-  if (cOpen) cc = `<div class="dtop"><span class="dpill"><h3>Commandement</h3></span><span class="dpill turn-tools"><button onclick="advise()" title="${esc(TIP.advice)}">Conseils</button><button onclick="repeatOrders()" title="${esc(TIP.repeat)}">Répéter les ordres</button><button onclick="menuBtn()" class="${UI.menuAsk?"danger":""}" title="${esc(TIP.menu)}">${UI.menuAsk?"Confirmer le retour":"Menu"}</button></span></div>`;
+  if (cOpen) cc = `<div class="dtop"><span class="dpill"><h3>Commandement</h3></span><span class="dpill turn-tools"><button onclick="advise()" title="${esc(TIP.advice)}">Conseils</button><button onclick="UI.vehOpen=true;render()" title="Machines : fenêtre d'achat des véhicules, indépendante du recrutement des gangs">Machines${vehAvailable(G,p).filter(k => !(UI.pend.buyVeh && UI.pend.buyVeh[0]===k)).length ? " <b class=\"amb\">"+vehAvailable(G,p).length+"</b>" : ""}</button><button onclick="repeatOrders()" title="${esc(TIP.repeat)}">Répéter les ordres</button><button onclick="menuBtn()" class="${UI.menuAsk?"danger":""}" title="${esc(TIP.menu)}">${UI.menuAsk?"Confirmer le retour":"Menu"}</button></span></div>`;
   const cdock = `<section class="dock cdock" aria-label="Commandement">${cc}<div class="dglass"><div class="dh">${chev(cOpen,"UI.cmdOpen=!(UI.cmdOpen!==false);render()",cOpen?"Replier le commandement":"Déplier le commandement")}<span class="dim">${idle ? idle+" sans ordre" : "Ordres prêts"}</span><button onclick="nextIdle()" ${idle?"":"disabled"} title="Ouvre le prochain gang sans ordre">Gang inactif suivant</button><button class="hot" onclick="endTurn()" title="${esc(TIP.end)}">${ic("action_end_turn",18)} Terminer le tour</button></div></div></section>`;
   return rdock + cdock;
 }
@@ -65,7 +65,7 @@ function keepPlaying(){
 }
 function endTurn(abort){
   const p = me();
-  const orders = {hire: UI.pend.hire, dismiss: UI.pend.dismiss, gangs: UI.pend.gangs, bribe:[...UI.pend.bribe]};
+  const orders = {hire: UI.pend.hire, buyVeh: UI.pend.buyVeh, dismiss: UI.pend.dismiss, gangs: UI.pend.gangs, bribe:[...UI.pend.bribe]};
   if (!abort){
     const pv = opPreview(G, p, orders).filter(x => x.flagged);
     if (pv.length){ UI.pre = pv.map(x => Object.assign({go:true}, x)); UI.preOpen = true; render(); return; }

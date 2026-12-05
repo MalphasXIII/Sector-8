@@ -12,7 +12,7 @@ function startGame(opt){
   UI.setup = false; UI.sel = G.hq[0]; UI.gsel = null; UI.tab = "sector"; UI.move = false; UI.hq = null; UI.report = null; UI.adv = null; UI.advOpen = false; UI.treeOpen = false;
   resetPend(); UI.last = {}; save(); render();
 }
-function resetPend(){ UI.pend = {hire:null, dismiss:null, gangs:{}, bribe:new Set(), sell:[]}; }
+function resetPend(){ UI.pend = {hire:null, buyVeh:null, dismiss:null, gangs:{}, bribe:new Set(), sell:[]}; }
 function me(){ return G.human; }
 function myGangs(){ return gl(G).filter(g => g.owner === me()); }
 function visEnemies(loc){ return here(G,loc).filter(g => g.owner !== me() && visible(G,g,me())); }

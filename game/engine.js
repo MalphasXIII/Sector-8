@@ -221,10 +221,18 @@ function newGame(opt){
 }
 // une machine ne s'achète qu'une fois par overlord : perdue, elle ne revient pas
 const vehBought = (G,p) => (G.vehBought = G.vehBought || [])[p] || (G.vehBought[p] = []);
-function drawGang(G, p){
-  const U = p == null ? [] : [...G.researched[p]].map(k => ITEMS[k] && ITEMS[k].unit).filter(k => k && !vehBought(G,p).includes(k));
-  if (U.length && G.r() < 0.18) return pick(G, U);
-  return pick(G, GANG_POOL);
+function drawGang(G, p){ return pick(G, GANG_POOL); }
+// machines : hors de la file de recrutement, achat direct dès que le plan est recherché, une seule fois
+const VEH_KINDS = Object.keys(GANGS).filter(k => GANGS[k].veh);
+const vehUnlocked = (G,p,kind) => [...G.researched[p]].some(k => ITEMS[k] && ITEMS[k].unit === kind);
+const vehAvailable = (G,p) => VEH_KINDS.filter(k => vehUnlocked(G,p,k) && !vehBought(G,p).includes(k));
+function buyVeh(G, pi, kind, loc){
+  if (!GANGS[kind] || !GANGS[kind].veh || !vehAvailable(G,pi).includes(kind) || G.sec[loc]?.owner !== pi) return false;
+  const gh = hireCost(G,pi,kind,loc);
+  if (G.cash[pi] < gh || !hireRoom(G,pi,kind) || countOwner(G,loc,pi) >= G.P.max_per_sector) return false;
+  G.cash[pi] -= gh; addGang(G, pi, kind, loc); vehBought(G,pi).push(kind);
+  ev(G,"hire",`${pname(G,pi)} achète la machine ${kind} en ${sid(loc)} (−${gh})`, loc, [pi]);
+  return true;
 }
 function addGang(G, owner, kind, loc, force){
   const g = {id: ++G.nid, owner, kind, loc, force: force != null ? force : G.P.new_force[0] + Math.floor(G.r()*(G.P.new_force[1]-G.P.new_force[0]+1)),
@@ -451,14 +459,14 @@ function step(G, human, AI){
     if (od.hire){
       const [slot, loc] = od.hire; const kind = G.queue[pi][slot];
       if (!GANGS[kind] || G.sec[loc]?.owner !== pi) continue;
-      if (GANGS[kind].veh && vehBought(G,pi).includes(kind)){ G.queue[pi][slot] = drawGang(G,pi); continue; }
+      if (GANGS[kind].veh) continue;
       const gh = hireCost(G,pi,kind,loc);
       if (G.cash[pi] >= gh && hireRoom(G,pi,kind) && G.sec[loc].owner === pi && countOwner(G,loc,pi) < P.max_per_sector){
         G.cash[pi] -= gh; addGang(G, pi, kind, loc); G.queue[pi][slot] = drawGang(G,pi);
-        if (GANGS[kind].veh){ vehBought(G,pi).push(kind); G.queue[pi] = G.queue[pi].map(k => k === kind ? drawGang(G,pi) : k); }
         ev(G,"hire",`${pname(G,pi)} recrute ${kind} en ${sid(loc)} (−${gh})`, loc, [pi]);
       }
     } else if (Number.isInteger(od.dismiss) && od.dismiss >= 0 && od.dismiss < G.queue[pi].length) G.queue[pi][od.dismiss] = drawGang(G,pi);
+    if (Array.isArray(od.buyVeh)) buyVeh(G, pi, od.buyVeh[0], od.buyVeh[1]);
   }
   // entretien
   for (const g of gl(G)){ const u = GANGS[g.kind].upk; G.cash[g.owner] -= u > 0 ? u*P.upkeep_mult : u; }

@@ -168,14 +168,13 @@ test("machines : emplacements, mouvement, attaque 25 (+2/niveau), aucun équipem
   assert.equal(E.hireRoom(G,p,"SCOLOPENDRA"), false);
 });
 
-test("machines : recrutables seulement une fois le plan recherché", () => {
+test("machines : hors de la file de recrutement, achat direct une fois le plan recherché", () => {
   const G = mk(); const seen = new Set();
   for (let i = 0; i < 400; i++) seen.add(E.drawGang(G,0));
-  assert.ok(![...seen].some(k => E.GANGS[k].veh));
-  G.researched[0].add("WAR RIG");
-  const seen2 = new Set(); for (let i = 0; i < 400; i++) seen2.add(E.drawGang(G,0));
-  assert.ok(seen2.has("FAMOUS GENDARME WITH A CENTAUR"));
-  assert.ok([...seen2].every(k => !E.GANGS[k].veh || k === "FAMOUS GENDARME WITH A CENTAUR"));
+  assert.ok(![...seen].some(k => E.GANGS[k].veh), "jamais tirées dans la file");
+  assert.deepEqual([...E.vehAvailable(G,0)], []);
+  G.researched[0].add("WAR RIG"); G.researched[0].add("MECH WALKER");
+  assert.equal(JSON.stringify(E.vehAvailable(G,0)), JSON.stringify(["FAMOUS GENDARME WITH A CENTAUR","ED209"]));
 });
 
 test("lance-roquettes ×2 contre une machine ; SCOLOPENDRA ignore la défense de site", () => {
@@ -190,18 +189,30 @@ test("lance-roquettes ×2 contre une machine ; SCOLOPENDRA ignore la défense de
 
 test("machines : coût ≥ 50 et entretien effectif ≥ 10, achat unique, pas d'assassinat", () => {
   for (const k of Object.keys(E.GANGS).filter(k => E.GANGS[k].veh)){ assert.ok(E.GANGS[k].hir >= 50, k); assert.ok(E.GANGS[k].upk * 0.6 >= 10 - 1e-9, k); }
-  const G = mk(); G.researched[0].add("WAR RIG"); G.cash[0] = 1000;
-  const loc = G.sec.find(s => s.owner === 0).loc; for (const s of G.sec) if (s.owner === 0) s.owner = 0;
-  for (const s of G.sec) if (s.owner === 0) { /* assez de secteurs pour 3 emplacements */ }
-  const mine = G.sec.filter(s => s.owner === 0); while (mine.length < 5){ const s = G.sec.find(x => x.owner === null); if (!s) break; s.owner = 0; mine.push(s); }
-  G.queue[0] = ["FAMOUS GENDARME WITH A CENTAUR","FAMOUS GENDARME WITH A CENTAUR","SCRAP TANK"];
-  E.step(G,{hire:[0,mine[0].loc],gangs:{}},{decide:() => ({gangs:{}})});
-  assert.ok(E.vehBought(G,0).includes("FAMOUS GENDARME WITH A CENTAUR"));
-  assert.ok(!G.queue[0].includes("FAMOUS GENDARME WITH A CENTAUR"), "le doublon dans la file est remplacé");
-  for (let i = 0; i < 300; i++) assert.notEqual(E.drawGang(G,0), "FAMOUS GENDARME WITH A CENTAUR");
-  const v = E.gl(G).find(g => g.owner === 0 && g.kind === "FAMOUS GENDARME WITH A CENTAUR"); if (v) delete G.gangs[v.id];
-  for (let i = 0; i < 300; i++) assert.notEqual(E.drawGang(G,0), "FAMOUS GENDARME WITH A CENTAUR", "perdue, elle ne revient pas");
+  const G = mk(); G.researched[0].add("WAR RIG"); G.researched[0].add("SCRAP TANK"); G.cash[0] = 1000;
+  const mine = G.sec.filter(s => s.owner === 0); while (mine.length < 6){ const s = G.sec.find(x => x.owner === null); if (!s) break; s.owner = 0; mine.push(s); }
+  const K = "FAMOUS GENDARME WITH A CENTAUR";
+  assert.equal(E.buyVeh(G,0,"ED209",mine[0].loc), false, "plan non recherché");
+  assert.equal(E.buyVeh(G,0,K,G.sec.find(x => x.owner === 1).loc), false, "pas dans un secteur adverse");
+  const cash0 = G.cash[0];
+  assert.equal(E.buyVeh(G,0,K,mine[0].loc), true);
+  assert.ok(cash0 - G.cash[0] >= E.GANGS[K].hir*0.6 && cash0 - G.cash[0] <= E.GANGS[K].hir*1.4);
+  assert.ok(E.vehBought(G,0).includes(K));
+  assert.equal(E.buyVeh(G,0,K,mine[0].loc), false, "déjà achetée");
+  const v = E.gl(G).find(g => g.owner === 0 && g.kind === K); delete G.gangs[v.id];
+  assert.equal(E.buyVeh(G,0,K,mine[0].loc), false, "perdue, elle ne revient pas");
+  assert.ok(!E.vehAvailable(G,0).includes(K));
   const H = mk(); const agent = own(H,0)[0], t = E.addGang(H,1,"ED209",agent.loc);
   assert.equal(E.contractList(H,1).some(c => c.gid === t.id), false);
   assert.equal(E.opTarget(H, agent, ["op","kill",t.id]), null);
+});
+
+test("machines : l'ordre d'achat passe par step() et l'IA achète une machine disponible", () => {
+  const G = mk(); G.researched[0].add("HELLRIDERS"); G.researched[1].add("HELLRIDERS"); G.cash[0] = 500; G.cash[1] = 500;
+  const loc = G.sec.find(s => s.owner === 0).loc;
+  const mineA = G.sec.filter(s => s.owner === 0), mineB = G.sec.filter(s => s.owner === 1);
+  for (const s of [...G.sec.filter(x => x.owner === null).slice(0,6)]) { s.owner = 0; } for (const s of G.sec.filter(x => x.owner === null).slice(0,6)) { s.owner = 1; }
+  E.step(G,{buyVeh:["NIETZSCHE BIKERS",loc],gangs:{}},E.AI);
+  assert.ok(E.gl(G).some(g => g.owner === 0 && g.kind === "NIETZSCHE BIKERS"));
+  assert.ok(E.gl(G).some(g => g.owner === 1 && g.kind === "NIETZSCHE BIKERS"), "l'IA achète aussi");
 });

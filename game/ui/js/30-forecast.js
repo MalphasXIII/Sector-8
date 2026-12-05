@@ -43,6 +43,7 @@ function ctrlForecast(loc){
 function cashForecast(){
   const p = me(); let hire = 0;
   if (UI.pend.hire){ const [slot,loc] = UI.pend.hire; hire = hireCost(G,p,G.queue[p][slot],loc); }
+  if (UI.pend.buyVeh){ const [k,loc] = UI.pend.buyVeh; hire += hireCost(G,p,k,loc); }
   let eq = 0;
   for (const gid in UI.pend.gangs){ const o = UI.pend.gangs[gid]; if (o[0]==="equip"){ const g = G.gangs[gid]; if (g) eq += itemCost(G,g,o[1]); } }
   const br = [...UI.pend.bribe].reduce((a,l) => a + bribeCost(G,G.sec[l]), 0);

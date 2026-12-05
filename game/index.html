@@ -582,10 +582,18 @@ function newGame(opt){
 }
 // une machine ne s'achète qu'une fois par overlord : perdue, elle ne revient pas
 const vehBought = (G,p) => (G.vehBought = G.vehBought || [])[p] || (G.vehBought[p] = []);
-function drawGang(G, p){
-  const U = p == null ? [] : [...G.researched[p]].map(k => ITEMS[k] && ITEMS[k].unit).filter(k => k && !vehBought(G,p).includes(k));
-  if (U.length && G.r() < 0.18) return pick(G, U);
-  return pick(G, GANG_POOL);
+function drawGang(G, p){ return pick(G, GANG_POOL); }
+// machines : hors de la file de recrutement, achat direct dès que le plan est recherché, une seule fois
+const VEH_KINDS = Object.keys(GANGS).filter(k => GANGS[k].veh);
+const vehUnlocked = (G,p,kind) => [...G.researched[p]].some(k => ITEMS[k] && ITEMS[k].unit === kind);
+const vehAvailable = (G,p) => VEH_KINDS.filter(k => vehUnlocked(G,p,k) && !vehBought(G,p).includes(k));
+function buyVeh(G, pi, kind, loc){
+  if (!GANGS[kind] || !GANGS[kind].veh || !vehAvailable(G,pi).includes(kind) || G.sec[loc]?.owner !== pi) return false;
+  const gh = hireCost(G,pi,kind,loc);
+  if (G.cash[pi] < gh || !hireRoom(G,pi,kind) || countOwner(G,loc,pi) >= G.P.max_per_sector) return false;
+  G.cash[pi] -= gh; addGang(G, pi, kind, loc); vehBought(G,pi).push(kind);
+  ev(G,"hire",`${pname(G,pi)} achète la machine ${kind} en ${sid(loc)} (−${gh})`, loc, [pi]);
+  return true;
 }
 function addGang(G, owner, kind, loc, force){
   const g = {id: ++G.nid, owner, kind, loc, force: force != null ? force : G.P.new_force[0] + Math.floor(G.r()*(G.P.new_force[1]-G.P.new_force[0]+1)),
@@ -812,14 +820,14 @@ function step(G, human, AI){
     if (od.hire){
       const [slot, loc] = od.hire; const kind = G.queue[pi][slot];
       if (!GANGS[kind] || G.sec[loc]?.owner !== pi) continue;
-      if (GANGS[kind].veh && vehBought(G,pi).includes(kind)){ G.queue[pi][slot] = drawGang(G,pi); continue; }
+      if (GANGS[kind].veh) continue;
       const gh = hireCost(G,pi,kind,loc);
       if (G.cash[pi] >= gh && hireRoom(G,pi,kind) && G.sec[loc].owner === pi && countOwner(G,loc,pi) < P.max_per_sector){
         G.cash[pi] -= gh; addGang(G, pi, kind, loc); G.queue[pi][slot] = drawGang(G,pi);
-        if (GANGS[kind].veh){ vehBought(G,pi).push(kind); G.queue[pi] = G.queue[pi].map(k => k === kind ? drawGang(G,pi) : k); }
         ev(G,"hire",`${pname(G,pi)} recrute ${kind} en ${sid(loc)} (−${gh})`, loc, [pi]);
       }
     } else if (Number.isInteger(od.dismiss) && od.dismiss >= 0 && od.dismiss < G.queue[pi].length) G.queue[pi][od.dismiss] = drawGang(G,pi);
+    if (Array.isArray(od.buyVeh)) buyVeh(G, pi, od.buyVeh[0], od.buyVeh[1]);
   }
   // entretien
   for (const g of gl(G)){ const u = GANGS[g.kind].upk; G.cash[g.owner] -= u > 0 ? u*P.upkeep_mult : u; }
@@ -1805,6 +1813,14 @@ const AI = {
       const value = scores[i] + (GANGS[k].hir-cost)/14 + siteSum(G,s,"hel")*.12;
       if (value > quality && spend >= cost){ quality = value; res.hire = [i,s.loc]; }
     }
+    {   // machines : on achète la plus chère que l'on peut s'offrir avec une marge, dans le secteur le moins chargé
+      let bk = null, bs = null;
+      for (const k of vehAvailable(G,p)){
+        const s = pool.filter(x => hireRoom(G,p,k)).sort((a,b) => countOwner(G,a.loc,p) - countOwner(G,b.loc,p))[0];
+        if (s && spend >= hireCost(G,p,k,s.loc) + 25 && (!bk || GANGS[k].hir > GANGS[bk].hir)){ bk = k; bs = s; }
+      }
+      if (bk){ res.buyVeh = [bk, bs.loc]; spend -= hireCost(G,p,bk,bs.loc); }
+    }
     if (res.hire) spend -= hireCost(G,p,G.queue[p][res.hire[0]],res.hire[1]);
     else {
       const worst = scores.indexOf(Math.min(...scores));
@@ -2312,7 +2328,7 @@ function startGame(opt){
   UI.setup = false; UI.sel = G.hq[0]; UI.gsel = null; UI.tab = "sector"; UI.move = false; UI.hq = null; UI.report = null; UI.adv = null; UI.advOpen = false; UI.treeOpen = false;
   resetPend(); UI.last = {}; save(); render();
 }
-function resetPend(){ UI.pend = {hire:null, dismiss:null, gangs:{}, bribe:new Set(), sell:[]}; }
+function resetPend(){ UI.pend = {hire:null, buyVeh:null, dismiss:null, gangs:{}, bribe:new Set(), sell:[]}; }
 function me(){ return G.human; }
 function myGangs(){ return gl(G).filter(g => g.owner === me()); }
 function visEnemies(loc){ return here(G,loc).filter(g => g.owner !== me() && visible(G,g,me())); }
@@ -2436,6 +2452,7 @@ function ctrlForecast(loc){
 function cashForecast(){
   const p = me(); let hire = 0;
   if (UI.pend.hire){ const [slot,loc] = UI.pend.hire; hire = hireCost(G,p,G.queue[p][slot],loc); }
+  if (UI.pend.buyVeh){ const [k,loc] = UI.pend.buyVeh; hire += hireCost(G,p,k,loc); }
   let eq = 0;
   for (const gid in UI.pend.gangs){ const o = UI.pend.gangs[gid]; if (o[0]==="equip"){ const g = G.gangs[gid]; if (g) eq += itemCost(G,g,o[1]); } }
   const br = [...UI.pend.bribe].reduce((a,l) => a + bribeCost(G,G.sec[l]), 0);
@@ -3160,7 +3177,7 @@ function botHTML(){
   }
   const rdock = `<section class="dock rdock" id="recruitment-panel" aria-label="Recrutement">${rOpen?rc.split("<div class=\"dc\">")[0]:""}<div class="dglass">${rOpen?"<div class=\"dc\">"+rc.split("<div class=\"dc\">")[1]:""}<div class="dh">${chev(rOpen,"toggleDeck()",rOpen?"Replier le recrutement":"Déplier le recrutement")}<span class="dim">${status}</span></div></div></section>`;
   let cc = "";
-  if (cOpen) cc = `<div class="dtop"><span class="dpill"><h3>Commandement</h3></span><span class="dpill turn-tools"><button onclick="advise()" title="${esc(TIP.advice)}">Conseils</button><button onclick="repeatOrders()" title="${esc(TIP.repeat)}">Répéter les ordres</button><button onclick="menuBtn()" class="${UI.menuAsk?"danger":""}" title="${esc(TIP.menu)}">${UI.menuAsk?"Confirmer le retour":"Menu"}</button></span></div>`;
+  if (cOpen) cc = `<div class="dtop"><span class="dpill"><h3>Commandement</h3></span><span class="dpill turn-tools"><button onclick="advise()" title="${esc(TIP.advice)}">Conseils</button><button onclick="UI.vehOpen=true;render()" title="Machines : fenêtre d'achat des véhicules, indépendante du recrutement des gangs">Machines${vehAvailable(G,p).filter(k => !(UI.pend.buyVeh && UI.pend.buyVeh[0]===k)).length ? " <b class=\"amb\">"+vehAvailable(G,p).length+"</b>" : ""}</button><button onclick="repeatOrders()" title="${esc(TIP.repeat)}">Répéter les ordres</button><button onclick="menuBtn()" class="${UI.menuAsk?"danger":""}" title="${esc(TIP.menu)}">${UI.menuAsk?"Confirmer le retour":"Menu"}</button></span></div>`;
   const cdock = `<section class="dock cdock" aria-label="Commandement">${cc}<div class="dglass"><div class="dh">${chev(cOpen,"UI.cmdOpen=!(UI.cmdOpen!==false);render()",cOpen?"Replier le commandement":"Déplier le commandement")}<span class="dim">${idle ? idle+" sans ordre" : "Ordres prêts"}</span><button onclick="nextIdle()" ${idle?"":"disabled"} title="Ouvre le prochain gang sans ordre">Gang inactif suivant</button><button class="hot" onclick="endTurn()" title="${esc(TIP.end)}">${ic("action_end_turn",18)} Terminer le tour</button></div></div></section>`;
   return rdock + cdock;
 }
@@ -3198,7 +3215,7 @@ function keepPlaying(){
 }
 function endTurn(abort){
   const p = me();
-  const orders = {hire: UI.pend.hire, dismiss: UI.pend.dismiss, gangs: UI.pend.gangs, bribe:[...UI.pend.bribe]};
+  const orders = {hire: UI.pend.hire, buyVeh: UI.pend.buyVeh, dismiss: UI.pend.dismiss, gangs: UI.pend.gangs, bribe:[...UI.pend.bribe]};
   if (!abort){
     const pv = opPreview(G, p, orders).filter(x => x.flagged);
     if (pv.length){ UI.pre = pv.map(x => Object.assign({go:true}, x)); UI.preOpen = true; render(); return; }
@@ -3216,6 +3233,35 @@ function endTurn(abort){
 }
 
 const TLANES = [["Corps à corps", it => ITEMS[it].typ<=1], ["Distance", it => ITEMS[it].typ===2], ["Armure", it => ITEMS[it].typ===3], ["Amplification", it => ITEMS[it].typ===4], ["Machines", it => ITEMS[it].typ===5]];
+// Fenêtre d'achat des machines : indépendante de la file de recrutement des gangs
+function vehPlan(kind){ return Object.keys(ITEMS).find(k => ITEMS[k].unit === kind); }
+function vehLoc(){ const p = me(), mine = G.sec.filter(s => s.owner === p).map(s => s.loc); return mine.includes(+UI.vehLoc) ? +UI.vehLoc : (mine.includes(UI.sel) ? UI.sel : (mine.includes(G.hq[p]) ? G.hq[p] : mine[0])); }
+function vehPick(kind){
+  const p = me(), loc = vehLoc();
+  if (UI.pend.buyVeh && UI.pend.buyVeh[0] === kind){ UI.pend.buyVeh = null; UI.note = ""; render(); return; }
+  if (loc == null){ UI.note = "Aucun secteur contrôlé pour accueillir la machine."; render(); return; }
+  if (!hireRoom(G,p,kind)){ UI.note = "Emplacements pleins : cette machine en occupe "+GANGS[kind].slots; render(); return; }
+  if (countOwner(G,loc,p) >= G.P.max_per_sector){ UI.note = "Secteur plein : choisis-en un autre"; render(); return; }
+  if (G.cash[p] < hireCost(G,p,kind,loc)){ UI.note = "Fonds insuffisants pour cette machine"; render(); return; }
+  UI.pend.buyVeh = [kind, loc]; UI.note = ""; render();
+}
+function vehHTML(){
+  const p = me(), loc = vehLoc(), mine = G.sec.filter(s => s.owner === p);
+  const rows = VEH_KINDS.slice().sort((a,b) => GANGS[a].tec - GANGS[b].tec || GANGS[a].hir - GANGS[b].hir).map(k => {
+    const g = GANGS[k], plan = vehPlan(k), bought = vehBought(G,p).includes(k), open = vehUnlocked(G,p,k);
+    const pend = UI.pend.buyVeh && UI.pend.buyVeh[0] === k, cost = loc != null ? hireCost(G,p,k,loc) : g.hir;
+    const bio = typeof GANG_BIO !== "undefined" && GANG_BIO[nm(k)];
+    const act = bought ? `<span class="dim">Déjà acquise : ne se rachète pas</span>`
+      : !open ? `<span class="dim">Plan à rechercher : <b>${esc(plan)}</b> · tech ${g.tec}</span>`
+      : `<button class="${pend?"on":"hot"}" onclick="vehPick(${JSON.stringify(k).replace(/"/g,"&quot;")})">${pend?"✔ Prévue en "+sid(UI.pend.buyVeh[1])+" · annuler":"Acheter ¤"+cost}</button>`;
+    return `<div class="cb" style="${open&&!bought?"":"opacity:.62"}"><div class="row" style="gap:10px;align-items:flex-start">${face(k,OC[p],48)}<div style="flex:1">
+      <b>${esc(nm(k))}</b> ${vehTag(k)}<div class="mono dim" style="font-size:12px">Déf ${g.def} · Fur ${g.stl} · Dét ${g.det}${g.dbl?" · double attaque":""}${g.siege?" · ignore les défenses de site":""} · entretien ¤${+(g.upk*G.P.upkeep_mult).toFixed(1)}/tour · achat ¤${g.hir}</div>
+      ${bio?`<div style="margin:3px 0;font-size:12px">${esc(bio)}</div>`:""}<div>${act}</div></div></div></div>`; }).join("");
+  return `<div class="modal" onclick="UI.vehOpen=false;render()"><div onclick="event.stopPropagation()" style="max-width:820px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Machines</h2><button class="chev" onclick="UI.vehOpen=false;render()" title="Fermer">${chevI(0)}</button></div>
+   <div class="dim" style="margin:4px 0 8px">Achat direct, une seule fois par machine : perdue ou renvoyée, elle ne revient pas. Elle occupe 2 ou 3 emplacements de gang, ne porte aucun équipement et échappe aux contrats Flatline. Plan à rechercher dans l'arbre, filière « Machines ».</div>
+   <div class="row" style="margin-bottom:8px;gap:8px">Livraison dans <select onchange="UI.vehLoc=+this.value;if(UI.pend.buyVeh)UI.pend.buyVeh[1]=+this.value;render()">${mine.map(s => `<option value="${s.loc}" ${s.loc===loc?"selected":""}>${sid(s.loc)}</option>`).join("")}</select><span class="dim">Cash ¤${fmt(G.cash[p])} · emplacements ${gangCount(G,p)}/${Math.min(G.P.max_gangs, mine.length)}</span></div>
+   ${rows}<p class="amb">${esc(UI.note||"")}</p></div></div>`;
+}
 function itemState(it){
   const p = me();
   if (G.researched[p].has(it)) return "done";
@@ -3498,6 +3544,7 @@ function renderModal(){
   if (G && !UI.setup && !G.over && UI.preOpen && UI.pre){ m.innerHTML = preflightHTML(); return; }
   if (G && !UI.setup && !G.over && !UI.report && UI.treeOpen){ m.innerHTML = treeHTML(); return; }
   if (G && !UI.setup && !G.over && !UI.report && UI.advOpen && UI.adv){ m.innerHTML = adviceHTML(); return; }
+  if (G && !UI.setup && !G.over && !UI.report && UI.vehOpen){ m.innerHTML = vehHTML(); return; }
   if (G && !UI.setup && !G.over && !UI.report && UI.gpop){ m.innerHTML = gangPopupHTML(); return; }
   if (G && !UI.setup && G.over){
     const w = G.over.winner, win = w === me();
