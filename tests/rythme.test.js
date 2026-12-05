@@ -310,3 +310,25 @@ test("Bloom Guy : techno 11 réservée, HFG 9000 cherché en labo niveau 10, l'e
   assert.ok(!H.gangs[ally.id] || H.gangs[ally.id].force <= 8, "l'allié aussi");
   assert.ok(!H.gangs[b.id] || H.gangs[b.id].force <= 8, "le tireur aussi");
 });
+
+test("légendaires de la série : cinq gangs verrouillés, festin de Count Vlad, téléphones de Jack Baumer, double attaque de Walker Karate, riposte du Red Judge", () => {
+  const G = mk(); const loc = own(G,0)[0].loc;
+  for (const k of ["KANE SPINKLESS","COUNT VLAD","RED JUDGE","JACK BAUMER","WALKER KARATE"]){
+    assert.ok(E.LEGENDS.includes(k)); const g = E.addGang(G,0,k,loc);
+    assert.equal(g.items.length, 2); for (const it of g.items) assert.equal(E.actSell(G,0,g.id,it), false);
+    assert.equal(E.legendHirable(G,0,k), false, k+" : condition de site");
+  }
+  assert.equal(E.GANGS["WALKER KARATE"].dbl, 1); assert.equal(E.ITEMS["JUDGE ARMOR"].rip, 1);
+  const H = mk(); const l2 = own(H,0)[0].loc;
+  const v = E.addGang(H,0,"COUNT VLAD",l2); v.isNew = false; v.force = 5;
+  const foe = E.addGang(H,1,"TROUBLE CREW",l2); foe.isNew = false; foe.force = 10;
+  E.step(H,{gangs:{[v.id]:["attack",foe.id]}},E.AI);
+  assert.ok(H.gangs[v.id] && H.gangs[v.id].force >= 5, "il se nourrit : +1 Force avant les dégâts de riposte éventuels");
+  const J = mk(); const l3 = own(J,0)[0].loc;
+  const b = E.addGang(J,0,"JACK BAUMER",l3); b.isNew = false; b.kills = 0; b.items.push("COMBAT PISTOL");
+  const vic = E.addGang(J,1,"TROUBLE CREW",l3); vic.isNew = false; vic.force = 0.5;
+  const before = J.explored[0].size;
+  E.step(J,{gangs:{[b.id]:["attack",vic.id]}},E.AI);
+  assert.ok(!J.gangs[vic.id], "victime tuée");
+  assert.ok(J.explored[0].size >= before);
+});

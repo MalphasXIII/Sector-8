@@ -587,6 +587,10 @@ function step(G, human, AI){
     if (A && T){ const rec = {loc:A.loc, att:aid, tgt:tid, attName:A.kind, tgtName:T.kind, attOwner:A.owner, tgtOwner:T.owner, dice:nn, dmg:d, atk:info.atk, w:info.w, force:A.force, df:info.df, retal:info.retal, second:!!info.second, chain:!!info.chain, splash:!!info.splash, far:A.loc !== T.loc, tf0:f0[tid], lvA:A.lvl||1}; G.combats.push(rec); crec.push(rec); giveXp(G, A, d); }
   }
   for (const gid in dmg){ const g = G.gangs[gid]; if (g) g.force -= dmg[gid]; }
+  {   // festin : un gang qui se nourrit de ses victimes regagne 1 de Force par tour où il a porté une attaque
+    const fed = new Set(); for (const [,,aid,,inf] of pend) if (!inf.retal && !inf.splash && !inf.chain && !inf.second) fed.add(aid);
+    for (const aid of fed){ const g = G.gangs[aid]; if (g && GANGS[g.kind].feast && g.force > 0 && g.force < 10){ g.force = Math.min(10, g.force + 1); ev(G,"level",`${g.kind} (${pname(G,g.owner)}) se nourrit de sa victime : +1 Force`, g.loc, [g.owner]); } }
+  }
   for (const rec of crec){ const T = G.gangs[rec.tgt]; rec.tf1 = T ? Math.max(0, T.force) : 0; }
   for (const gid of Object.keys(G.gangs).filter(i => G.gangs[i].force <= 0 || wound[i])){
     const g = G.gangs[gid];
@@ -596,6 +600,10 @@ function step(G, human, AI){
     {   // le tueur est le gang qui a infligé le plus de dégâts à la victime : il gagne une victime, et peut-être un galon
       const dd = {}; for (const [tid,d,aid] of pend) if (tid === +gid && d > 0 && aid !== tid) dd[aid] = (dd[aid]||0) + d;
       const top = Object.keys(dd).sort((x,y) => dd[y] - dd[x])[0], K = top != null ? G.gangs[top] : null;
+      if (K && GANGS[K.kind].phone && G.explored[K.owner]){   // les téléphones des victimes : leurs secteurs sont repérés
+        let nn = 0; for (const s of G.sec) if (s.owner === g.owner && !G.explored[K.owner].has(s.loc)){ G.explored[K.owner].add(s.loc); nn++; }
+        ev(G,"level",`${K.kind} (${pname(G,K.owner)}) fouille le téléphone de sa victime : ${nn} secteur${nn>1?"s":""} de ${pname(G,g.owner)} repéré${nn>1?"s":""}`, K.loc, [K.owner]);
+      }
       if (K){ const b = galon(K); K.kills = (K.kills||0) + 1; G.killsBy = G.killsBy || {}; G.killsBy[K.owner] = (G.killsBy[K.owner]||0) + 1;
         if (galon(K) > b) ev(G,"level",`${K.kind} (${pname(G,K.owner)}) gagne son galon ${galon(K)} : vétéran, +1 Combat`, K.loc, [K.owner]); }
     }
