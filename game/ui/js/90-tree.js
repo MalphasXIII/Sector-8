@@ -11,7 +11,7 @@ function treeSVG(){
   const cols = 11, lanes = [];
   let y = 22;
   for (const [name, f] of TLANES){
-    const items = Object.keys(ITEMS).filter(f), byT = {};
+    const items = Object.keys(ITEMS).filter(it => !ITEMS[it].gift).filter(f), byT = {};
     for (const it of items) (byT[ITEMS[it].tec] = byT[ITEMS[it].tec] || []).push(it);
     for (const t in byT) byT[t].sort((a,b) => ITEMS[a].rc - ITEMS[b].rc);
     const rows = Math.max(1, ...Object.values(byT).map(a => a.length));
@@ -67,7 +67,7 @@ function treeHTML(){
    ${treeSVG()}${treeDetail()}</div></div>`;
 }
 function treeSummaryHTML(){
-  const p = me(), all = Object.keys(ITEMS), done = all.filter(i => G.researched[p].has(i)).length;
+  const p = me(), all = Object.keys(ITEMS).filter(i => !ITEMS[i].gift), done = all.filter(i => G.researched[p].has(i)).length;
   const prog = all.filter(i => !G.researched[p].has(i) && (G.rprog[p][i]||0) > 0);
   return `<h3>RECHERCHE</h3><div class="mono">${done}/${all.length} objets acquis</div>
    <p><button class="hot" onclick="UI.treeOpen=true;render()" title="${esc(TABTIP.tree)}">Ouvrir l'arbre de recherche</button></p>

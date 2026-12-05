@@ -1,13 +1,14 @@
 // Page Squads : tous les squads connus, leur matériel, leurs stats, et le classement par létalité
 const GALON_NAMES = ["Recrue","Galon 1","Galon 2","Galon 3","Galon 4","Galon 5"];
+const legTag = k => GANGS[k] && GANGS[k].leg ? `<span class="leg" title="Gang légendaire : équipement de départ verrouillé">★</span>` : "";
 function galonTag(g){
   const r = galon(g), k = g.kills||0, nxt = GALON_AT.find(n => n > k);
   const tip = `${GALON_NAMES[r]} · ${k} victime${k>1?"s":""}${r ? " · vétéran : +"+r+" en Combat" : ""}${nxt ? " · prochain galon à "+nxt+" victimes" : " · galon maximal"}`;
-  return r ? `<span class="galon" title="${esc(tip)}">${"▲".repeat(r)}</span>` : "";
+  return legTag(g.kind) + (r ? `<span class="galon" title="${esc(tip)}">${"▲".repeat(r)}</span>` : "");
 }
 function squadRow(g, mine){
   const a = atkInfo(G,g), it = g.items;
-  const eq = GANGS[g.kind].veh ? '<span class="dim">machine</span>' : it.length ? it.map(i => `<span class="tag ib" title="${esc(itemTip(i))}">${itemIc(i,16)}${esc(i)}</span>`).join(" ") : '<span class="dim">—</span>';
+  const eq = GANGS[g.kind].veh ? '<span class="dim">machine</span>' : it.length ? it.map(i => `<span class="tag ib${isLocked(i)?" legit":""}" title="${esc(itemTip(i))}">${itemIc(i,16)}${esc(i)}</span>`).join(" ") : '<span class="dim">—</span>';
   return `<tr class="clk" onclick="${mine?`UI.sqOpen=false;UI.tab='sector';openGang(${g.id})`:""}"><td><span class="ib">${face(g.kind,OC[g.owner],30)}<span><b style="color:${OC[g.owner]}">${esc(nm(g.kind))}</b> ${galonTag(g)}<br><span class="dim">${esc(G.names[g.owner])} · ${sid(g.loc)} · N${g.lvl||1}</span></span></span></td>
    <td class="${g.force<=3?"red":""}">${g.force}</td><td><b>${g.kills||0}</b></td><td>${a.val}</td><td>${stat(G,g,"def")}</td><td>${stat(G,g,"stl")}</td><td>${stat(G,g,"det")}</td><td>${moveRange(g)}</td><td>${eq}</td></tr>`;
 }

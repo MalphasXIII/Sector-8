@@ -1,7 +1,7 @@
 function arsenalHTML(){
   const p = me();
   const F = [["all","Tous"],["have","Acquis"],["todo","À rechercher"]];
-  let rows = Object.keys(ITEMS).sort((a,b)=>ITEMS[a].tec-ITEMS[b].tec || a.localeCompare(b)).filter(it => UI.filter==="all" || (UI.filter==="have")===G.researched[p].has(it));
+  let rows = Object.keys(ITEMS).filter(it => !ITEMS[it].gift).sort((a,b)=>ITEMS[a].tec-ITEMS[b].tec || a.localeCompare(b)).filter(it => UI.filter==="all" || (UI.filter==="have")===G.researched[p].has(it));
   return `<div class="row">${F.map(([k,l])=>`<button class="${UI.filter===k?"on":""}" onclick="UI.filter='${k}';render()">${l}</button>`).join("")}<span class="dim">${G.researched[p].size}/${Object.keys(ITEMS).length} objets</span></div><div class="scroll arsn" style="margin-top:6px"><table><tr><th>Objet</th><th>Type</th><th>Tec</th><th>Rech.</th><th>Coût</th><th>Effets</th></tr>` + rows.map(it => {
     const d = ITEMS[it], eff = [];
     for (const st of Object.keys(STAT_LONG)) if (d[st]) eff.push(`${STAT_FR[st]} ${d[st]>0?"+":""}${d[st]}`);

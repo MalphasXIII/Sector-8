@@ -242,7 +242,7 @@ function buyVeh(G, pi, kind, loc){
 }
 function addGang(G, owner, kind, loc, force){
   const g = {id: ++G.nid, owner, kind, loc, force: force != null ? force : G.P.new_force[0] + Math.floor(G.r()*(G.P.new_force[1]-G.P.new_force[0]+1)),
-    items: [], hide: false, isNew: true, order: null, xp: 0, lvl: 1};
+    items: (GANGS[kind].gear||[]).slice(), hide: false, isNew: true, order: null, xp: 0, lvl: 1};
   if (GANGS[kind].pow) G.hasPow = true;
   G.gangs[g.id] = g; return g;
 }
@@ -250,6 +250,9 @@ const S = (G, loc) => G.sec[loc];
 const gl = G => Object.values(G.gangs);
 const here = (G, loc) => gl(G).filter(g => g.loc === loc && !g.away);
 const slotOf = it => { const t = ITEMS[it].typ; return t<=1 ? "m" : t===2 ? "r" : t===3 ? "a" : "x"; };
+// objets verrouillés (équipement de légende) : ni vente, ni don, ni remplacement
+const isLocked = it => !!ITEMS[it].lock;
+const slotLocked = (g, it) => g.items.some(x => isLocked(x) && x !== it && slotOf(x) === slotOf(it));
 const SLOT_NAMES = {m:"Corps à corps", r:"Distance", a:"Armure", x:"Amplification"};
 const XPT = [0, 10, 26, 52, 90];
 
@@ -351,7 +354,7 @@ function rCap(G, p, it){
 }
 function canResearch(G, g, it){
   if (!Object.hasOwn(ITEMS,it) || GANGS[g.kind].tec < ITEMS[it].tec) return false;
-  if (ITEMS[it].only && ITEMS[it].only !== g.kind) return false;
+  if (ITEMS[it].gift || (ITEMS[it].only && ITEMS[it].only !== g.kind)) return false;
   if (ITEMS[it].tec > rCap(G, g.owner, it)) return false;
   const t = ITEMS[it].tec;
   if (t <= 5) return true;
@@ -492,7 +495,7 @@ function step(G, human, AI){
   for (const g of og){
     const o = g.order; if (o[0] !== "equip") continue;
     const it = o[1];
-    if (G.researched[g.owner].has(it) && canUse(g,it) && !g.items.includes(it)){
+    if (G.researched[g.owner].has(it) && canUse(g,it) && !g.items.includes(it) && !slotLocked(g,it)){
       const cost = itemCost(G,g,it);
       if (G.cash[g.owner] >= cost){
         const keep = g.items.filter(x => slotOf(x) !== slotOf(it));
@@ -712,12 +715,12 @@ function checkVictory(G){
 // ======= ACTIONS IMMÉDIATES (phase de commandement) =======
 const sellValue = it => Math.floor(ITEMS[it].cos / 2);
 function actSell(G, p, gid, it){
-  const g = G.gangs[gid]; if (!g || g.owner!==p || !g.items.includes(it)) return false;
+  const g = G.gangs[gid]; if (!g || g.owner!==p || !g.items.includes(it) || isLocked(it)) return false;
   g.items = g.items.filter(x => x!==it); G.cash[p] += sellValue(it); led(G,p,"sell",sellValue(it)); return true;
 }
 function actGive(G, p, from, to, it){
   const a = G.gangs[from], b = G.gangs[to];
-  if (!a||!b||a.owner!==p||b.owner!==p||a.loc!==b.loc||!a.items.includes(it)||!canUse(b,it)) return false;
+  if (!a||!b||a.owner!==p||b.owner!==p||a.loc!==b.loc||!a.items.includes(it)||!canUse(b,it)||isLocked(it)||slotLocked(b,it)) return false;
   const keep = b.items.filter(x => slotOf(x) !== slotOf(it));
   const lost = b.items.find(x => slotOf(x) === slotOf(it));   // l'objet remplacé est revendu, pas détruit en silence
   if (lost){ G.cash[p] += sellValue(lost); led(G,p,"sell",sellValue(lost)); }
@@ -729,6 +732,7 @@ function actEquip(G, p, gid, it){
   if (!G.researched[p].has(it)) return "Objet non recherché.";
   if (!canUse(g,it)) return "Niveau tech du gang insuffisant.";
   if (g.items.includes(it)) return "Déjà équipé.";
+  if (slotLocked(g,it)) return "Emplacement verrouillé.";
   const cost = itemCost(G,g,it);
   if (G.cash[p] < cost) return "Pas assez de cash.";
   const keep = g.items.filter(x => slotOf(x) !== slotOf(it));

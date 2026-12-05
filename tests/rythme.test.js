@@ -249,3 +249,16 @@ test("Trigger Jack : 1¤ d'embauche et d'entretien, 7 d'attaque avec un tir ; Ol
   assert.equal(E.canResearch(G,tj,"OLD FRIENDS"), true, "dans un labo de niveau 6+");
   s.active = s.active.map(() => false); assert.equal(E.canResearch(G,tj,"OLD FRIENDS"), false, "hors labo");
 });
+
+test("légendaire : Trigger Jack arrive équipé, ses objets sont verrouillés (vente, don, remplacement) et Old Friends se verrouille une fois équipé", () => {
+  const G = mk(); const tj = E.addGang(G,0,"TRIGGER JACK",own(G,0)[0].loc); tj.isNew = false;
+  assert.deepEqual(JSON.parse(JSON.stringify(tj.items.slice().sort())), ["BORSALINO","OLD SUIT","POLISHED SHOES"]);
+  for (const it of tj.items) assert.equal(E.actSell(G,0,tj.id,it), false);
+  const mate = E.addGang(G,0,"ED209",tj.loc), c = G.cash[0];
+  G.researched[0].add("KEVLAR VEST"); tj.items.push("OLD FRIENDS");
+  assert.equal(E.actEquip(G,0,tj.id,"KEVLAR VEST"), "Emplacement verrouillé.");
+  assert.equal(E.actSell(G,0,tj.id,"OLD FRIENDS"), false);
+  assert.equal(G.cash[0], c); assert.equal(tj.items.length, 4);
+  const other = E.addGang(G,0,"ROOFTOP SHOOTERS",tj.loc); assert.equal(E.canUse(other,"OLD SUIT"), false);
+  assert.equal(E.canResearch(G,tj,"OLD SUIT"), false);
+});
