@@ -65,3 +65,44 @@ test("attaque sur une cible déjà partie : non résolue, signalée dans le rapp
   const rec = G.combats.find(c => c.att === a.id && c.tgt === t.id);
   assert.equal(rec.reason, "outOfSector");
 });
+
+const duel = (aItems, tItems, af = 10, tf = 10) => {
+  const G = mk(); const a = own(G,0)[0], t = own(G,1)[0];
+  a.isNew = false; t.isNew = false; t.loc = a.loc; a.items = aItems; t.items = tItems; a.force = af; t.force = tf;
+  return {G, a, t};
+};
+
+test("rail gun : la Défense de la cible est divisée par deux", () => {
+  const {G, a, t} = duel(["RAIL GUN"], ["BODY ARMOR"]);
+  const full = E.stat(G,t,"def");
+  const s = E.strike(G,a,t);
+  assert.equal(s.df, Math.floor(full/2));
+  const {G:H, a:a2, t:t2} = duel(["ASSAULT RIFLE"], ["BODY ARMOR"]);
+  assert.equal(E.strike(H,a2,t2).df, E.stat(H,t2,"def"));
+  assert.ok(E.ITEMS["RAIL GUN"].desc);
+});
+
+test("shotgun : ×1,4 sans armure, ×0,6 contre un porteur d'armure", () => {
+  const bare = duel(["SHOTGUN"], []), arm = duel(["SHOTGUN"], ["BODY ARMOR"]), ref = duel(["SHOTGUN"], ["BODY ARMOR"]);
+  assert.equal(E.armored(bare.t), false); assert.equal(E.armored(arm.t), true);
+  const base = (X) => { const ai = E.atkInfo(X.G,X.a); return Math.max(0, ai.val + X.a.force - E.stat(X.G,X.t,"def")); };
+  assert.equal(E.strike(bare.G,bare.a,bare.t).nn, Math.round(base(bare)*1.4));
+  assert.equal(E.strike(arm.G,arm.a,arm.t).nn, Math.round(base(arm)*0.6));
+  assert.equal(E.armored(duel([], ["LEATHERS"]).t), false);
+});
+
+test("armure à riposte : riposte à chaque agresseur, les autres une seule fois", () => {
+  const run = items => {
+    const G = mk(); const t = own(G,1)[0]; t.isNew = false; t.hide = false; t.items = items; t.force = 40;
+    const as = [0,2,3].map(p => { const a = own(G,p)[0]; a.isNew = false; a.loc = t.loc; a.force = 12; return a; });
+    const orders = {gangs:{}}; E.step(G, {gangs:{[as[0].id]:["attack",t.id]}}, {decide:(g,p) => p===2||p===3 ? {gangs:{[as[p===2?1:2].id]:["attack",t.id]}} : {gangs:{}}});
+    return G.combats.filter(c => c.retal).length;
+  };
+  assert.equal(run(["ASSAULT ARMOR"]), 3);
+  assert.equal(run([]), 1);
+  assert.ok(E.ITEMS["ASSAULT ARMOR"].rip && E.ITEMS["ASSAULT ARMOR"].desc);
+});
+
+test("toutes les armes ont une description", () => {
+  for (const [k,v] of Object.entries(E.ITEMS)) if (v.typ <= 2) assert.ok(v.desc, k);
+});

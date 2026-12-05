@@ -71,7 +71,7 @@ const AI = {
       if (enemies.length && s.cops === 0){
         let bt = null, bvv = -9;
         for (const e of enemies){
-          const md = Math.max(0, atk(G,g)+g.force-stat(G,e,"def"))/3, th = Math.max(0, atk(G,e)+e.force-stat(G,g,"def"))/3;
+          const md = strike(G,g,e).nn/3, th = strike(G,e,g).nn/3;
           const v = (md+0.1)/(th+0.1) + (e.kind === "RIGHT HANDS" ? 1 : 0);
           if (v > bvv){ bt = e; bvv = v; }
         }

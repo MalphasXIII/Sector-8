@@ -278,6 +278,18 @@ function atkInfo(G, g){
 function moveRange(g){ let m = 1; for (const it of g.items) m = Math.max(m, ITEMS[it].mov||1); return m; }
 function dblAtk(g){ return g.items.some(it => ITEMS[it].dbl); }
 function atk(G, g){ return atkInfo(G,g).val; }
+// armure portée : une pièce du slot Armure avec au moins 3 de Défense (les vêtements ne comptent pas)
+const armored = g => g.items.some(it => ITEMS[it].typ === 3 && (ITEMS[it].def||0) >= 3);
+// dés d'une attaque de a sur t : l'arme modifie la Défense adverse (pen) ou le nombre de dés selon l'armure (arm/bare)
+function strike(G, a, t){
+  const ai = atkInfo(G,a), W = ai.w ? ITEMS[ai.w] : null;
+  const dfFull = stat(G,t,"def"), df = W && W.pen ? Math.floor(dfFull * W.pen) : dfFull;
+  let nn = Math.max(0, ai.val + a.force - df);
+  const mult = W && W.arm ? (armored(t) ? W.arm : W.bare) : 1;
+  if (mult !== 1) nn = Math.round(nn * mult);
+  return {ai, df, nn};
+}
+const riposteAll = g => g.items.some(it => ITEMS[it].rip);
 // pot-de-vin : plus un secteur est déjà arrosé, plus c'est cher, et l'effet s'érode plus vite
 const bribeCost = (G,s) => G.P.bribe_cost + Math.floor((s.bribe||0) / (G.P.bribe_step||3));
 function tol(G, s){ return G.P.class_tol[s.cls] + (district(s)?.tolerance ?? 0) + siteSum(G,s,"tol") + s.bribe - s.snitch; }
@@ -463,7 +475,7 @@ function step(G, human, AI){
       const hp = Math.min(0.85, Math.max(0.15, 0.5 + 0.05*(stlEff(G,t) - bestDet(G,a.loc,a.owner))));
       if (G.r() < hp){ skip(a,{...t,kind:null},"hidden"); ev(G,"miss",`${a.kind} (${pname(G,a.owner)}) ne trouve pas ${t.kind} (${pname(G,t.owner)}) en ${sid(a.loc)}`, a.loc, [a.owner,t.owner]); continue; }
     }
-    const ai = atkInfo(G,a), df = stat(G,t,"def"), nn = Math.max(0, ai.val + a.force - df);
+    const {ai, df, nn} = strike(G,a,t);
     pend.push([t.id, bv(G,nn), a.id, nn, {atk:ai.val, w:ai.w, df, retal:false}]);
     if (dblAtk(a)) pend.push([t.id, bv(G,nn), a.id, nn, {atk:ai.val, w:ai.w, df, retal:false, second:true}]);
   }
@@ -471,9 +483,10 @@ function step(G, human, AI){
   for (const [tid,d,aid] of pend.slice()){
     const t = G.gangs[tid], a = G.gangs[aid]; if (!t || !a) continue;
     const to = t.order;
-    if ((!to || to[0] !== "attack") && !t.hide && !retal.has(t.id)){
-      retal.add(t.id);
-      const ai = atkInfo(G,t), df = stat(G,a,"def"), nn = Math.max(0, ai.val + t.force - df);
+    const key = riposteAll(t) ? t.id + ":" + a.id : t.id;
+    if ((!to || to[0] !== "attack") && !t.hide && !retal.has(key)){
+      retal.add(key);
+      const {ai, df, nn} = strike(G,t,a);
       pend.push([a.id, bv(G,nn), t.id, nn, {atk:ai.val, w:ai.w, df, retal:true}]);
     }
   }

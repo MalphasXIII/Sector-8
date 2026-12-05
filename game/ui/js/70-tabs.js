@@ -6,7 +6,7 @@ function arsenalHTML(){
     const d = ITEMS[it], eff = [];
     for (const st of Object.keys(STAT_LONG)) if (d[st]) eff.push(`${STAT_FR[st]} ${d[st]>0?"+":""}${d[st]}`);
     const have = G.researched[p].has(it), pr = G.rprog[p][it]||0;
-    return `<tr><td class="${have?"ph":""}">${itemIc(it,26)}${esc(it)}</td><td class="dim">${ITYPE[d.typ]}</td><td>${d.tec}</td><td>${have?"✔":`${pr}/${d.rc}`}</td><td>${d.cos}</td><td class="dim">${eff.join(" · ")}</td></tr>`;
+    return `<tr title="${esc(itemNote(it))}"><td class="${have?"ph":""}">${itemIc(it,26)}${esc(it)}${d.desc?`<div class="dim" style="font-size:11px;font-weight:400">${esc(itemNote(it))}</div>`:""}</td><td class="dim">${ITYPE[d.typ]}</td><td>${d.tec}</td><td>${have?"✔":`${pr}/${d.rc}`}</td><td>${d.cos}</td><td class="dim">${eff.join(" · ")}</td></tr>`;
   }).join("") + `</table></div>`;
 }
 function rankHTML(){

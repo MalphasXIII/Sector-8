@@ -69,10 +69,9 @@ function enemiesBlock(g){
   const allEn = here(G,g.loc).filter(x => x.owner !== g.owner);
   const hidden = allEn.length - en.length;
   if (!en.length) return `<div class="dim" style="margin:6px 0">Aucun adversaire repéré ici${hidden>0?` (${hidden} caché(s) : votre Détection ne bat pas leur Furtivité)`:""}.</div>`;
-  const myAtk = atk(G,g) + g.force;
   let h = `<h3>Adversaires présents</h3><table><tr><th>Gang</th><th>F</th><th>Atq</th><th>Déf</th><th>Fur</th><th>Dét</th><th>Combat si vous attaquez</th><th></th></tr>`;
   for (const e of en){
-    const dice = Math.max(0, myAtk - stat(G,e,"def")), back = Math.max(0, atk(G,e) + e.force - stat(G,g,"def"));
+    const dice = strike(G,g,e).nn, back = strike(G,e,g).nn;
     const dm = dice/3, bk = back/3, sel = o && o[0]==="attack" && o[1]===e.id;
     const retal = e.hide ? "" : "";
     h += `<tr style="${sel?"background:#2b2416":""}"><td><span class="ib">${face(e.kind,OC[e.owner],32)}<span><b style="color:${OC[e.owner]}">${esc(nm(e.kind))}</b><br><span class="dim">${esc(G.names[e.owner])}${e.items.length?" · "+e.items.map(esc).join(", "):""}</span></span></span></td>
@@ -80,7 +79,7 @@ function enemiesBlock(g){
       <td class="mono">${dice} dés → <b class="${dm>=e.force?"ph":""}">~${fmt(dm)}</b> dégâts<br><span class="dim">riposte : ${back} dés → <span class="${bk>=g.force?"red":""}">~${fmt(bk)}</span></span></td>
       <td><button class="danger ${sel?"on":""}" onclick="setOrder(${g.id},['attack',${e.id}])">${sel?"✔ ":""}Attaquer</button></td></tr>`;
   }
-  h += `</table><div class="dim" style="font-size:11px">Dés = Atq − Déf adverse ; chaque dé réussit 1 fois sur 3, un succès = 1 Force perdue. Un adversaire qui n'attaque pas riposte une fois.${hidden>0?` ${hidden} autre(s) adversaire(s) non repéré(s).`:""}</div>`;
+  h += `</table><div class="dim" style="font-size:11px">Dés = Atq − Déf adverse ; chaque dé réussit 1 fois sur 3, un succès = 1 Force perdue. Un adversaire qui n'attaque pas riposte une fois, sauf s'il porte une armure à riposte (une fois par agresseur).${hidden>0?` ${hidden} autre(s) adversaire(s) non repéré(s).`:""}</div>`;
   return h;
 }
 function atkParts(g){

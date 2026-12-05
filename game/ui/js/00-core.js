@@ -31,6 +31,16 @@ function svgIc(id, x, y, sz, op, extra){
   const s = HAS_ART && SPR[id]; if (!s) return "";
   return `<svg x="${x}" y="${y}" width="${sz}" height="${sz}" viewBox="${s[1]} ${s[2]} ${s[3]} ${s[3]}" opacity="${op==null?1:op}" ${extra||""} pointer-events="none"><use href="#atl-${s[0]}"/></svg>`;
 }
+// description d'un objet : texte + effets spéciaux calculés depuis les données
+function itemNote(it){
+  const d = ITEMS[it]; if (!d) return "";
+  const x = [];
+  if (d.pen) x.push(`Divise la Défense de la cible par ${+(1/d.pen).toFixed(1)}`);
+  if (d.arm) x.push(`Dégâts ×${d.arm} sur un porteur d'armure, ×${d.bare} sans armure`);
+  if (d.dbl) x.push("Double attaque (une seule riposte)");
+  if (d.rip) x.push("Riposte à chaque agression");
+  return [d.desc, x.join(" · ")].filter(Boolean).join(" — ");
+}
 const itemIc = (it, sz, t) => ic("item_"+slug(it), sz, "", t);
 const SITE_ID = n => "building_"+slug(n);
 const DIST = ["up","um","mi","lm","lo"];
@@ -78,7 +88,7 @@ const TIP = {
   sell:"Revendre l'objet choisi pour 50% de son prix.",
   give:"Donner l'objet à un autre squad présent dans le même secteur.",
   term:"Licencier ce squad, immédiatement et sans remboursement.",
-  attack:"Attaquer ce squad : (Atq + Force − Défense adverse) dés, chaque succès (1 chance sur 3) retire 1 Force. S'il n'attaque pas, l'adversaire riposte une fois.",
+  attack:"Attaquer ce squad : (Atq + Force − Défense adverse) dés, chaque succès (1 chance sur 3) retire 1 Force. S'il n'attaque pas, l'adversaire riposte une fois (à chaque agresseur s'il porte une armure à riposte).",
   reroll:"Remplace un gang de la file de recrutement par un tirage aléatoire (au lieu de recruter ce tour).",
   repeat:"Réappliquer les ordres du tour précédent aux squads qui peuvent encore les exécuter.",
   end:"Terminer le tour : tous les ordres sont résolus simultanément (IA comprise).",
