@@ -35,7 +35,7 @@
 #app.hud .chip .rel{margin:0;font-size:10px;line-height:1.2}#app.hud .chip .rel svg,#app.hud .chip .rel .sp{vertical-align:middle}
 #app.hud .chip .pw{font-size:9px;text-align:right;line-height:1.2}
 #app.hud .chip.me{background:rgba(40,32,12,.45)}
-#app.hud .tipbox{position:absolute;z-index:4;left:10px;bottom:52px;width:var(--lw);margin:0}
+#app.hud .tipbox{position:absolute;z-index:4;left:10px;bottom:calc(var(--deckh,44px) + 16px);width:var(--lw);margin:0}
 #app.hud .tipbox.off{width:auto}
 #app.hud #side{position:absolute;z-index:4;top:8px;right:10px;bottom:52px;width:var(--sw)}
 #app.hud.side-left #side{right:auto;left:calc(var(--lw) + 20px)}

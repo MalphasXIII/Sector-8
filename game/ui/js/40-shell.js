@@ -65,6 +65,9 @@ function render(){
   renderModal();
   document.body.classList.toggle("cmove", !!(UI.move && G && !UI.setup));
   autoTips($("app")); autoTips($("modal"));
+  // le bandeau Conseil reste au-dessus du panneau de recrutement, qu'il soit replié, ouvert ou déployé
+  const rd = document.getElementById("recruitment-panel"), setH = () => $("app").style.setProperty("--deckh", (rd ? Math.ceil(rd.getBoundingClientRect().height) : 44) + "px");
+  setH(); if (rd && window.ResizeObserver){ (window._deckRO = window._deckRO || new ResizeObserver(() => { const r = document.getElementById("recruitment-panel"); if (r) $("app").style.setProperty("--deckh", Math.ceil(r.getBoundingClientRect().height) + "px"); })).disconnect(); window._deckRO.observe(rd); }
 }
 function renderSetup(){
   $("app").className = "";
