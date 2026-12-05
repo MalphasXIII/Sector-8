@@ -20,7 +20,7 @@ const POWER_GANGS = {
   "TOLL COLLECTORS": {pow:"rack",hir:6,  upk:1, tec:3, com:2, def:1, stl:1, det:1, cha:2, ctr:1, hel:0, inf:1, res:0, str:1, bla:1, ran:0, fig:1, mar:0},
 };
 Object.assign(GANGS, POWER_GANGS);
-const GANG_POOL = Object.keys(GANGS).filter(n => n !== "RIGHT HANDS");
+const GANG_POOL = Object.keys(GANGS).filter(n => n !== "RIGHT HANDS" && !GANGS[n].veh);   // les machines ne se tirent qu'une fois leur plan recherché
 const SITE_POOL = Object.keys(SITES).filter(n => n !== "HEADQUARTERS");
 const CLASS_NAMES = ["Haut-quartier","Quartier aisé","Banlieue moyenne","Quartier ouvrier","Bas-fonds"];
 const CLASS_CODES = ["UP","UM","MI","LM","LO"];
@@ -143,7 +143,8 @@ function districtLayout(G, topo){
     seeds.reduce((best,seed,i) => topo.dist[c][seed] < topo.dist[c][seeds[best]] ? i : best, 0));
 }
 
-const hireRoom = (G,p) => gangCount(G,p) < Math.min(G.P.max_gangs, G.sec.reduce((n,s)=>n+(s.owner===p?1:0),0));
+const slotsOf = kind => GANGS[kind].slots || 1;
+const hireRoom = (G,p,kind) => gangCount(G,p) + (kind ? slotsOf(kind) : 1) <= Math.min(G.P.max_gangs, G.sec.reduce((n,s)=>n+(s.owner===p?1:0),0));
 function hireCost(G,p,kind,loc){
   return Math.round(GANGS[kind].hir * bonus(G,p,G.sec[loc],"hire"));
 }
@@ -218,7 +219,11 @@ function newGame(opt){
   if (typeof dipInit === "function") dipInit(G);
   return G;
 }
-function drawGang(G){ return pick(G, GANG_POOL); }
+function drawGang(G, p){
+  const U = p == null ? [] : [...G.researched[p]].map(k => ITEMS[k] && ITEMS[k].unit).filter(Boolean);
+  if (U.length && G.r() < 0.18) return pick(G, U);
+  return pick(G, GANG_POOL);
+}
 function addGang(G, owner, kind, loc, force){
   const g = {id: ++G.nid, owner, kind, loc, force: force != null ? force : G.P.new_force[0] + Math.floor(G.r()*(G.P.new_force[1]-G.P.new_force[0]+1)),
     items: [], hide: false, isNew: true, order: null, xp: 0, lvl: 1};
@@ -267,6 +272,7 @@ function stat(G, g, k){
 }
 // meilleure option d'attaque : mains nues, arme de mêlée ou arme à distance (les bonus de Combat d'une arme inutilisée ne comptent pas)
 function atkInfo(G, g){
+  if (GANGS[g.kind].veh){ const v = GANGS[g.kind].atk + 2*((g.lvl||1)-1); return {val: v, w: null, sk: v, com: 0, lab: "Armement embarqué"}; }
   const com = stat(G,g,"com"), mel = g.items.find(it => ITEMS[it].typ <= 1), ran = g.items.find(it => ITEMS[it].typ === 2);
   const cm = mel ? ITEMS[mel].com||0 : 0, cr = ran ? ITEMS[ran].com||0 : 0;
   const un = Math.max(stat(G,g,"str")+stat(G,g,"fig"), stat(G,g,"mar"));
@@ -275,8 +281,8 @@ function atkInfo(G, g){
   if (ran){ const sk = stat(G,g,"ran"), c = com - cm; if (c+sk > best.val) best = {val:c+sk, w:ran, sk, com:c, lab:"Tir"}; }
   return best;
 }
-function moveRange(g){ let m = 1; for (const it of g.items) m = Math.max(m, ITEMS[it].mov||1); return m; }
-function dblAtk(g){ return g.items.some(it => ITEMS[it].dbl); }
+function moveRange(g){ let m = GANGS[g.kind].mov || 1; for (const it of g.items) m = Math.max(m, ITEMS[it].mov||1); return m; }
+function dblAtk(g){ return !!GANGS[g.kind].dbl || g.items.some(it => ITEMS[it].dbl); }
 function atk(G, g){ return atkInfo(G,g).val; }
 // armure portée : une pièce du slot Armure avec au moins 3 de Défense (les vêtements ne comptent pas)
 const armored = g => g.items.some(it => ITEMS[it].typ === 3 && (ITEMS[it].def||0) >= 3);
@@ -287,8 +293,11 @@ function strike(G, a, t, chainIdx){
   let val = ai.val;
   if (far){ const mel = a.items.find(it => ITEMS[it].typ <= 1); val = stat(G,a,"com") - (mel ? ITEMS[mel].com||0 : 0) + stat(G,a,"ran"); }
   if (chainIdx != null && W && W.chain) val += W.chain[chainIdx] - (W.com||0);
-  const dfFull = stat(G,t,"def"), df = W && W.pen ? Math.floor(dfFull * W.pen) : dfFull;
+  let dfFull = stat(G,t,"def");
+  if (GANGS[a.kind].siege && G.sec[t.loc].owner === t.owner) dfFull -= siteSum(G, G.sec[t.loc], "def");   // le SCOLOPENDRA ignore les défenses de site
+  const df = W && W.pen ? Math.floor(dfFull * W.pen) : dfFull;
   let nn = Math.max(0, val + a.force - df);
+  if (W && W.mach && GANGS[t.kind].veh) nn *= W.mach;
   const mult = W && W.arm ? (armored(t) ? W.arm : W.bare) : 1;
   if (mult !== 1) nn = Math.round(nn * mult);
   if (far) nn = Math.max(0, nn - (G.P.blind_pen ?? 2));
@@ -313,9 +322,10 @@ function bestDet(G, loc, o){
   return Math.max(...gs.map(g => stat(G,g,"det"))) + (gs.length-1);
 }
 function visible(G, g, o){ return bestDet(G, g.loc, o) >= stlEff(G, g) || (typeof csActive === "function" && csActive(G,o) && g.owner !== o && G.sec[g.loc].owner === o); }
-function canUse(g, it){ return GANGS[g.kind].tec >= ITEMS[it].tec; }
+function canUse(g, it){ return !GANGS[g.kind].veh && ITEMS[it].typ !== 5 && GANGS[g.kind].tec >= ITEMS[it].tec; }   // ni équipement pour les machines, ni plan équipable
 function rLane(it){ const t = ITEMS[it].typ; return t<=1 ? 0 : t-1; }
-function rCap(G, p, it){ // tech max recherchable dans la filière : dernier palier acquis + research_ahead
+function rCap(G, p, it){
+  if (ITEMS[it].typ === 5) return 99;   // les machines ne dépendent pas d'un palier : la techno 7-10 et le labo suffisent // tech max recherchable dans la filière : dernier palier acquis + research_ahead
   const ln = rLane(it); let f = 0;
   for (const k of G.researched[p]) if (rLane(k) === ln && ITEMS[k].tec > f) f = ITEMS[k].tec;
   return f + G.P.research_ahead;
@@ -338,7 +348,7 @@ function itemCost(G, g, it){
 }
 function chaosDice(G, g){ return Math.max(0, g.force + G.P.chaos_base + G.P.chaos_cha * stat(G,g,"cha")); }
 function sectorCount(G,p){ let n=0; for (const s of G.sec) if (s.owner===p) n++; return n; }
-function gangCount(G,p){ return gl(G).filter(g=>g.owner===p).length; }
+function gangCount(G,p){ return gl(G).reduce((n,g) => n + (g.owner === p ? slotsOf(g.kind) : 0), 0); }   // les machines occupent 2 ou 3 emplacements
 function upkeepOf(G,p){ return gl(G).filter(g=>g.owner===p).reduce((a,g)=>{const u=GANGS[g.kind].upk; return a + (u>0 ? u*G.P.upkeep_mult : u);},0); }
 function incomeOf(G,p){ let v=0; for (const s of G.sec) if (s.owner===p) v += sectorIncome(G,s,p); return v; }
 
@@ -440,11 +450,11 @@ function step(G, human, AI){
       const [slot, loc] = od.hire; const kind = G.queue[pi][slot];
       if (!GANGS[kind] || G.sec[loc]?.owner !== pi) continue;
       const gh = hireCost(G,pi,kind,loc);
-      if (G.cash[pi] >= gh && hireRoom(G,pi) && G.sec[loc].owner === pi && countOwner(G,loc,pi) < P.max_per_sector){
-        G.cash[pi] -= gh; addGang(G, pi, kind, loc); G.queue[pi][slot] = drawGang(G);
+      if (G.cash[pi] >= gh && hireRoom(G,pi,kind) && G.sec[loc].owner === pi && countOwner(G,loc,pi) < P.max_per_sector){
+        G.cash[pi] -= gh; addGang(G, pi, kind, loc); G.queue[pi][slot] = drawGang(G,pi);
         ev(G,"hire",`${pname(G,pi)} recrute ${kind} en ${sid(loc)} (−${gh})`, loc, [pi]);
       }
-    } else if (Number.isInteger(od.dismiss) && od.dismiss >= 0 && od.dismiss < G.queue[pi].length) G.queue[pi][od.dismiss] = drawGang(G);
+    } else if (Number.isInteger(od.dismiss) && od.dismiss >= 0 && od.dismiss < G.queue[pi].length) G.queue[pi][od.dismiss] = drawGang(G,pi);
   }
   // entretien
   for (const g of gl(G)){ const u = GANGS[g.kind].upk; G.cash[g.owner] -= u > 0 ? u*P.upkeep_mult : u; }

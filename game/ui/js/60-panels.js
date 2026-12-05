@@ -26,7 +26,7 @@ function gangCard(g, mineFlag){
   const eq = g.items.map(i => `<span class="tag ib" title="${esc(itemTip(i))}">${itemIc(i,16)}${esc(i)}</span>`).join("");
   const o = UI.pend.gangs[g.id];
   return `<div class="gcard ${UI.gpop===g.id?"sel":""} ${mineFlag?"":"en"}" onclick="openGang(${g.id})">${face(g.kind,col,56)}
-   <div><div class="row" style="justify-content:space-between"><b style="color:${col};letter-spacing:.04em">${nm(g.kind)} <span class="dim" style="font-weight:400" title="Niveau d'expérience">N${g.lvl||1}</span>${powTag(g.kind)}</b><span class="mono"><b class="gold">Atq ${atk(G,g)+g.force}</b> <span class="dim">· Déf ${stat(G,g,"def")} · Force ${g.force}/10 · ent. ${k.upk}</span></span></div>
+   <div><div class="row" style="justify-content:space-between"><b style="color:${col};letter-spacing:.04em">${nm(g.kind)} <span class="dim" style="font-weight:400" title="Niveau d'expérience">N${g.lvl||1}</span>${powTag(g.kind)}${vehTag(g.kind)}</b><span class="mono"><b class="gold">Atq ${atk(G,g)+g.force}</b> <span class="dim">· Déf ${stat(G,g,"def")} · Force ${g.force}/10 · ent. ${k.upk}</span></span></div>
    <div class="bar ${g.force<=3?"low":""}"><i style="width:${fl}%"></i></div>
    ${statGrid(totVals(g), atk(G,g)+g.force)}
    <div>${eq}${g.isNew?'<span class="tag amb ib">nouveau : inactif ce tour</span>':""}${g.hide?'<span class="tag ib">caché</span>':""}</div>

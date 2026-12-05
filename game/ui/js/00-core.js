@@ -2,7 +2,7 @@
 const OC = ["#e3b04b","#78a6c9","#c9606b","#93b886","#a58fc8","#d28d5a"];
 const STAT_FR = {com:"Cbt",def:"Déf",stl:"Fur",det:"Dét",cha:"Chaos",ctr:"Ctrl",hel:"Soin",inf:"Infl",res:"Rech",str:"For",bla:"Lame",ran:"Tir",fig:"Bag",mar:"Arts M."};
 const STAT_LONG = {com:"Combat",def:"Défense",stl:"Furtivité",det:"Détection",cha:"Chaos",ctr:"Contrôle",hel:"Soin",inf:"Influence",res:"Recherche",str:"Force",bla:"Lame",ran:"Tir",fig:"Bagarre",mar:"Arts martiaux"};
-const ITYPE = ["Arme contondante","Arme blanche","Arme à distance","Armure","Accessoire"];
+const ITYPE = ["Arme contondante","Arme blanche","Arme à distance","Armure","Accessoire","Plan de machine"];
 const SITE_FR = {};
 let G = null, UI = {autonext:true, gpop:null, tab:"sector", sel:null, gsel:null, move:false, hq:null, pend:null, setup:true, report:null, filter:"all", note:""};
 const $ = id => document.getElementById(id);
@@ -111,7 +111,9 @@ function lvlHTML(g){
    <div class="row" style="justify-content:space-between;font-size:11px"><span class="dim ib">${ic("rank_level_"+L,20)}NIVEAU <b class="gold">${L}</b>/5</span><span class="mono dim">${nx?`XP ${xp}/${nx}`:"niveau max"}</span></div>
    <div class="bar" style="height:4px"><i style="width:${pct}%;background:#9fd0c4"></i></div><div class="lv">${boxes}</div></div>`;
 }
+const vehTag = k => GANGS[k].veh ? `<span class="tag" title="Machine : ${GANGS[k].slots} emplacements de gang, ${GANGS[k].mov} cases par tour, Attaque ${GANGS[k].atk} (+2 par niveau), aucun équipement. Dégâts doublés face aux lance-roquettes.">Machine · ${GANGS[k].slots} empl. · mvt ${GANGS[k].mov} · Att ${GANGS[k].atk}</span>` : "";
 function slotsHTML(g){
+  if (GANGS[g.kind].veh) return `<div class="dim" style="margin:4px 0">Machine : ni arme, ni armure, ni équipement. Attaque ${atkInfo(G,g).val} (+2 par niveau). ${GANGS[g.kind].slots} emplacements.</div>`;
   const mine = g.owner === me();
   return `<div class="slots">${["m","r","a","x"].map(sl => { const it = g.items.find(x => slotOf(x)===sl); const on = mine && UI.eqSlot && UI.eqSlot.gid===g.id && UI.eqSlot.sl===sl;
     const tip = mine ? (it ? itemTip(it)+"\nCliquer : vendre, donner ou ne rien faire" : "Cliquer : choisir un équipement pour cet emplacement") : SLOT_NAMES[sl]+(it?" — "+itemTip(it):"");

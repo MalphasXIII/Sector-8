@@ -154,3 +154,36 @@ test("IA : un tireur à distance utilise le tir aveugle, et les nouveaux objets 
   const d = x => E.ITEMS[x];
   assert.ok(E.AI.perkValue(d("RAIL GUN")) > 0 && E.AI.perkValue(d("ELECTRIC GUN")) > 0 && E.AI.perkValue(d("METABOLIC BOOSTER")) > 0 && E.AI.perkValue(d("ASSAULT ARMOR")) > 0);
 });
+
+test("machines : emplacements, mouvement, attaque 25 (+2/niveau), aucun équipement", () => {
+  const G = mk(); const p = 0;
+  const V = ["SCRAP TANK","NIETZSCHE BIKERS","FAMOUS GENDARME WITH A CENTAUR","ED209","SCOLOPENDRA"];
+  for (const k of V){ assert.ok(E.GANGS[k].veh); assert.ok([2,3].includes(E.slotsOf(k))); assert.ok([2,3].includes(E.GANGS[k].mov)); assert.ok(E.GANGS[k].tec >= 7 && E.GANGS[k].tec <= 10); }
+  assert.ok(!Object.keys(E.GANGS).filter(k => !E.GANGS[k].veh).some(k => E.GANGS[k].veh));
+  const g = E.addGang(G,p,"ED209",own(G,p)[0].loc); g.isNew = false;
+  assert.equal(E.atkInfo(G,g).val, 25); g.lvl = 3; assert.equal(E.atkInfo(G,g).val, 29);
+  assert.equal(E.moveRange(g), 2);
+  for (const it of Object.keys(E.ITEMS)) assert.equal(E.canUse(g,it), false, it);
+  const before = E.gangCount(G,p); E.addGang(G,p,"SCOLOPENDRA",g.loc); assert.equal(E.gangCount(G,p), before + 3);
+  assert.equal(E.hireRoom(G,p,"SCOLOPENDRA"), false);
+});
+
+test("machines : recrutables seulement une fois le plan recherché", () => {
+  const G = mk(); const seen = new Set();
+  for (let i = 0; i < 400; i++) seen.add(E.drawGang(G,0));
+  assert.ok(![...seen].some(k => E.GANGS[k].veh));
+  G.researched[0].add("WAR RIG");
+  const seen2 = new Set(); for (let i = 0; i < 400; i++) seen2.add(E.drawGang(G,0));
+  assert.ok(seen2.has("FAMOUS GENDARME WITH A CENTAUR"));
+  assert.ok([...seen2].every(k => !E.GANGS[k].veh || k === "FAMOUS GENDARME WITH A CENTAUR"));
+});
+
+test("lance-roquettes ×2 contre une machine ; SCOLOPENDRA ignore la défense de site", () => {
+  const a = mk(); const x = own(a,0)[0], y = own(a,1)[0]; x.isNew = false; y.isNew = false; y.loc = x.loc; x.items = ["ROCKET LAUNCHER"]; x.force = 10;
+  const normal = E.strike(a,x,y).nn; y.kind = "ED209"; y.force = 10; const v = E.strike(a,x,y).nn;
+  const base = Math.max(0, E.atkInfo(a,x).val + x.force - E.stat(a,y,"def"));
+  assert.equal(v, base * 2); assert.ok(normal >= 0);
+  const b = mk(); const s = own(b,0)[0], t = own(b,1)[0]; s.isNew = false; t.isNew = false; t.loc = s.loc; s.kind = "SCOLOPENDRA"; b.sec[t.loc].owner = t.owner;
+  const sd = E.stat(b,t,"def"); const r = E.strike(b,s,t);
+  assert.ok(r.df <= sd);
+});

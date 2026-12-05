@@ -22,7 +22,7 @@ function botHTML(){
       <div class="q">${q}</div>
       <details class="recruit-details" ${UI.recruitDetails?"open":""} ontoggle="UI.recruitDetails=this.open">
         <summary>Statistiques des candidats</summary>
-        <div class="q">${G.queue[p].map(k=>{ const g = GANGS[k]; return `<div><strong>${esc(nm(k))}</strong>${powTag(k)}${statGrid(baseVals(k),g.com+Math.max(g.str+g.fig,g.mar),"Atq*")}</div>`; }).join("")}</div>
+        <div class="q">${G.queue[p].map(k=>{ const g = GANGS[k]; return `<div><strong>${esc(nm(k))}</strong>${powTag(k)}${vehTag(k)}${statGrid(baseVals(k),g.com+Math.max(g.str+g.fig,g.mar),"Atq*")}</div>`; }).join("")}</div>
       </details></div>`;
   }
   const rdock = `<section class="dock rdock" id="recruitment-panel" aria-label="Recrutement">${rOpen?rc.split("<div class=\"dc\">")[0]:""}<div class="dglass">${rOpen?"<div class=\"dc\">"+rc.split("<div class=\"dc\">")[1]:""}<div class="dh">${chev(rOpen,"toggleDeck()",rOpen?"Replier le recrutement":"Déplier le recrutement")}<span class="dim">${status}</span></div></div></section>`;
@@ -37,7 +37,7 @@ function toggleDeck(){
   document.querySelector('#bot .rdock .chev')?.focus({preventScroll:true});
 }
 function pickHire(i){
-  if (!hireRoom(G,me())){ UI.note = "Recrutement impossible : 1 gang par secteur contrôlé au maximum"; render(); return; }
+  if (!hireRoom(G,me(),G.queue[me()][i])){ UI.note = "Recrutement impossible : emplacements pleins (1 par secteur contrôlé ; les machines en occupent 2 ou 3)"; render(); return; }
   const p = me();
   if (UI.pend.hire && UI.pend.hire[0]===i){ UI.pend.hire = null; UI.hq = null; render(); return; }
   UI.pend.dismiss = null;
@@ -81,4 +81,4 @@ function endTurn(abort){
   render();
 }
 
-const TLANES = [["Corps à corps", it => ITEMS[it].typ<=1], ["Distance", it => ITEMS[it].typ===2], ["Armure", it => ITEMS[it].typ===3], ["Amplification", it => ITEMS[it].typ===4]];
+const TLANES = [["Corps à corps", it => ITEMS[it].typ<=1], ["Distance", it => ITEMS[it].typ===2], ["Armure", it => ITEMS[it].typ===3], ["Amplification", it => ITEMS[it].typ===4], ["Machines", it => ITEMS[it].typ===5]];

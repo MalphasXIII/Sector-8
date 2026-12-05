@@ -26,7 +26,8 @@ const AI = {
     const scores = G.queue[p].map(k => AI.gangScore(pf, k, G.turn));
     const pool = mysec.filter(s => countOwner(G,s.loc,p) < P.max_per_sector);
     let quality = 0.3;
-    if (hireRoom(G,p)) for (const s of pool) for (const [i,k] of G.queue[p].entries()){
+    for (const s of pool) for (const [i,k] of G.queue[p].entries()){
+      if (!hireRoom(G,p,k)) continue;
       const cost = hireCost(G,p,k,s.loc);
       const value = scores[i] + (GANGS[k].hir-cost)/14 + siteSum(G,s,"hel")*.12;
       if (value > quality && spend >= cost){ quality = value; res.hire = [i,s.loc]; }
@@ -192,7 +193,7 @@ const AI = {
       const d = ITEMS[it];
       if (G.researched[p].has(it) || !canResearch(G,g,it)) continue;
       const left = d.rc - (G.rprog[p][it]||0);
-      const val = (d.com + d.def + d.hel*0.8 + d.res*0.6 + d.stl*0.1 + d.inf*0.4 + d.cha*0.4 + (d.mov||0)*3 + (d.dbl ? 4 : 0) + AI.perkValue(d))/Math.pow(Math.max(1,d.cos),0.5);
+      const val = (d.com + d.def + d.hel*0.8 + d.res*0.6 + d.stl*0.1 + d.inf*0.4 + d.cha*0.4 + (d.mov||0)*3 + (d.dbl ? 4 : 0) + AI.perkValue(d) + (d.typ === 5 ? 18 : 0))/Math.pow(Math.max(1,d.cos),0.5);
       const v = val/(1+Math.max(0,left)*0.3);
       if (v > bvv){ best = it; bvv = v; }
     }
