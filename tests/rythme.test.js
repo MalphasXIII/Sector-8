@@ -232,3 +232,20 @@ test("économie : le registre des tours reste cohérent avec la variation de cas
   E.step(O,null,E.AI);
   assert.ok(Array.isArray(O.ledHist));
 });
+
+test("Trigger Jack : 1¤ d'embauche et d'entretien, 7 d'attaque avec un tir ; Old Friends lui est réservé (recherche et équipement)", () => {
+  const G = mk(); const tj = E.addGang(G,0,"TRIGGER JACK",own(G,0)[0].loc); tj.isNew = false;
+  assert.equal(E.GANGS["TRIGGER JACK"].hir, 1); assert.equal(E.GANGS["TRIGGER JACK"].upk, 1);
+  tj.items = ["COMBAT PISTOL"]; const pistol = E.ITEMS["COMBAT PISTOL"].com||0;
+  assert.equal(E.atkInfo(G,tj).val, E.stat(G,tj,"com") + 5);
+  assert.equal(E.stat(G,tj,"ran"), 5);
+  tj.items = ["OLD FRIENDS"]; assert.equal(E.stat(G,tj,"ran"), 15);
+  const other = own(G,0).find(g => g.id !== tj.id);
+  assert.equal(E.canUse(other,"OLD FRIENDS"), false); assert.equal(E.canResearch(G,other,"OLD FRIENDS"), false);
+  assert.equal(E.canUse(tj,"OLD FRIENDS"), true);
+  const s = G.sec[tj.loc]; s.owner = 0;
+  const i = s.sites.findIndex(x => E.SITES[x] && (E.SITES[x].tl||0) >= 6);
+  if (i < 0){ s.sites[0] = Object.keys(E.SITES).find(k => (E.SITES[k].tl||0) >= 6); s.active[0] = true; } else s.active[i] = true;
+  assert.equal(E.canResearch(G,tj,"OLD FRIENDS"), true, "dans un labo de niveau 6+");
+  s.active = s.active.map(() => false); assert.equal(E.canResearch(G,tj,"OLD FRIENDS"), false, "hors labo");
+});

@@ -341,16 +341,17 @@ function bestDet(G, loc, o){
   return Math.max(...gs.map(g => stat(G,g,"det"))) + (gs.length-1);
 }
 function visible(G, g, o){ return bestDet(G, g.loc, o) >= stlEff(G, g) || (typeof csActive === "function" && csActive(G,o) && g.owner !== o && G.sec[g.loc].owner === o); }
-function canUse(g, it){ return !GANGS[g.kind].veh && ITEMS[it].typ !== 5 && GANGS[g.kind].tec >= ITEMS[it].tec; }   // ni équipement pour les machines, ni plan équipable
+function canUse(g, it){ if (ITEMS[it].only && ITEMS[it].only !== g.kind) return false; return !GANGS[g.kind].veh && ITEMS[it].typ !== 5 && GANGS[g.kind].tec >= ITEMS[it].tec; }   // ni équipement pour les machines, ni plan équipable
 function rLane(it){ const t = ITEMS[it].typ; return t<=1 ? 0 : t-1; }
 function rCap(G, p, it){
-  if (ITEMS[it].typ === 5) return 99;   // les machines ne dépendent pas d'un palier : la techno 7-10 et le labo suffisent // tech max recherchable dans la filière : dernier palier acquis + research_ahead
+  if (ITEMS[it].typ === 5 || ITEMS[it].only) return 99;   // les machines ne dépendent pas d'un palier : la techno 7-10 et le labo suffisent // tech max recherchable dans la filière : dernier palier acquis + research_ahead
   const ln = rLane(it); let f = 0;
   for (const k of G.researched[p]) if (rLane(k) === ln && ITEMS[k].tec > f) f = ITEMS[k].tec;
   return f + G.P.research_ahead;
 }
 function canResearch(G, g, it){
   if (!Object.hasOwn(ITEMS,it) || GANGS[g.kind].tec < ITEMS[it].tec) return false;
+  if (ITEMS[it].only && ITEMS[it].only !== g.kind) return false;
   if (ITEMS[it].tec > rCap(G, g.owner, it)) return false;
   const t = ITEMS[it].tec;
   if (t <= 5) return true;
