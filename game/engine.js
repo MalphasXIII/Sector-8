@@ -372,7 +372,18 @@ function bestDet(G, loc, o){
   if (!gs.length) return -99;
   return Math.max(...gs.map(g => stat(G,g,"det"))) + (gs.length-1);
 }
-function visible(G, g, o){ return bestDet(G, g.loc, o) >= stlEff(G, g) || (typeof csActive === "function" && csActive(G,o) && g.owner !== o && G.sec[g.loc].owner === o); }
+// Vision : un gang à « vision N » révèle le contenu des secteurs jusqu'à N pas (gangs visibles malgré leur furtivité, sauf cachés ; secteurs explorés).
+function refreshVision(G){
+  G.vis = {};
+  for (const g of gl(G)){
+    const R = GANGS[g.kind].vision; if (!R || g.away) continue;
+    const m = G.vis[g.owner] = G.vis[g.owner] || {};
+    for (let l=0; l<G.sec.length; l++) if (cheb(g.loc,l) <= R){ m[l] = 1; if (G.explored[g.owner]) G.explored[g.owner].add(l); }
+  }
+  return G.vis;
+}
+const seenByVision = (G, g, o) => g.owner !== o && !g.hide && !!(G.vis || refreshVision(G))[o]?.[g.loc];
+function visible(G, g, o){ return bestDet(G, g.loc, o) >= stlEff(G, g) || seenByVision(G,g,o) || (typeof csActive === "function" && csActive(G,o) && g.owner !== o && G.sec[g.loc].owner === o); }
 function canUse(g, it){ if (scavSlot(g,it)) return false; if (ITEMS[it].only && ITEMS[it].only !== g.kind) return false; return !GANGS[g.kind].veh && ITEMS[it].typ !== 5 && GANGS[g.kind].tec >= ITEMS[it].tec; }   // ni équipement pour les machines, ni plan équipable
 function rLane(it){ const t = ITEMS[it].typ; return t<=1 ? 0 : t-1; }
 function rCap(G, p, it){
@@ -707,6 +718,7 @@ function step(G, human, AI){
   }
   for (const p of Object.keys(G.explored)) for (const g of gl(G)) if (g.owner === +p) G.explored[p].add(g.loc);
   for (const s of G.sec) if (s.owner !== null) G.explored[s.owner].add(s.loc);
+  refreshVision(G);
   // élimination
   for (let p=0;p<n;p++) if (G.alive[p] && (!gl(G).some(g => g.owner===p) || sectorCount(G,p) === 0)){
     G.alive[p] = false;

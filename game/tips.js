@@ -21,6 +21,7 @@ const GAME_TIPS = [
 "Beaucoup de petits gangs faibles pèsent moins qu'on ne croit : leurs attaques font peu de dégâts à des gangs bien équipés.",
 "Attaquer un gang : (Combat + arme + Force − défense adverse) dés, et chaque succès retire 1 point de Force.",
 "Un gang attaqué qui n'attaquait pas riposte une fois. L'Assault Armor et ses mini-roquettes ripostent à chaque agresseur.",
+"Les Umbra Blades et la Wire Man Team ont Vision 1 : ils révèlent le contenu des secteurs adjacents. Les Signal Disciples, presque inutiles au combat, ont Vision 2 : ils entendent tout à deux secteurs.",
 "Les Rooftop Shooters tirent en aveugle : depuis un secteur adjacent, sur un ennemi près d'un de vos gangs (−2 dés, pas de riposte).",
 "L'Electric Gun enchaîne sur deux cibles de plus dans le secteur. Le Metabolic Booster rend 1 Force par tour.",
 "Le Rail Gun divise la Défense de la cible par deux. Le Shotgun fait ×1,4 sur un adversaire sans armure et ×0,6 sur un porteur d'armure.",

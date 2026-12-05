@@ -362,3 +362,21 @@ test("RÈGLE FIXE : le moteur résout attaques et ripostes avant les déplacemen
     assert.ok(!/déplacements sont résolus avant les combats/.test(t), f+" annonce l'ancien ordre");
   }
 });
+
+test("Vision : Umbra Blades et Wire Man Team (1), Signal Disciples (2) révèlent les secteurs voisins malgré la furtivité, hors gangs cachés", () => {
+  const G = mk(); const home = own(G,0)[0].loc;
+  const topo = E.buildTopo(G.map);
+  const d1 = topo.adj[home][0], d2 = [...Array(G.sec.length).keys()].find(l => E.cheb(home,l) === 2), d3 = [...Array(G.sec.length).keys()].find(l => E.cheb(home,l) === 3);
+  const stealthy = (loc) => { const g = E.addGang(G,1,"UMBRA BLADES",loc); g.isNew = false; g.hide = false; return g; };
+  assert.equal(E.GANGS["UMBRA BLADES"].vision, 1); assert.equal(E.GANGS["WIRE MAN TEAM"].vision, 1); assert.equal(E.GANGS["SIGNAL DISCIPLES"].vision, 2);
+  const e1 = stealthy(d1), e2 = stealthy(d2), e3 = stealthy(d3);
+  for (const g of [e1,e2,e3]) g.items = [];
+  assert.equal(E.visible(G,e1,0), false, "sans vision, un gang furtif reste invisible à distance");
+  const v = E.addGang(G,0,"UMBRA BLADES",home); v.isNew = false; E.refreshVision(G);
+  assert.equal(E.visible(G,e1,0), true, "voisin révélé"); assert.equal(E.visible(G,e2,0), false, "à 2 pas : non (vision 1)");
+  assert.ok(G.explored[0].has(d1), "le secteur révélé est exploré");
+  e1.hide = true; assert.equal(E.visible(G,e1,0), false, "un gang caché reste caché");
+  delete G.gangs[v.id]; const v2 = E.addGang(G,0,"SIGNAL DISCIPLES",home); v2.isNew = false; e1.hide = false; E.refreshVision(G);
+  assert.equal(E.visible(G,e2,0), true, "vision 2"); assert.equal(E.visible(G,e3,0), false, "à 3 pas : non");
+  delete G.vis; assert.equal(E.visible(G,e1,0), true, "ancienne sauvegarde sans G.vis : recalcul");
+});
