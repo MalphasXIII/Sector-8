@@ -201,6 +201,7 @@ function preflightHTML(){
 }
 function renderModal(){
   const m = $("modal");
+  if (UI.svOpen){ $("modal").innerHTML = savesHTML(); return; }
   if (UI.helpOpen){ renderHelpModal(); return; }
   if (G && !UI.setup && !G.over && UI.preOpen && UI.pre){ m.innerHTML = preflightHTML(); return; }
   if (G && !UI.setup && !G.over && !UI.report && UI.treeOpen){ m.innerHTML = treeHTML(); return; }

@@ -88,7 +88,7 @@ function renderSetup(){
   <div class="row" style="margin:6px 0">Objectif : <span id="s_mic" class="ib"></span><select id="s_m" onchange="$('s_mic').innerHTML=ic('mode_'+this.value,36)">${Object.keys(MODES).map(k=>`<option value="${k}" ${k==="dom"?"selected":""}>${MODES[k].name} — ${MODES[k].desc}</option>`).join("")}</select></div>
   <div class="row" style="margin:6px 0">Carte : <select id="s_map"><option value="cairo" selected>Pentagonale (pavage de Cairo, 5 voisins)</option><option value="square">Carrée classique (8 voisins)</option></select></div>
   <div class="row" style="margin:6px 0">Durée des modes chronométrés : <select id="s_t"><option value="30">30 tours</option><option value="52" selected>52 tours</option><option value="80">80 tours</option><option value="120">120 tours</option></select></div>
-  <div class="setup-actions"><button class="hot" onclick="doStart()">Lancer la partie</button>${hasSave()?'<button onclick="load()">Reprendre la partie sauvegardée</button>':""}<button onclick="UI.helpOpen=true;render()">Règles</button></div>
+  <div class="setup-actions"><button class="hot" onclick="doStart()">Lancer la partie</button>${hasSave()?'<button onclick="load()">Reprendre la partie sauvegardée</button>':""}<button onclick="UI.svOpen=true;render()" title="Charger un emplacement ou importer un fichier de sauvegarde">Sauvegardes…</button><button onclick="UI.helpOpen=true;render()">Règles</button></div>
   </div>`;
   const mi = $("s_mic"); if (mi) mi.innerHTML = ic("mode_"+$("s_m").value, 36);
   renderModal();
@@ -122,7 +122,7 @@ function topHTML(){
   const f = cashForecast(); const net = f.inc - f.upk;
   const mode = MODES[G.mode];
   const left = G.free ? "partie libre" : mode.timed ? `${Math.max(0,G.P.turns-G.turn)} tours restants` : `limite ${G.P.cap||150}`;
-  return `<div id="top"><div class="info"><span class="hb"><button onclick="toggleFS()" title="${esc(TIP.fs)}">${ic("icon_hud_fullscreen",20)||ic("action_fullscreen",14)||"⛶"}</button><button onclick="exportSave()" title="Exporter la partie en cours (fichier JSON)">${ic("icon_hud_export",20)||"⭳"}</button></span><span class="dim">${mode.name.toUpperCase()} · TOUR ${G.turn+1} · ${left}</span>
+  return `<div id="top"><div class="info"><span class="hb"><button onclick="toggleFS()" title="${esc(TIP.fs)}">${ic("icon_hud_fullscreen",20)||ic("action_fullscreen",14)||"⛶"}</button><button onclick="exportSave()" title="Exporter la partie en cours (fichier JSON)">${ic("icon_hud_export",20)||"⭳"}</button><button onclick="UI.svOpen=true;render()" title="Sauvegardes : emplacements nommés, chargement, import et export de fichiers">Sauvegardes</button></span><span class="dim">${mode.name.toUpperCase()} · TOUR ${G.turn+1} · ${left}</span>
    <span class="hb"><button onclick="UI.ecoOpen=true;render()" title="Économie : toutes les sources de revenus et de dépenses, graphiques et camemberts">¤ Économie</button><button onclick="UI.sqOpen=true;render()" title="Squads : tous les squads, leur matériel, leurs stats et le classement par létalité">Squads</button></span><span class="cashl"><big class="ib">${ic("res_cash",18)||"¤"} ${fmt(G.cash[me()])}</big> <span class="${net>=0?"ph":"red"}">${net>=0?"+":""}${fmt(net)}/t</span></span>
    <span class="dim">revenus ${fmt(f.inc)} − entretien ${fmt(f.upk)}${f.hire+f.eq+f.br?` · engagé −${f.hire+f.eq+f.br}`:""}</span>
    ${UI.note?`<span class="amb note">${esc(UI.note)}</span>`:""}</div>${leftColHTML(chips)}${tipHTML()}</div>`;

@@ -19,21 +19,30 @@ function visEnemies(loc){ return here(G,loc).filter(g => g.owner !== me() && vis
 function known(loc){ return G.explored[me()].has(loc); }
 
 try{ UI.autoAdv = localStorage.getItem('co_autoadv') === '0' ? false : true; }catch(e){}
-function save(){ try{ const s = JSON.parse(JSON.stringify(G, (k,v)=> (k==="r"?undefined: v instanceof Set?{__set:[...v]}:v))); localStorage.setItem("co_save", JSON.stringify({G:s, last:UI.last, note:UI.note})); }catch(e){} }
-function load(){
-  UI.view = null;
-  try{ const raw = JSON.parse(localStorage.getItem("co_save")); if (!raw) return false;
+// --- sérialisation commune : autosave, emplacements, export, import ---
+function snapshot(){ const s = JSON.parse(JSON.stringify(G, (k,v)=> (k==="r"?undefined: v instanceof Set?{__set:[...v]}:v))); return {G:s, last:UI.last, note:UI.note}; }
+function validSave(raw){ return !!(raw && raw.G && Array.isArray(raw.G.sec) && raw.G.gangs && Array.isArray(raw.G.cash) && typeof raw.G.turn === "number"); }
+function restoreFrom(raw){
+  if (!validSave(raw)) return false;
+  try{
     G = JSON.parse(JSON.stringify(raw.G), (k,v)=> v && v.__set ? new Set(v.__set) : v);
-    G.map = G.map || "square"; TOPO = buildTopo(G.map); G.r = makeR(G); UI.setup=false; UI.sel = G.hq[0]; UI.last = raw.last||{}; UI.note = raw.note||""; resetPend(); render(); return true;
+    G.map = G.map || "square"; TOPO = buildTopo(G.map); G.r = makeR(G); UI.setup=false; UI.sel = G.hq[0]; UI.last = raw.last||{}; UI.note = raw.note||"";
+    for (const k of ["ecoOpen","sqOpen","vehOpen","treeOpen","advOpen","preOpen","helpOpen","svOpen","report","gpop","move","adv","pre"]) UI[k] = null;
+    UI.view = null; resetPend(); return true;
   }catch(e){ return false; }
 }
+function save(){ try{ localStorage.setItem("co_save", JSON.stringify(snapshot())); }catch(e){} }
+function load(){
+  UI.view = null;
+  try{ const raw = JSON.parse(localStorage.getItem("co_save")); if (!raw || !restoreFrom(raw)) return false; render(); return true; }catch(e){ return false; }
+}
+function downloadText(txt, fname){
+  const blob = new Blob([txt], {type:"application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fname;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
 function exportSave(){
-  try{
-    const g = JSON.parse(JSON.stringify(G, (k,v)=> (k==="r"?undefined: v instanceof Set?{__set:[...v]}:v)));
-    const blob = new Blob([JSON.stringify({G:g, last:UI.last, note:UI.note})], {type:"application/json"});
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "sector8-tour"+G.turn+".json";
-    document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
-  }catch(e){ alert("Export impossible : "+e.message); }
+  try{ downloadText(JSON.stringify(snapshot()), "sector8-tour"+G.turn+".json"); }catch(e){ alert("Export impossible : "+e.message); }
 }
 function hasSave(){ try{ return !!localStorage.getItem("co_save"); }catch(e){ return false; } }
 
