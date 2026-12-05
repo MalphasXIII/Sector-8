@@ -40,6 +40,7 @@ function itemNote(it){
   if (d.dbl) x.push("Double attaque (une seule riposte)");
   if (d.rip) x.push("Riposte à chaque agression");
   if (d.chain) x.push(`Arc : 2e cible combat +${d.chain[0]}, 3e cible combat +${d.chain[1]}`);
+  if (d.splash) x.push(`Explosion : ${d.splash} points de dégâts à tous les gangs du secteur visé, tireur compris`);
   if (d.regen) x.push(`+${d.regen} Force par tour`);
   return [d.desc, x.join(" · ")].filter(Boolean).join(" — ");
 }

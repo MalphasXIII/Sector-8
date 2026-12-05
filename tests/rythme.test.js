@@ -289,3 +289,24 @@ test("Trigger Jack : exige 3 Casinos, exemplaire unique, licencié il redevient 
   assert.equal(E.legendHirable(G,0,K), false, "tenu à l'écart de son ancien employeur");
   G.turn += 11; assert.equal(E.legendHirable(G,0,K), true);
 });
+
+test("Bloom Guy : techno 11 réservée, HFG 9000 cherché en labo niveau 10, l'explosion touche tout le secteur tireur compris sans riposte ni victoire contre soi", () => {
+  const G = mk(); const loc = own(G,0)[0].loc; const s = G.sec[loc]; s.owner = 0;
+  const bg = E.addGang(G,0,"BLOOM GUY",loc); bg.isNew = false;
+  assert.equal(E.GANGS["BLOOM GUY"].tec, 11); assert.ok(E.GANGS["BLOOM GUY"].hir >= 40);
+  const other = E.addGang(G,0,"ROOFTOP SHOOTERS",loc); other.isNew = false;
+  assert.equal(E.canUse(other,"HFG 9000"), false); assert.equal(E.canResearch(G,other,"HFG 9000"), false);
+  s.sites[0] = "RESEARCH LAB"; s.active[0] = true; s.active[1] = false; s.active[2] = false;
+  assert.equal(E.canResearch(G,bg,"HFG 9000"), true);
+  s.active[0] = false; assert.equal(E.canResearch(G,bg,"HFG 9000"), false, "sans labo");
+  // explosion
+  const H = mk(); const l2 = own(H,0)[0].loc;
+  const b = E.addGang(H,0,"BLOOM GUY",l2); b.isNew = false; b.items = ["HFG 9000"]; b.force = 10;
+  const ally = E.addGang(H,0,"ROOFTOP SHOOTERS",l2); ally.isNew = false; ally.force = 10;
+  const foe = E.addGang(H,1,"TROUBLE CREW",l2); foe.isNew = false; foe.force = 10; const bystander = E.addGang(H,2,"TROUBLE CREW",l2); bystander.isNew = false; bystander.force = 10;
+  E.step(H,{gangs:{[b.id]:["attack",foe.id]}},E.AI);
+  assert.ok(!H.gangs[foe.id] || H.gangs[foe.id].force < 10, "la cible encaisse");
+  assert.ok(!H.gangs[bystander.id] || H.gangs[bystander.id].force <= 8, "le tiers encaisse 2 points");
+  assert.ok(!H.gangs[ally.id] || H.gangs[ally.id].force <= 8, "l'allié aussi");
+  assert.ok(!H.gangs[b.id] || H.gangs[b.id].force <= 8, "le tireur aussi");
+});

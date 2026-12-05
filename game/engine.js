@@ -387,7 +387,7 @@ function canResearch(G, g, it){
   const s = G.sec[g.loc];
   if (s.owner !== g.owner) return false;
   let tl = 0; for (let i=0;i<3;i++) if (s.active[i]) tl = Math.max(tl, SITES[s.sites[i]].tl||0);
-  return tl >= t;
+  return tl >= Math.min(t, 10);   // le labo le plus avancé est de niveau 10 : la techno 11 (Bloom Guy) s'y cherche
 }
 function itemCost(G, g, it){
   const s = G.sec[g.loc];
@@ -553,6 +553,11 @@ function step(G, human, AI){
     pend.push([t.id, bv(G,nn), a.id, nn, {atk:ai.val, w:ai.w, df, retal:false}]);
     if (dblAtk(a)) pend.push([t.id, bv(G,nn), a.id, nn, {atk:ai.val, w:ai.w, df, retal:false, second:true}]);
     const W = ai.w && ITEMS[ai.w];
+    if (W && W.splash){   // explosion : tout le monde dans le secteur visé encaisse, tireur compris s'il y est
+      const dm = W.splash; const hit = new Set();
+      for (const x of gl(G)) if (x.loc === t.loc && x.id !== t.id && !x.away){ pend.push([x.id, dm, a.id, 0, {atk:0, w:ai.w, df:0, retal:false, splash:true}]); hit.add(x.owner); }
+      if (G.dip) for (const o of hit) if (o !== a.owner && o !== t.owner) dipIncident(G, a.owner, o, "attack", a.loc);
+    }
     if (W && W.chain){   // arc électrique : jusqu'à deux cibles de plus dans le secteur, sans allié ni gang caché
       const others = gl(G).filter(x => x.loc === t.loc && x.id !== t.id && x.owner !== a.owner && !x.away && !x.hide && !(G.dip && G.dip.rel[a.owner][x.owner] === "ally")).sort((x,y) => y.force - x.force);
       W.chain.forEach((_, i) => { const v = others[i]; if (!v) return; const c = strike(G,a,v,i);
@@ -561,8 +566,8 @@ function step(G, human, AI){
     }
   }
   const retal = new Set();
-  for (const [tid,d,aid] of pend.slice()){
-    const t = G.gangs[tid], a = G.gangs[aid]; if (!t || !a) continue;
+  for (const [tid,d,aid,,inf] of pend.slice()){
+    const t = G.gangs[tid], a = G.gangs[aid]; if (!t || !a || inf.splash || t.id === a.id) continue;
     const to = t.order;
     const key = riposteAll(t) ? t.id + ":" + a.id : t.id;
     if ((!to || to[0] !== "attack") && !t.hide && a.loc === t.loc && !retal.has(key)){
@@ -577,9 +582,9 @@ function step(G, human, AI){
   for (const [tid,d,aid,nn,info] of pend){
     dmg[tid] = (dmg[tid]||0) + d;
     if (d > P.wound_death*10) wound[tid] = true; // une seule attaque qui retire plus de la moitié de la force max : mort
-    if (d > 0 && G.gangs[aid]){ hitter[tid] = G.gangs[aid].owner; (hitters[tid] = hitters[tid]||new Set()).add(G.gangs[aid].owner); }
+    if (d > 0 && G.gangs[aid] && aid !== tid){ hitter[tid] = G.gangs[aid].owner; (hitters[tid] = hitters[tid]||new Set()).add(G.gangs[aid].owner); }
     const A = G.gangs[aid], T = G.gangs[tid];
-    if (A && T){ const rec = {loc:A.loc, att:aid, tgt:tid, attName:A.kind, tgtName:T.kind, attOwner:A.owner, tgtOwner:T.owner, dice:nn, dmg:d, atk:info.atk, w:info.w, force:A.force, df:info.df, retal:info.retal, second:!!info.second, chain:!!info.chain, far:A.loc !== T.loc, tf0:f0[tid], lvA:A.lvl||1}; G.combats.push(rec); crec.push(rec); giveXp(G, A, d); }
+    if (A && T){ const rec = {loc:A.loc, att:aid, tgt:tid, attName:A.kind, tgtName:T.kind, attOwner:A.owner, tgtOwner:T.owner, dice:nn, dmg:d, atk:info.atk, w:info.w, force:A.force, df:info.df, retal:info.retal, second:!!info.second, chain:!!info.chain, splash:!!info.splash, far:A.loc !== T.loc, tf0:f0[tid], lvA:A.lvl||1}; G.combats.push(rec); crec.push(rec); giveXp(G, A, d); }
   }
   for (const gid in dmg){ const g = G.gangs[gid]; if (g) g.force -= dmg[gid]; }
   for (const rec of crec){ const T = G.gangs[rec.tgt]; rec.tf1 = T ? Math.max(0, T.force) : 0; }
@@ -587,9 +592,9 @@ function step(G, human, AI){
     const g = G.gangs[gid];
     if (gid in hitter && P.loot_frac > 0){ const l = Math.floor(GANGS[g.kind].hir*P.loot_frac); G.cash[hitter[gid]] += l; led(G,hitter[gid],"loot",l); }
     for (const rec of crec) if (rec.tgt === +gid) rec.killed = true;
-    for (const [tid,d,aid] of pend) if (tid === +gid && d > 0) giveXp(G, G.gangs[aid], 2);
+    for (const [tid,d,aid] of pend) if (tid === +gid && d > 0 && aid !== tid) giveXp(G, G.gangs[aid], 2);
     {   // le tueur est le gang qui a infligé le plus de dégâts à la victime : il gagne une victime, et peut-être un galon
-      const dd = {}; for (const [tid,d,aid] of pend) if (tid === +gid && d > 0) dd[aid] = (dd[aid]||0) + d;
+      const dd = {}; for (const [tid,d,aid] of pend) if (tid === +gid && d > 0 && aid !== tid) dd[aid] = (dd[aid]||0) + d;
       const top = Object.keys(dd).sort((x,y) => dd[y] - dd[x])[0], K = top != null ? G.gangs[top] : null;
       if (K){ const b = galon(K); K.kills = (K.kills||0) + 1; G.killsBy = G.killsBy || {}; G.killsBy[K.owner] = (G.killsBy[K.owner]||0) + 1;
         if (galon(K) > b) ev(G,"level",`${K.kind} (${pname(G,K.owner)}) gagne son galon ${galon(K)} : vétéran, +1 Combat`, K.loc, [K.owner]); }
