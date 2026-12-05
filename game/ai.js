@@ -71,7 +71,7 @@ const AI = {
       if (enemies.length && s.cops === 0){
         let bt = null, bvv = -9;
         for (const e of enemies){
-          const md = strike(G,g,e).nn/3, th = strike(G,e,g).nn/3;
+          const md = strike(G,g,e).nn/3 + AI.chainGain(G,g,e,enemies), th = strike(G,e,g).nn/3;
           const v = (md+0.1)/(th+0.1) + (e.kind === "RIGHT HANDS" ? 1 : 0);
           if (v > bvv){ bt = e; bvv = v; }
         }
@@ -82,6 +82,15 @@ const AI = {
           if (near.length){ const t = near.reduce((a,b) => cheb(loc,b.loc) < cheb(loc,a.loc) ? b : a); o = ["move", AI.stepToward(loc,t.loc,moveRange(g))]; }
           else o = ["hide"];
         }
+      }
+      if (!o && GANGS[g.kind].blind && g.force >= 4){   // Blind Shot : tir depuis un secteur adjacent, sans riposte
+        let bt = null, bvv = 0;
+        for (const e of TOPO.adj[loc].flatMap(l => here(G,l))){
+          if (e.owner === p || !atWar(G,p,e.owner) || !visible(G,e,p) || !blindOk(G,g,e)) continue;
+          const md = strike(G,g,e).nn/3 + AI.chainGain(G,g,e,here(G,e.loc).filter(x => x.owner !== p && atWar(G,p,x.owner)));
+          if (md > bvv && md >= Math.max(1.5, e.force*0.25)){ bt = e; bvv = md; }
+        }
+        if (bt) o = ["attack", bt.id];
       }
       if (!o && g.force <= 5 && (healAmount(G,g) >= 3 || g.force <= 3)){
         if (s.owner === p && healAmount(G,g) >= 2) o = ["heal"];
@@ -183,7 +192,7 @@ const AI = {
       const d = ITEMS[it];
       if (G.researched[p].has(it) || !canResearch(G,g,it)) continue;
       const left = d.rc - (G.rprog[p][it]||0);
-      const val = (d.com + d.def + d.hel*0.8 + d.res*0.6 + d.stl*0.1 + d.inf*0.4 + d.cha*0.4 + (d.mov||0)*3 + (d.dbl ? 4 : 0))/Math.pow(Math.max(1,d.cos),0.5);
+      const val = (d.com + d.def + d.hel*0.8 + d.res*0.6 + d.stl*0.1 + d.inf*0.4 + d.cha*0.4 + (d.mov||0)*3 + (d.dbl ? 4 : 0) + AI.perkValue(d))/Math.pow(Math.max(1,d.cos),0.5);
       const v = val/(1+Math.max(0,left)*0.3);
       if (v > bvv){ best = it; bvv = v; }
     }
@@ -202,14 +211,22 @@ const AI = {
     }
     return best;
   },
+  // valeur des effets spéciaux d'un objet, en dés de combat équivalents
+  perkValue(d){ return (d.pen ? 3 : 0) + (d.chain ? 2.5 : 0) + (d.rip ? 3 : 0) + (d.regen ? 2.5*d.regen : 0); },
+  // dés supplémentaires d'un arc électrique sur les autres ennemis du secteur (pondérés : l'arc n'est pas garanti)
+  chainGain(G, g, e, enemies){
+    const ai = atkInfo(G,g), W = ai.w && ITEMS[ai.w]; if (!W || !W.chain) return 0;
+    const others = enemies.filter(x => x.id !== e.id && !x.hide).sort((x,y) => y.force - x.force);
+    return W.chain.reduce((n,_,i) => n + (others[i] ? strike(G,g,others[i],i).nn/3*0.6 : 0), 0);
+  },
   itemValue(g,it,pf){
     const d = ITEMS[it], gk = GANGS[g.kind];
     if (d.typ <= 2){
       const sk = d.typ === 0 ? gk.str : d.typ === 1 ? gk.str+gk.bla : gk.ran;
       const un = Math.max(gk.str+gk.fig, gk.mar);
-      return Math.max(0, d.com+sk-un)*pf.w[0] + d.stl*0.05;
+      return (Math.max(0, d.com+sk-un) + AI.perkValue(d))*pf.w[0] + d.stl*0.05;
     }
-    return d.def*pf.w[0]*0.8 + d.stl*0.25*pf.w[4] + d.hel*0.9 + d.res*0.5*pf.w[3] + d.cha*0.6 + d.det*0.2 + d.inf*0.3;
+    return AI.perkValue(d)*pf.w[0] + (d.dbl ? 4*pf.w[0] : 0) + d.def*pf.w[0]*0.8 + d.stl*0.25*pf.w[4] + d.hel*0.9 + d.res*0.5*pf.w[3] + d.cha*0.6 + d.det*0.2 + d.inf*0.3;
   },
 };
 if (typeof module !== "undefined") module.exports = {AI, PROFILES};

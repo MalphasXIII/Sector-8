@@ -1825,7 +1825,7 @@ const AI = {
       if (enemies.length && s.cops === 0){
         let bt = null, bvv = -9;
         for (const e of enemies){
-          const md = strike(G,g,e).nn/3, th = strike(G,e,g).nn/3;
+          const md = strike(G,g,e).nn/3 + AI.chainGain(G,g,e,enemies), th = strike(G,e,g).nn/3;
           const v = (md+0.1)/(th+0.1) + (e.kind === "HOLLOW HANDS" ? 1 : 0);
           if (v > bvv){ bt = e; bvv = v; }
         }
@@ -1836,6 +1836,15 @@ const AI = {
           if (near.length){ const t = near.reduce((a,b) => cheb(loc,b.loc) < cheb(loc,a.loc) ? b : a); o = ["move", AI.stepToward(loc,t.loc,moveRange(g))]; }
           else o = ["hide"];
         }
+      }
+      if (!o && GANGS[g.kind].blind && g.force >= 4){   // Blind Shot : tir depuis un secteur adjacent, sans riposte
+        let bt = null, bvv = 0;
+        for (const e of TOPO.adj[loc].flatMap(l => here(G,l))){
+          if (e.owner === p || !atWar(G,p,e.owner) || !visible(G,e,p) || !blindOk(G,g,e)) continue;
+          const md = strike(G,g,e).nn/3 + AI.chainGain(G,g,e,here(G,e.loc).filter(x => x.owner !== p && atWar(G,p,x.owner)));
+          if (md > bvv && md >= Math.max(1.5, e.force*0.25)){ bt = e; bvv = md; }
+        }
+        if (bt) o = ["attack", bt.id];
       }
       if (!o && g.force <= 5 && (healAmount(G,g) >= 3 || g.force <= 3)){
         if (s.owner === p && healAmount(G,g) >= 2) o = ["heal"];
@@ -1937,7 +1946,7 @@ const AI = {
       const d = ITEMS[it];
       if (G.researched[p].has(it) || !canResearch(G,g,it)) continue;
       const left = d.rc - (G.rprog[p][it]||0);
-      const val = (d.com + d.def + d.hel*0.8 + d.res*0.6 + d.stl*0.1 + d.inf*0.4 + d.cha*0.4 + (d.mov||0)*3 + (d.dbl ? 4 : 0))/Math.pow(Math.max(1,d.cos),0.5);
+      const val = (d.com + d.def + d.hel*0.8 + d.res*0.6 + d.stl*0.1 + d.inf*0.4 + d.cha*0.4 + (d.mov||0)*3 + (d.dbl ? 4 : 0) + AI.perkValue(d))/Math.pow(Math.max(1,d.cos),0.5);
       const v = val/(1+Math.max(0,left)*0.3);
       if (v > bvv){ best = it; bvv = v; }
     }
@@ -1956,14 +1965,22 @@ const AI = {
     }
     return best;
   },
+  // valeur des effets spéciaux d'un objet, en dés de combat équivalents
+  perkValue(d){ return (d.pen ? 3 : 0) + (d.chain ? 2.5 : 0) + (d.rip ? 3 : 0) + (d.regen ? 2.5*d.regen : 0); },
+  // dés supplémentaires d'un arc électrique sur les autres ennemis du secteur (pondérés : l'arc n'est pas garanti)
+  chainGain(G, g, e, enemies){
+    const ai = atkInfo(G,g), W = ai.w && ITEMS[ai.w]; if (!W || !W.chain) return 0;
+    const others = enemies.filter(x => x.id !== e.id && !x.hide).sort((x,y) => y.force - x.force);
+    return W.chain.reduce((n,_,i) => n + (others[i] ? strike(G,g,others[i],i).nn/3*0.6 : 0), 0);
+  },
   itemValue(g,it,pf){
     const d = ITEMS[it], gk = GANGS[g.kind];
     if (d.typ <= 2){
       const sk = d.typ === 0 ? gk.str : d.typ === 1 ? gk.str+gk.bla : gk.ran;
       const un = Math.max(gk.str+gk.fig, gk.mar);
-      return Math.max(0, d.com+sk-un)*pf.w[0] + d.stl*0.05;
+      return (Math.max(0, d.com+sk-un) + AI.perkValue(d))*pf.w[0] + d.stl*0.05;
     }
-    return d.def*pf.w[0]*0.8 + d.stl*0.25*pf.w[4] + d.hel*0.9 + d.res*0.5*pf.w[3] + d.cha*0.6 + d.det*0.2 + d.inf*0.3;
+    return AI.perkValue(d)*pf.w[0] + (d.dbl ? 4*pf.w[0] : 0) + d.def*pf.w[0]*0.8 + d.stl*0.25*pf.w[4] + d.hel*0.9 + d.res*0.5*pf.w[3] + d.cha*0.6 + d.det*0.2 + d.inf*0.3;
   },
 };
 // !== "undefined") module.exports = {AI, PROFILES};
@@ -2135,6 +2152,7 @@ function itemNote(it){
   if (d.regen) x.push(`+${d.regen} Force par tour`);
   return [d.desc, x.join(" · ")].filter(Boolean).join(" — ");
 }
+const itemTip = it => it + (itemNote(it) ? " — " + itemNote(it) : "");
 const itemIc = (it, sz, t) => ic("item_"+slug(it), sz, "", t);
 const SITE_ID = n => "building_"+slug(n);
 const DIST = ["up","um","mi","lm","lo"];
@@ -2205,7 +2223,7 @@ function lvlHTML(g){
 function slotsHTML(g){
   const mine = g.owner === me();
   return `<div class="slots">${["m","r","a","x"].map(sl => { const it = g.items.find(x => slotOf(x)===sl); const on = mine && UI.eqSlot && UI.eqSlot.gid===g.id && UI.eqSlot.sl===sl;
-    const tip = mine ? (it ? "Cliquer : vendre, donner ou ne rien faire" : "Cliquer : choisir un équipement pour cet emplacement") : SLOT_NAMES[sl]+(it?" — "+it:"");
+    const tip = mine ? (it ? itemTip(it)+"\nCliquer : vendre, donner ou ne rien faire" : "Cliquer : choisir un équipement pour cet emplacement") : SLOT_NAMES[sl]+(it?" — "+itemTip(it):"");
     return `<div class="${mine?"slot-b":""} ${on?"on":""}" ${mine?`onclick="slotClick(${g.id},'${sl}')"`:""} title="${esc(tip)}"><small>${ic(SLOT_IC[sl],14,"",SLOT_NAMES[sl])} ${SLOT_NAMES[sl]}</small>${it?`<span class="ib">${itemIc(it,26)}<b>${esc(nm(it))}</b></span>`:'<span class="e">'+(mine?"+ équiper":"— libre —")+'</span>'}</div>`; }).join("")}</div>${mine ? eqPanelHTML(g) : ""}`;
 }
 const effsOf = it => { const d = ITEMS[it], e = []; for (const st of Object.keys(STAT_LONG)) if (d[st]) e.push(`${STAT_FR[st]}${d[st]>0?"+":""}${d[st]}`); return e.join(" "); };
@@ -2224,7 +2242,7 @@ function eqPanelHTML(g){
   const old = UI.eqSlot.replace && g.items.includes(UI.eqSlot.replace) ? UI.eqSlot.replace : null, refund = old ? sellValue(old) : 0;
   if (UI.eqSel && !list.includes(UI.eqSel)) UI.eqSel = null;
   const sel = UI.eqSel, cost = sel ? itemCost(G,g,sel) : 0, ok = sel && G.cash[p] + refund >= cost;
-  const rows = list.length ? list.map(it => `<div class="eqrow ${it===sel?"on":""}" onclick="UI.eqSel=${JSON.stringify(it).replace(/"/g,"&quot;")};render()" title="${esc(it)}">${itemIc(it,26)||""}<b>${esc(nm(it))}</b><span class="dim">${esc(effsOf(it))}</span><span class="gold">¤${itemCost(G,g,it)}</span></div>`).join("")
+  const rows = list.length ? list.map(it => `<div class="eqrow ${it===sel?"on":""}" onclick="UI.eqSel=${JSON.stringify(it).replace(/"/g,"&quot;")};render()" title="${esc(itemTip(it))}">${itemIc(it,26)||""}<b>${esc(nm(it))}</b><span class="dim">${esc(effsOf(it))}</span><span class="gold">¤${itemCost(G,g,it)}</span></div>`).join("")
     : `<div class="dim" style="padding:6px">Aucun objet disponible pour cet emplacement : soit non recherché, soit niveau technologique du gang insuffisant.</div>`;
   return `<div class="eqpanel"><div class="eqlist"><div class="dim" style="font-size:11px;margin-bottom:3px">${esc(SLOT_NAMES[sl])} · ${list.length} objet(s) utilisable(s) par ce gang, du plus avancé au plus basique${old?` · remplace ${esc(nm(old))} (revendu ¤${refund})`:""}</div>${rows}</div>
    <div class="eqpay"><button class="hot" ${ok?"":"disabled"} onclick="eqPay(${g.id})" title="${esc(TIP.equip)}">${sel?`Payer ¤${cost}`:"Payer"}</button>${sel&&!ok?`<div class="red" style="font-size:11px">Pas assez de cash</div>`:""}<button onclick="UI.eqSlot=null;render()">Fermer</button></div></div>`;
@@ -2236,7 +2254,7 @@ function itemPopHTML(){
   const mates = myGangs().filter(m => m.id!==g.id && m.loc===g.loc && canUse(m, ip.it));
   const to = UI.giveTo && mates.some(m => String(m.id)===UI.giveTo) ? UI.giveTo : (mates[0] ? String(mates[0].id) : "");
   return `<div class="modal sub" onclick="UI.itemPop=null;render()"><div class="subw" onclick="event.stopPropagation()">
-   <h3 style="margin:0 0 6px">${itemIc(ip.it,26)||""} ${esc(nm(ip.it))}</h3><div class="dim" style="margin-bottom:8px">${esc(effsOf(ip.it))} · ${esc(nm(g.kind))}</div>
+   <h3 style="margin:0 0 6px">${itemIc(ip.it,26)||""} ${esc(nm(ip.it))}</h3><div class="dim" style="margin-bottom:8px">${esc(effsOf(ip.it))} · ${esc(nm(g.kind))}</div>${itemNote(ip.it)?`<div style="margin-bottom:8px">${esc(itemNote(ip.it))}</div>`:""}
    <div class="row" style="margin:5px 0"><button onclick="itemSell()" title="${esc(TIP.sell)}">${ic("action_sell",14)} Vendre pour ¤${sellValue(ip.it)}</button><button onclick="slotReplace()" title="Choisir un autre objet pour cet emplacement : l'actuel est revendu à moitié prix">Remplacer…</button></div>
    <div class="row" style="margin:5px 0">${mates.length?`<select id="o_giveto" onchange="UI.giveTo=this.value">${mates.map(m=>`<option value="${m.id}" ${String(m.id)===to?"selected":""}>${esc(nm(m.kind))}</option>`).join("")}</select><button onclick="itemGive()" title="${esc(TIP.give)}">${ic("action_give",14)} Donner</button>`:`<span class="dim">Donner : aucun gang du secteur ne peut l'utiliser.</span>`}</div>
    <div class="row" style="margin:8px 0 0"><button onclick="UI.itemPop=null;render()">Ne rien faire</button></div></div></div>`;
@@ -2700,7 +2718,7 @@ function sideHTML(){
 function gangCard(g, mineFlag){
   const k = GANGS[g.kind], col = OC[g.owner];
   const fl = Math.round(g.force*10);
-  const eq = g.items.map(i => `<span class="tag ib">${itemIc(i,16)}${esc(i)}</span>`).join("");
+  const eq = g.items.map(i => `<span class="tag ib" title="${esc(itemTip(i))}">${itemIc(i,16)}${esc(i)}</span>`).join("");
   const o = UI.pend.gangs[g.id];
   return `<div class="gcard ${UI.gpop===g.id?"sel":""} ${mineFlag?"":"en"}" onclick="openGang(${g.id})">${face(g.kind,col,56)}
    <div><div class="row" style="justify-content:space-between"><b style="color:${col};letter-spacing:.04em">${nm(g.kind)} <span class="dim" style="font-weight:400" title="Niveau d'expérience">N${g.lvl||1}</span>${powTag(g.kind)}</b><span class="mono"><b class="gold">Atq ${atk(G,g)+g.force}</b> <span class="dim">· Déf ${stat(G,g,"def")} · Force ${g.force}/10 · ent. ${k.upk}</span></span></div>
@@ -2753,7 +2771,7 @@ function enemiesBlock(g){
     const dice = strike(G,g,e).nn, back = strike(G,e,g).nn;
     const dm = dice/3, bk = back/3, sel = o && o[0]==="attack" && o[1]===e.id;
     const retal = e.hide ? "" : "";
-    h += `<tr style="${sel?"background:#2b2416":""}"><td><span class="ib">${face(e.kind,OC[e.owner],32)}<span><b style="color:${OC[e.owner]}">${esc(nm(e.kind))}</b><br><span class="dim">${e.loc!==g.loc?`<b class="amb">Tir aveugle · ${sid(e.loc)}</b> · `:""}${esc(G.names[e.owner])}${e.items.length?" · "+e.items.map(esc).join(", "):""}</span></span></span></td>
+    h += `<tr style="${sel?"background:#2b2416":""}"><td><span class="ib">${face(e.kind,OC[e.owner],32)}<span><b style="color:${OC[e.owner]}">${esc(nm(e.kind))}</b><br><span class="dim">${e.loc!==g.loc?`<b class="amb">Tir aveugle · ${sid(e.loc)}</b> · `:""}${esc(G.names[e.owner])}${e.items.length?" · "+e.items.map(i => `<span title="${esc(itemTip(i))}">${esc(i)}</span>`).join(", "):""}</span></span></span></td>
       <td class="${e.force<=3?"red":""}">${e.force}</td><td>${atk(G,e)+e.force}</td><td>${stat(G,e,"def")}</td><td>${stat(G,e,"stl")}</td><td>${stat(G,e,"det")}</td>
       <td class="mono">${dice} dés → <b class="${dm>=e.force?"ph":""}">~${fmt(dm)}</b> dégâts<br><span class="dim">riposte : ${back} dés → <span class="${bk>=g.force?"red":""}">~${fmt(bk)}</span></span></td>
       <td><button class="danger ${sel?"on":""}" onclick="setOrder(${g.id},['attack',${e.id}])">${sel?"✔ ":""}Attaquer</button></td></tr>`;
@@ -2975,7 +2993,7 @@ function arsenalHTML(){
     const d = ITEMS[it], eff = [];
     for (const st of Object.keys(STAT_LONG)) if (d[st]) eff.push(`${STAT_FR[st]} ${d[st]>0?"+":""}${d[st]}`);
     const have = G.researched[p].has(it), pr = G.rprog[p][it]||0;
-    return `<tr title="${esc(itemNote(it))}"><td class="${have?"ph":""}">${itemIc(it,26)}${esc(it)}${d.desc?`<div class="dim" style="font-size:11px;font-weight:400">${esc(itemNote(it))}</div>`:""}</td><td class="dim">${ITYPE[d.typ]}</td><td>${d.tec}</td><td>${have?"✔":`${pr}/${d.rc}`}</td><td>${d.cos}</td><td class="dim">${eff.join(" · ")}</td></tr>`;
+    return `<tr title="${esc(itemTip(it))}"><td class="${have?"ph":""}">${itemIc(it,26)}${esc(it)}${d.desc?`<div class="dim" style="font-size:11px;font-weight:400">${esc(itemNote(it))}</div>`:""}</td><td class="dim">${ITYPE[d.typ]}</td><td>${d.tec}</td><td>${have?"✔":`${pr}/${d.rc}`}</td><td>${d.cos}</td><td class="dim">${eff.join(" · ")}</td></tr>`;
   }).join("") + `</table></div>`;
 }
 function rankHTML(){
@@ -3213,7 +3231,7 @@ function treeSVG(){
     const [x,y0] = pos[it], d = ITEMS[it], st = itemState(it), c = col[st], pr = G.rprog[me()][it]||0, sel = UI.treeSel===it;
     const eff = Object.keys(STAT_LONG).filter(k => d[k]).map(k => `${STAT_FR[k]} ${d[k]>0?"+":""}${d[k]}`).join(", ");
     const frac = st==="done" ? 1 : Math.min(1, pr/Math.max(1,d.rc));
-    svg += `<g class="tnode" onclick="UI.treeSel='${it.replace(/'/g,"\\'")}';render()"><title>${esc(it)} — tech ${d.tec} · recherche ${d.rc} · coût ¤${d.cos}\n${esc(eff)}${st==="far"?"\nTrop avancé : acquérez d'abord un palier plus bas de la filière":st==="lock"&&d.tec>5?"\nNécessite un site de labo contrôlé":""}</title>
+    svg += `<g class="tnode" onclick="UI.treeSel='${it.replace(/'/g,"\\'")}';render()"><title>${esc(itemTip(it))} — tech ${d.tec} · recherche ${d.rc} · coût ¤${d.cos}\n${esc(eff)}${st==="far"?"\nTrop avancé : acquérez d'abord un palier plus bas de la filière":st==="lock"&&d.tec>5?"\nNécessite un site de labo contrôlé":""}</title>
       <rect class="nb" x="${x}" y="${y0}" width="${NW}" height="${NH}" fill="${c[0]}" stroke="${sel?"#fff":c[1]}" stroke-width="${sel?2:1.2}" rx="2"/>
       <rect x="${x}" y="${y0+NH-4}" width="${(NW*frac).toFixed(1)}" height="4" fill="${c[1]}" opacity=".8"/>
       <text x="${x+6}" y="${y0+14}" font-size="10.5" fill="${c[2]}">${esc(nm(it).slice(0,15))}</text>${svgIc("item_"+slug(it), x+NW-31, y0+3, 28, st==="far"||st==="lock"?.4:1)}

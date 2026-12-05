@@ -43,6 +43,7 @@ function itemNote(it){
   if (d.regen) x.push(`+${d.regen} Force par tour`);
   return [d.desc, x.join(" · ")].filter(Boolean).join(" — ");
 }
+const itemTip = it => it + (itemNote(it) ? " — " + itemNote(it) : "");
 const itemIc = (it, sz, t) => ic("item_"+slug(it), sz, "", t);
 const SITE_ID = n => "building_"+slug(n);
 const DIST = ["up","um","mi","lm","lo"];
@@ -113,7 +114,7 @@ function lvlHTML(g){
 function slotsHTML(g){
   const mine = g.owner === me();
   return `<div class="slots">${["m","r","a","x"].map(sl => { const it = g.items.find(x => slotOf(x)===sl); const on = mine && UI.eqSlot && UI.eqSlot.gid===g.id && UI.eqSlot.sl===sl;
-    const tip = mine ? (it ? "Cliquer : vendre, donner ou ne rien faire" : "Cliquer : choisir un équipement pour cet emplacement") : SLOT_NAMES[sl]+(it?" — "+it:"");
+    const tip = mine ? (it ? itemTip(it)+"\nCliquer : vendre, donner ou ne rien faire" : "Cliquer : choisir un équipement pour cet emplacement") : SLOT_NAMES[sl]+(it?" — "+itemTip(it):"");
     return `<div class="${mine?"slot-b":""} ${on?"on":""}" ${mine?`onclick="slotClick(${g.id},'${sl}')"`:""} title="${esc(tip)}"><small>${ic(SLOT_IC[sl],14,"",SLOT_NAMES[sl])} ${SLOT_NAMES[sl]}</small>${it?`<span class="ib">${itemIc(it,26)}<b>${esc(nm(it))}</b></span>`:'<span class="e">'+(mine?"+ équiper":"— libre —")+'</span>'}</div>`; }).join("")}</div>${mine ? eqPanelHTML(g) : ""}`;
 }
 const effsOf = it => { const d = ITEMS[it], e = []; for (const st of Object.keys(STAT_LONG)) if (d[st]) e.push(`${STAT_FR[st]}${d[st]>0?"+":""}${d[st]}`); return e.join(" "); };
@@ -132,7 +133,7 @@ function eqPanelHTML(g){
   const old = UI.eqSlot.replace && g.items.includes(UI.eqSlot.replace) ? UI.eqSlot.replace : null, refund = old ? sellValue(old) : 0;
   if (UI.eqSel && !list.includes(UI.eqSel)) UI.eqSel = null;
   const sel = UI.eqSel, cost = sel ? itemCost(G,g,sel) : 0, ok = sel && G.cash[p] + refund >= cost;
-  const rows = list.length ? list.map(it => `<div class="eqrow ${it===sel?"on":""}" onclick="UI.eqSel=${JSON.stringify(it).replace(/"/g,"&quot;")};render()" title="${esc(it)}">${itemIc(it,26)||""}<b>${esc(nm(it))}</b><span class="dim">${esc(effsOf(it))}</span><span class="gold">¤${itemCost(G,g,it)}</span></div>`).join("")
+  const rows = list.length ? list.map(it => `<div class="eqrow ${it===sel?"on":""}" onclick="UI.eqSel=${JSON.stringify(it).replace(/"/g,"&quot;")};render()" title="${esc(itemTip(it))}">${itemIc(it,26)||""}<b>${esc(nm(it))}</b><span class="dim">${esc(effsOf(it))}</span><span class="gold">¤${itemCost(G,g,it)}</span></div>`).join("")
     : `<div class="dim" style="padding:6px">Aucun objet disponible pour cet emplacement : soit non recherché, soit niveau technologique du gang insuffisant.</div>`;
   return `<div class="eqpanel"><div class="eqlist"><div class="dim" style="font-size:11px;margin-bottom:3px">${esc(SLOT_NAMES[sl])} · ${list.length} objet(s) utilisable(s) par ce gang, du plus avancé au plus basique${old?` · remplace ${esc(nm(old))} (revendu ¤${refund})`:""}</div>${rows}</div>
    <div class="eqpay"><button class="hot" ${ok?"":"disabled"} onclick="eqPay(${g.id})" title="${esc(TIP.equip)}">${sel?`Payer ¤${cost}`:"Payer"}</button>${sel&&!ok?`<div class="red" style="font-size:11px">Pas assez de cash</div>`:""}<button onclick="UI.eqSlot=null;render()">Fermer</button></div></div>`;
@@ -144,7 +145,7 @@ function itemPopHTML(){
   const mates = myGangs().filter(m => m.id!==g.id && m.loc===g.loc && canUse(m, ip.it));
   const to = UI.giveTo && mates.some(m => String(m.id)===UI.giveTo) ? UI.giveTo : (mates[0] ? String(mates[0].id) : "");
   return `<div class="modal sub" onclick="UI.itemPop=null;render()"><div class="subw" onclick="event.stopPropagation()">
-   <h3 style="margin:0 0 6px">${itemIc(ip.it,26)||""} ${esc(nm(ip.it))}</h3><div class="dim" style="margin-bottom:8px">${esc(effsOf(ip.it))} · ${esc(nm(g.kind))}</div>
+   <h3 style="margin:0 0 6px">${itemIc(ip.it,26)||""} ${esc(nm(ip.it))}</h3><div class="dim" style="margin-bottom:8px">${esc(effsOf(ip.it))} · ${esc(nm(g.kind))}</div>${itemNote(ip.it)?`<div style="margin-bottom:8px">${esc(itemNote(ip.it))}</div>`:""}
    <div class="row" style="margin:5px 0"><button onclick="itemSell()" title="${esc(TIP.sell)}">${ic("action_sell",14)} Vendre pour ¤${sellValue(ip.it)}</button><button onclick="slotReplace()" title="Choisir un autre objet pour cet emplacement : l'actuel est revendu à moitié prix">Remplacer…</button></div>
    <div class="row" style="margin:5px 0">${mates.length?`<select id="o_giveto" onchange="UI.giveTo=this.value">${mates.map(m=>`<option value="${m.id}" ${String(m.id)===to?"selected":""}>${esc(nm(m.kind))}</option>`).join("")}</select><button onclick="itemGive()" title="${esc(TIP.give)}">${ic("action_give",14)} Donner</button>`:`<span class="dim">Donner : aucun gang du secteur ne peut l'utiliser.</span>`}</div>
    <div class="row" style="margin:8px 0 0"><button onclick="UI.itemPop=null;render()">Ne rien faire</button></div></div></div>`;

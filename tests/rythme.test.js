@@ -141,3 +141,16 @@ test("Blind Shot : sniper armé à distance, allié sur la case adjacente", () =
   al.loc = a.loc; assert.equal(E.blindOk(G,a,t), false, "sans allié sur la case, pas de tir");
   a.items = []; al.loc = adj; assert.equal(E.blindOk(G,a,t), false, "sans arme à distance, pas de tir");
 });
+
+test("IA : un tireur à distance utilise le tir aveugle, et les nouveaux objets pèsent dans les choix", () => {
+  const G = mk(); const a = own(G,1)[0], t = own(G,0)[0];
+  const topo = E.buildTopo(G.map), adj = topo.adj[a.loc][0];
+  const al = E.addGang(G,1,Object.keys(E.GANGS).find(k => k !== "ROOFTOP SHOOTERS"),adj);
+  for (const g of [a,t,al]) g.isNew = false;
+  a.kind = "ROOFTOP SHOOTERS"; a.items = ["ASSAULT RIFLE"]; a.force = 10; t.loc = adj; t.hide = false; t.force = 4; t.items = []; al.items = ["SCANNERS"];
+  for (const q of [0,1]) if (G.dip) { G.dip.rel[q][1-q] = "war"; }
+  const o = E.AI.decide(G,1,{noDip:true}).gangs[a.id];
+  assert.equal(JSON.stringify(o), JSON.stringify(["attack", t.id]));
+  const d = x => E.ITEMS[x];
+  assert.ok(E.AI.perkValue(d("RAIL GUN")) > 0 && E.AI.perkValue(d("ELECTRIC GUN")) > 0 && E.AI.perkValue(d("METABOLIC BOOSTER")) > 0 && E.AI.perkValue(d("ASSAULT ARMOR")) > 0);
+});

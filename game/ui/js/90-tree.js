@@ -39,7 +39,7 @@ function treeSVG(){
     const [x,y0] = pos[it], d = ITEMS[it], st = itemState(it), c = col[st], pr = G.rprog[me()][it]||0, sel = UI.treeSel===it;
     const eff = Object.keys(STAT_LONG).filter(k => d[k]).map(k => `${STAT_FR[k]} ${d[k]>0?"+":""}${d[k]}`).join(", ");
     const frac = st==="done" ? 1 : Math.min(1, pr/Math.max(1,d.rc));
-    svg += `<g class="tnode" onclick="UI.treeSel='${it.replace(/'/g,"\\'")}';render()"><title>${esc(it)} — tech ${d.tec} · recherche ${d.rc} · coût ¤${d.cos}\n${esc(eff)}${st==="far"?"\nTrop avancé : acquérez d'abord un palier plus bas de la filière":st==="lock"&&d.tec>5?"\nNécessite un site de labo contrôlé":""}</title>
+    svg += `<g class="tnode" onclick="UI.treeSel='${it.replace(/'/g,"\\'")}';render()"><title>${esc(itemTip(it))} — tech ${d.tec} · recherche ${d.rc} · coût ¤${d.cos}\n${esc(eff)}${st==="far"?"\nTrop avancé : acquérez d'abord un palier plus bas de la filière":st==="lock"&&d.tec>5?"\nNécessite un site de labo contrôlé":""}</title>
       <rect class="nb" x="${x}" y="${y0}" width="${NW}" height="${NH}" fill="${c[0]}" stroke="${sel?"#fff":c[1]}" stroke-width="${sel?2:1.2}" rx="2"/>
       <rect x="${x}" y="${y0+NH-4}" width="${(NW*frac).toFixed(1)}" height="4" fill="${c[1]}" opacity=".8"/>
       <text x="${x+6}" y="${y0+14}" font-size="10.5" fill="${c[2]}">${esc(nm(it).slice(0,15))}</text>${svgIc("item_"+slug(it), x+NW-31, y0+3, 28, st==="far"||st==="lock"?.4:1)}
