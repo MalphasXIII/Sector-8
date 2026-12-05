@@ -187,3 +187,21 @@ test("lance-roquettes ×2 contre une machine ; SCOLOPENDRA ignore la défense de
   const sd = E.stat(b,t,"def"); const r = E.strike(b,s,t);
   assert.ok(r.df <= sd);
 });
+
+test("machines : coût ≥ 50 et entretien effectif ≥ 10, achat unique, pas d'assassinat", () => {
+  for (const k of Object.keys(E.GANGS).filter(k => E.GANGS[k].veh)){ assert.ok(E.GANGS[k].hir >= 50, k); assert.ok(E.GANGS[k].upk * 0.6 >= 10 - 1e-9, k); }
+  const G = mk(); G.researched[0].add("WAR RIG"); G.cash[0] = 1000;
+  const loc = G.sec.find(s => s.owner === 0).loc; for (const s of G.sec) if (s.owner === 0) s.owner = 0;
+  for (const s of G.sec) if (s.owner === 0) { /* assez de secteurs pour 3 emplacements */ }
+  const mine = G.sec.filter(s => s.owner === 0); while (mine.length < 5){ const s = G.sec.find(x => x.owner === null); if (!s) break; s.owner = 0; mine.push(s); }
+  G.queue[0] = ["FAMOUS GENDARME WITH A CENTAUR","FAMOUS GENDARME WITH A CENTAUR","SCRAP TANK"];
+  E.step(G,{hire:[0,mine[0].loc],gangs:{}},{decide:() => ({gangs:{}})});
+  assert.ok(E.vehBought(G,0).includes("FAMOUS GENDARME WITH A CENTAUR"));
+  assert.ok(!G.queue[0].includes("FAMOUS GENDARME WITH A CENTAUR"), "le doublon dans la file est remplacé");
+  for (let i = 0; i < 300; i++) assert.notEqual(E.drawGang(G,0), "FAMOUS GENDARME WITH A CENTAUR");
+  const v = E.gl(G).find(g => g.owner === 0 && g.kind === "FAMOUS GENDARME WITH A CENTAUR"); if (v) delete G.gangs[v.id];
+  for (let i = 0; i < 300; i++) assert.notEqual(E.drawGang(G,0), "FAMOUS GENDARME WITH A CENTAUR", "perdue, elle ne revient pas");
+  const H = mk(); const agent = own(H,0)[0], t = E.addGang(H,1,"ED209",agent.loc);
+  assert.equal(E.contractList(H,1).some(c => c.gid === t.id), false);
+  assert.equal(E.opTarget(H, agent, ["op","kill",t.id]), null);
+});

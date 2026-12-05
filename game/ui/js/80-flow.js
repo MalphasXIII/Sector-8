@@ -39,6 +39,7 @@ function toggleDeck(){
 function pickHire(i){
   if (!hireRoom(G,me(),G.queue[me()][i])){ UI.note = "Recrutement impossible : emplacements pleins (1 par secteur contrôlé ; les machines en occupent 2 ou 3)"; render(); return; }
   const p = me();
+  if (GANGS[G.queue[p][i]].veh && vehBought(G,p).includes(G.queue[p][i])){ UI.note = "Machine déjà achetée : elle ne se rachète pas"; render(); return; }
   if (UI.pend.hire && UI.pend.hire[0]===i){ UI.pend.hire = null; UI.hq = null; render(); return; }
   UI.pend.dismiss = null;
   if (G.sec[UI.sel] && G.sec[UI.sel].owner === p && countOwner(G,UI.sel,p) < G.P.max_per_sector && G.cash[p] >= hireCost(G,p,G.queue[p][i],UI.sel)){ UI.pend.hire = [i, UI.sel]; UI.hq = null; UI.note=""; }

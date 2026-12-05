@@ -55,7 +55,7 @@ function dipOnKill(G, g){ // faire sauter un gros coûte de la street cred à so
 }
 // ---- contrats Flatline ----
 function contractList(G, victim){
-  return gl(G).filter(g => g.owner === victim && !g.away).map(g => ({gid:g.id, kind:g.kind, lvl:g.lvl||1, force:g.force, power:gangPower(G,g), items:g.items.length})).sort((a,b) => b.power - a.power).slice(0,5);
+  return gl(G).filter(g => g.owner === victim && !g.away && !GANGS[g.kind].veh).map(g => ({gid:g.id, kind:g.kind, lvl:g.lvl||1, force:g.force, power:gangPower(G,g), items:g.items.length})).sort((a,b) => b.power - a.power).slice(0,5);
 }
 function contractQuote(G, agent, tgtGid, prep){
   const t = G.gangs[tgtGid]; if (!t || !agent) return null;
@@ -65,7 +65,7 @@ function contractQuote(G, agent, tgtGid, prep){
 }
 function contractSign(G, p, agentGid, tgtGid, prep){
   dipEnsure(G); const a = G.gangs[agentGid], t = G.gangs[tgtGid];
-  if (!a || !t || a.owner !== p || t.owner === p || !G.alive[t.owner]) return {ok:false, msg:"Contrat impossible."};
+  if (!a || !t || a.owner !== p || t.owner === p || !G.alive[t.owner] || GANGS[t.kind].veh) return {ok:false, msg:"Contrat impossible."};
   if (a.isNew || a.contract || a.away || stat(G,a,"stl") < G.P.op_min_stl) return {ok:false, msg:"Agent indisponible ou trop peu furtif."};
   const q = contractQuote(G,a,tgtGid,prep); if (G.cash[p] < q.cost) return {ok:false, msg:"Fonds insuffisants."};
   G.cash[p] -= q.cost; a.contract = {tgt:tgtGid, victim:t.owner, due:G.turn+q.prep, prob:q.prob, cost:q.cost}; a.away = true; a.order = null;
@@ -297,7 +297,7 @@ function opOdds(G, g, kind, loc, victim){
 }
 function opTarget(G, g, o){ // renvoie {victim, loc, gid} ou null
   const loc = g.loc, s = G.sec[loc];
-  if (o[1] === "kill"){ const t = G.gangs[o[2]]; if (!t || t.loc !== loc || t.owner === g.owner || t.away) return null; return {victim:t.owner, loc, gid:t.id}; }
+  if (o[1] === "kill"){ const t = G.gangs[o[2]]; if (!t || t.loc !== loc || t.owner === g.owner || t.away || GANGS[t.kind].veh) return null; return {victim:t.owner, loc, gid:t.id}; }
   if (s.owner == null || s.owner === g.owner) return null;
   if (o[1] === "unrest" && loc === G.hq[s.owner]) return null;
   return {victim:s.owner, loc};
@@ -362,7 +362,7 @@ function opResolve(G, g, o, orders){
       if (!G.researched[p].has(it)){ G.researched[p].add(it); t.gain = it; }
       t.lost = it;
     } else if (kind === "kill"){
-      const tg = G.gangs[t.gid]; if (!tg) return false;
+      const tg = G.gangs[t.gid]; if (!tg || GANGS[tg.kind].veh) return false;
       if (G.r() < 0.05*((tg.lvl||1)-1)) return false;
       killGang(G, tg.id, "flatline", []); giveXp(G, g, 3);
     }
