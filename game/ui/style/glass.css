@@ -96,13 +96,23 @@ button{min-height:28px}
 table,th,td,.rcmp,.mmt,.arst{font-family:Barlow,system-ui,sans-serif;font-size:13px;font-variant-numeric:tabular-nums}
 th{font-weight:400;letter-spacing:0;text-transform:none}
 td b,td strong,.st b,.info b,b{font-weight:600}
-h3,#app.hud .dpill h3,#app.hud .deck-heading h3,.deck-heading h3,.gh{font:600 16px/1.2 "Barlow Condensed","Arial Narrow",sans-serif!important;letter-spacing:.03em!important;text-transform:none!important}
+h3,.gh{font:600 16px/1.2 "Barlow Condensed","Arial Narrow",sans-serif!important;letter-spacing:.03em!important;text-transform:none!important}
 h2,.modal h2{font:600 26px/1.08 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.02em}
 .mono,.cell,.cell *,.dice,.sg b,.sg small,#cons,#cons *,.cons,.id,.cl,td.mono,.mono td{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
 #cons{font-size:13px}.mono,.sg b{font-size:13px}
 .cell .id,.cell .cl{font-size:13px}
-#app.hud .lh,#app.hud .lh *{font:600 16px/1.3 "Barlow Condensed","Arial Narrow",sans-serif!important;letter-spacing:.03em!important;text-transform:none!important}
 .tipbox b{font:600 13px/1.3 Barlow,sans-serif;letter-spacing:0;text-transform:none}.tipbox{font-size:13px}
 #app.hud .tabs button{padding-left:5px!important;padding-right:5px!important;gap:4px!important}
 #app.hud .tabs button .sp{display:none}
 .biotip{background:#0b1215!important}
+
+/* Cyberdeck déployable, ambre HUD ; en-têtes et boutons du HUD au même gabarit que Sauvegardes / Économie / Arsenal */
+#cons{position:static;width:auto;margin-top:3px;padding:5px 10px 6px;font:400 13px/1.4 "IBM Plex Mono",ui-monospace,Menlo,monospace;background:var(--glass);border:0;box-shadow:inset 0 0 0 1px rgba(231,182,95,.3);clip-path:var(--chamf);color:#e7b65f}
+#cons .cl{padding:0;max-height:none;overflow:visible}
+#cons .cl>div{white-space:normal;overflow:visible;text-overflow:clip}
+#cons .cl>div::before{content:"› ";color:#b98f45}
+#cons .ts{color:#c9a052}
+#cons .sep{color:var(--dim)}#cons .idle{color:#c9a052}
+#app.hud .lh,#app.hud .lh *,#app.hud .dpill h3,#app.hud .deck-heading h3,.tipbox b,#app.hud .dock button,#app.hud .bbtn button,#app.hud .dock .dh button,#app.hud .dock button.hot{font:400 13px/1.3 Barlow,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important}
+#app.hud .lh,#app.hud .dpill h3,#app.hud .deck-heading h3,.tipbox b{color:var(--txt)}
+#side .gic .fw{border-width:1px}

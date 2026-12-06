@@ -35,10 +35,10 @@ function consoleDiff(){
     for (const it of o) if (!cur.items[id].includes(it)) add(nm(g.kind) + " : " + it + " retiré");
   }
 }
-function consoleHTML(){
-  if (!G || UI.setup) return "";
-  const open = UI.consOpen !== false, L = UI.cons.slice(-6), nw = UI._cnew || 0;
-  return `<div id="cons" class="${open ? "" : "min"}" role="log" aria-live="polite"><div class="ch" onclick="UI.consOpen=${!open};render()" title="${open ? "Replier" : "Déplier"} le journal des actions">› CYBERDECK // ACTIONS <span>${open ? "▾" : "▸"}</span></div>${open ? `<div class="cl">${L.map((e, i) => `<div class="${e.sep ? "sep" : ""} ${i >= L.length - nw ? "new" : ""}"><span class="ts">T${e.t}</span> ${esc(e.s)}</div>`).join("") || '<div class="idle">› en attente de commandes…</div>'}</div>` : ""}</div>`;
+function consoleHTML(){ return ""; }
+function consBodyHTML(){
+  const L = UI.cons.slice(-6), nw = UI._cnew || 0;
+  return `<div id="cons" role="log" aria-live="polite"><div class="cl">${L.map((e, i) => `<div class="${e.sep ? "sep" : ""} ${i >= L.length - nw ? "new" : ""}"><span class="ts">T${e.t}</span> ${esc(e.s)}</div>`).join("") || '<div class="idle">en attente de commandes…</div>'}</div></div>`;
 }
 // ----- assignation rapide depuis l'onglet Gangs
 function gangQuickHTML(g){

@@ -156,7 +156,7 @@ function lblock(id, title, body){
 }
 function leftColHTML(chips){
   const legend = districtLegend() + `<div class="legend">${LEG_TXT}</div>`;
-  return `<div class="lcol">${lblock("ovl","Overlords",`<div class="ovl">${chips}</div>`)}${lblock("leg","Légende",`<div class="lgb">${legend}</div>`)}</div>`;
+  return `<div class="lcol">${lblock("ovl","Overlords",`<div class="ovl">${chips}</div>`)}${lblock("leg","Légende",`<div class="lgb">${legend}</div>`)}${UI.setup||!G?"":lblock("cons","Cyberdeck",consBodyHTML())}</div>`;
 }
 function districtLegend(){
   return G.sec.some(district) ? `<div class="district-key">${DISTRICTS.map(d=>`<span style="color:${d.color}" title="${d.rule}">${ic("district_"+d.art,20)}${d.name}</span>`).join("")}</div>` : "";
