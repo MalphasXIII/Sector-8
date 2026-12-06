@@ -121,5 +121,5 @@ function helpHTML(){
   <p>Le terrain : ${CLASS_NAMES.map((c,i)=>`${c} (tolérance ${P0.class_tol[i]}, cash ×${P0.class_mult[i]})`).join(" ; ")}.</p>
   <p class="dim">Les gangs à entretien nul (Signal Disciples, Dead Sun Cult, Unpaid Volunteers, Condemned Squad) sont de bonnes bêtes à chaos.</p></div>`;
 }
-function renderHelpModal(){ $("modal").innerHTML = `<div class="modal" onclick="UI.helpOpen=false;render()"><div onclick="event.stopPropagation()"><h2>Règles</h2>${helpHTML()}<p><button onclick="UI.helpOpen=false;render()">Fermer</button></p></div></div>`; }
+function renderHelpModal(){ $("modal").innerHTML = `<div class="modal" onclick="UI.helpOpen=false;render()"><div onclick="event.stopPropagation()"><h2>Règles</h2><div class="amb" style="margin:0 0 8px"><b>L'essentiel.</b> Tout le monde joue en même temps : vous donnez vos ordres, la ville aussi, et tout se résout d'un coup. Pas de blessés héroïques : un squad qui encaisse plus de la moitié de sa Force en un coup meurt sur place. Les IA jouent sale : elles vendent des secteurs, forment des coalitions et trahissent.</div>${helpHTML()}<p><button onclick="UI.helpOpen=false;render()">Fermer</button></p></div></div>`; }
 

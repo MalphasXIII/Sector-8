@@ -491,22 +491,37 @@ h2,.modal h2{font:600 26px/1.08 "Barlow Condensed","Arial Narrow",sans-serif;let
 .vchron{margin-top:8px}.vchron summary{cursor:pointer}.vchron-l{max-height:220px;overflow:auto;padding:6px 0}
 .vict .splash{width:100%;height:150px;object-fit:cover;object-position:center 60%;display:block}
 
-/* home */
-.setup.home{width:min(1240px,100%);padding:18px 22px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
-.home-hero{text-align:center}.setup.home .title{font-size:clamp(44px,7vw,84px);margin-bottom:2px;color:#ffd27a;text-shadow:0 0 24px rgba(231,182,95,.35)}
-.home-tag{font:600 22px "Barlow Condensed",sans-serif;letter-spacing:.06em;color:#9fd3da;margin-bottom:8px}
-.home-pitch{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:left}
-.home-pitch>div{border-left:2px solid rgba(231,182,95,.6);padding:2px 10px;display:flex;flex-direction:column;gap:2px;background:rgba(10,18,22,.45)}
-.home-pitch b{font:600 16px "Barlow Condensed",sans-serif;color:#ffd27a;letter-spacing:.03em}.home-pitch span{font-size:13px;color:#b9c9cd}
-.home-body{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:14px;min-height:0;flex:1}
-.setup.home .roster{margin:0;overflow:auto;max-height:calc(100dvh - 290px);grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
-.home-cfg{display:flex;flex-direction:column;gap:7px;border:1px solid rgba(150,185,195,.18);padding:12px;background:rgba(10,18,22,.55)}
-.home-cfg h3{margin:0 0 2px}.home-cfg .row{display:flex;align-items:center;gap:8px;margin:0}.home-cfg .row>label{width:86px;flex:none;color:#9bb3bb}
-.home-cfg .row>select,.home-cfg .row>input{flex:1;min-width:0}
-.home-go{display:flex;flex-direction:column;gap:6px;margin-top:6px}.home-go .hot{font:600 22px "Barlow Condensed",sans-serif;letter-spacing:.08em;padding:12px;text-transform:uppercase}
-.home-sub{display:flex;gap:6px}.home-sub button{flex:1}
-@media(max-width:900px){.setup.home{overflow:auto}.home-pitch{grid-template-columns:1fr}.home-body{grid-template-columns:1fr}.setup.home .roster{max-height:none;grid-template-columns:1fr}}
-.setup.home .home-go .hot{font:600 22px "Barlow Condensed",sans-serif!important;letter-spacing:.08em;padding:12px;text-transform:uppercase;color:#ffd27a}
+/* home : même composition que le HUD, ville plein écran, panneaux posés dessus */
+.setup.home{position:fixed;inset:0;width:auto;max-height:none;margin:0;padding:18px 24px;z-index:1;overflow:hidden;clip-path:none;background:#06090b;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,28vw,400px);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"head cfg" "roster cfg" "bio cfg" "foot foot";gap:12px 18px}
+.home-bg{position:absolute;inset:0;z-index:-1;background:center/cover no-repeat;image-rendering:auto;filter:saturate(1.1)}
+.home-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,9,11,.82) 0,rgba(6,9,11,.55) 55%,rgba(6,9,11,.25) 100%),linear-gradient(0deg,rgba(6,9,11,.85) 0,rgba(6,9,11,0) 22%)}
+.home-head{grid-area:head;text-align:left;display:flex;flex-direction:column;align-items:flex-start}
+.home-head .hero{max-height:5vh;margin:0 0 4px}.setup.home .title{text-align:left;font-size:clamp(44px,6.5vw,80px);margin:0;color:#ffd27a;text-shadow:0 0 28px rgba(231,182,95,.4)}
+.home-tag{font:600 22px "Barlow Condensed",sans-serif;letter-spacing:.06em;color:#bfe3e8;text-shadow:0 1px 6px #000}
+.setup.home .roster{grid-area:roster;margin:0;align-self:start;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;overflow:auto;background:rgba(8,13,16,.6)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.setup.home .operative{grid-template-columns:auto 1fr;position:relative;min-height:84px;border-left-width:4px}
+.operative .ovt{display:flex;flex-direction:column;gap:2px}.operative .ovt .rule{font-size:13px;color:#d6dfe2}
+.operative .ovck{display:none;position:absolute;top:4px;right:8px;font:700 16px sans-serif;color:var(--identity);font-style:normal}
+.operative:has(:checked) .ovck{display:block}.operative:has(:checked){box-shadow:0 0 0 1px var(--identity),0 0 18px -6px var(--identity)}
+.setup.home .operative input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;z-index:2;cursor:pointer}
+.home-bio{grid-area:bio;display:flex;gap:12px;align-items:center;border:1px solid rgba(150,185,195,.18);border-left:4px solid var(--identity,#e7b65f);padding:8px 12px;background:rgba(8,13,16,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.home-bio .rule{color:#ffd27a;font-size:13px}
+.home-cfg{grid-area:cfg;align-self:start;display:flex;flex-direction:column;gap:9px;border:1px solid rgba(150,185,195,.18);padding:14px;background:rgba(8,13,16,.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.home-cfg h3{margin:0 0 2px}.home-cfg .row{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px;align-items:center;margin:0}
+.home-cfg .row:has(#s_mic){grid-template-columns:92px 36px minmax(0,1fr)}
+.home-cfg .row>label{color:#9bb3bb}.home-cfg .row select,.home-cfg .row input{width:100%;min-width:0}
+.home-cfg .cond span{font-size:13px;color:#d6dfe2}
+.home-foot{grid-area:foot;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.home-sub{display:flex;gap:8px}.home-go{display:flex;gap:10px;align-items:center}.home-resume{font-size:13px}
+.home-go .big{font:600 22px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:12px 34px}
+.home-go .hot{font:600 22px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:12px 34px;color:#ffd27a}
+@media(max-width:900px){.setup.home{position:static;display:flex;flex-direction:column;min-height:100dvh;overflow:auto}.setup.home .roster{grid-template-columns:1fr;overflow:visible}.home-foot{flex-direction:column;align-items:stretch}.home-go{flex-direction:column;align-items:stretch}.home-bg{position:fixed}}
+.setup.home .roster{align-self:stretch;grid-auto-rows:1fr;align-content:stretch}.setup.home .operative{min-height:0;align-items:center}.setup.home .operative .ic,.setup.home .operative .sp{transform:scale(1.15)}
+#app .panel.setup.home{position:fixed;inset:0;width:100vw;height:100dvh;max-height:none;align-self:stretch;margin:0}
+@media(max-width:900px){#app .panel.setup.home{position:static;height:auto;min-height:100dvh;width:auto}}
+.setup.home .operative .ic,.setup.home .operative .sp{transform:none}.setup.home .operative{gap:12px;padding:10px 12px}.setup.home .operative .ovt b{font-size:24px}
+.setup.home .operative{border-left-color:var(--identity)!important}
 </style>
 </head>
 <body>
@@ -2821,37 +2836,43 @@ function cfgMode(){
   const k = $("s_m").value, m = MODES[k];
   $("s_mic").innerHTML = ic("mode_"+k, 36);
   $("s_trow").style.display = m.timed ? "" : "none";
-  $("s_end").style.display = m.timed ? "none" : "";
+  $("s_end").style.display = "none";
+  $("s_mdesc").textContent = m.desc + (m.timed ? " Partie limitée en tours." : " Pas de limite de tours.");
+}
+function homeBio(){
+  const r = document.querySelector('input[name=overlord]:checked'), f = OVERLORD_RULES[r ? +r.value : 0], el = $("ov_bio"); if (!el) return;
+  el.style.setProperty("--identity", OC[r ? +r.value : 0]);
+  el.innerHTML = `${ic("portrait_overlord_"+f.art,64)}<div><b style="color:var(--identity)">${f.name}</b> <span class="dim">${f.title}</span><div class="rule">${f.rule}</div><div class="dim">${f.story}</div></div>`;
 }
 function renderSetup(){
   cfgGrab();
   $("app").className = "";
-  const bg = typeof IMG!=="undefined"&&IMG.splash_setup_bg ? `style="background:linear-gradient(rgba(10,10,10,.8),rgba(10,10,10,.92)),url(${IMG.splash_setup_bg}) center/cover no-repeat;image-rendering:auto"` : "";
-  const pitch = [["Tout le monde joue en même temps","Vous donnez vos ordres, la ville aussi. Tout se résout d'un coup."],["Pas de blessés héroïques","Un squad qui encaisse plus de la moitié de sa Force en un coup meurt sur place."],["Les IA jouent sale","Elles vendent des secteurs, forment des coalitions et vous poignardent dans le dos."]];
-  $("app").innerHTML = `<div class="panel setup home" ${bg}>
-  <header class="home-hero">${typeof IMG!=="undefined"&&IMG.title?`<img class="splash hero" alt="" src="${IMG.title}">`:""}<div class="title flick">SECTOR 8</div>
-    <div class="home-tag">La ville a éteint ses lumières, pas ses dettes.</div>
-    <div class="home-pitch">${pitch.map(([h,t])=>`<div><b>${h}</b><span>${t}</span></div>`).join("")}</div></header>
-  <div class="home-body">
+  const bgImg = typeof IMG!=="undefined" && IMG.splash_setup_bg ? `<div class="home-bg" style="background-image:url(${IMG.splash_setup_bg})"></div>` : `<div class="home-bg"></div>`;
+  let sv = null; try{ const r = JSON.parse(localStorage.getItem("co_save")); if (r && r.G) sv = `${r.G.names[r.G.human]} · tour ${r.G.turn}`; }catch(e){}
+  $("app").innerHTML = `<div class="panel setup home">${bgImg}
+  <header class="home-head"><div class="title flick">SECTOR 8</div>
+    <div class="home-tag">La ville a éteint ses lumières, pas ses dettes.</div></header>
   <fieldset class="roster"><legend>Choisissez votre Overlord</legend>
     ${OVERLORD_RULES.map((f,i)=>`<label class="operative" style="--identity:${OC[i]}">
-      <input type="radio" name="overlord" value="${i}" ${i===0?"checked":""}>
-      ${ic("portrait_overlord_"+f.art,64)}
-      <span><b>${f.name}</b> <small>${f.title}</small><span class="rule">${f.rule}</span><span class="dim">${f.story}</span></span>
+      <input type="radio" name="overlord" value="${i}" ${i===0?"checked":""} onchange="homeBio()">
+      ${ic("portrait_overlord_"+f.art,112)}
+      <span class="ovt"><b>${f.name}</b> <small>${f.title}</small><span class="rule">${f.rule}</span></span><i class="ovck" aria-hidden="true">✓</i>
     </label>`).join("")}</fieldset>
+  <div class="home-bio" id="ov_bio"></div>
   <aside class="home-cfg"><h3>Votre partie</h3>
   <div class="row"><label for="s_name">Nom</label><input id="s_name" placeholder="Nom de l’Overlord" maxlength="20"></div>
+  <div class="row"><label for="s_map">Carte</label><select id="s_map"><option value="cairo" selected>Pentagonale (Cairo, 5 voisins)</option><option value="square">Carrée classique (8 voisins)</option></select></div>
+  <div class="row"><label for="s_m">Objectif</label><span id="s_mic" class="ib"></span><select id="s_m" onchange="cfgMode()">${Object.keys(MODES).map(k=>`<option value="${k}" ${k==="dom"?"selected":""}>${MODES[k].name}</option>`).join("")}</select></div>
+  <div class="row cond" id="s_cond"><label>Victoire</label><span id="s_mdesc"></span></div>
+  <div class="row" id="s_trow"><label for="s_t">Durée</label><select id="s_t"><option value="30">30 tours</option><option value="52" selected>52 tours</option><option value="80">80 tours</option><option value="120">120 tours</option></select></div>
   <div class="row"><label for="s_n">Adversaires</label><select id="s_n">${[1,2,3,4,5].map(i=>`<option value="${i+1}" ${i===5?"selected":""}>${i} IA</option>`).join("")}</select></div>
   <div class="row"><label for="s_d">Difficulté</label><select id="s_d"><option value="0">Voyou (IA hésitante)</option><option value="1">Criminel</option><option value="2" selected>Seigneur du crime</option><option value="3">Maniaque homicide (IA agressive)</option></select></div>
-  <div class="row"><label for="s_m">Objectif</label><span id="s_mic" class="ib"></span><select id="s_m" onchange="cfgMode()">${Object.keys(MODES).map(k=>`<option value="${k}" ${k==="dom"?"selected":""}>${MODES[k].name} — ${MODES[k].desc}</option>`).join("")}</select></div>
-  <div class="row"><label for="s_map">Carte</label><select id="s_map"><option value="cairo" selected>Pentagonale (Cairo, 5 voisins)</option><option value="square">Carrée classique (8 voisins)</option></select></div>
-  <div class="row" id="s_end"><span class="dim">Pas de limite de tours : la partie s'arrête à la condition de victoire.</span></div>
-  <div class="row" id="s_trow"><label for="s_t">Durée</label><select id="s_t"><option value="30">30 tours</option><option value="52" selected>52 tours</option><option value="80">80 tours</option><option value="120">120 tours</option></select></div>
-  <div class="home-go"><button class="hot" onclick="doStart()">Lancer la partie</button>${hasSave()?'<button onclick="load()">Reprendre la partie sauvegardée</button>':""}</div>
-  <div class="home-sub"><button onclick="UI.svOpen=true;render()" title="Charger un emplacement ou importer un fichier de sauvegarde">Sauvegardes…</button><button onclick="UI.helpOpen=true;render()">Règles</button></div>
-  </aside></div>
+  <div class="row" id="s_end"></div>
+  </aside>
+  <footer class="home-foot"><div class="home-sub"><button onclick="UI.svOpen=true;render()" title="Charger un emplacement ou importer un fichier de sauvegarde">Sauvegardes…</button><button onclick="UI.helpOpen=true;render()">Règles</button></div>
+    <div class="home-go">${sv?`<span class="home-resume dim">${esc(sv)}</span><button class="hot" onclick="load()">Reprendre la partie sauvegardée</button><button class="big" onclick="doStart()">Lancer la partie</button>`:`<button class="hot big" onclick="doStart()">Lancer la partie</button>`}</div></footer>
   </div>`;
-  cfgPut(); cfgMode();
+  cfgPut(); cfgMode(); homeBio();
   renderModal();
   autoTips($("app")); autoTips($("modal"));
 }
@@ -3475,7 +3496,7 @@ function helpHTML(){
   <p>Le terrain : ${CLASS_NAMES.map((c,i)=>`${c} (tolérance ${P0.class_tol[i]}, cash ×${P0.class_mult[i]})`).join(" ; ")}.</p>
   <p class="dim">Les gangs à entretien nul (Signal Disciples, Dead Sun Cult, Unpaid Volunteers, Condemned Squad) sont de bonnes bêtes à chaos.</p></div>`;
 }
-function renderHelpModal(){ $("modal").innerHTML = `<div class="modal" onclick="UI.helpOpen=false;render()"><div onclick="event.stopPropagation()"><h2>Règles</h2>${helpHTML()}<p><button onclick="UI.helpOpen=false;render()">Fermer</button></p></div></div>`; }
+function renderHelpModal(){ $("modal").innerHTML = `<div class="modal" onclick="UI.helpOpen=false;render()"><div onclick="event.stopPropagation()"><h2>Règles</h2><div class="amb" style="margin:0 0 8px"><b>L'essentiel.</b> Tout le monde joue en même temps : vous donnez vos ordres, la ville aussi, et tout se résout d'un coup. Pas de blessés héroïques : un squad qui encaisse plus de la moitié de sa Force en un coup meurt sur place. Les IA jouent sale : elles vendent des secteurs, forment des coalitions et trahissent.</div>${helpHTML()}<p><button onclick="UI.helpOpen=false;render()">Fermer</button></p></div></div>`; }
 
 function botHTML(){
   const p = me();

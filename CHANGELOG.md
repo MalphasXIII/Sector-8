@@ -1,6 +1,7 @@
 # Changelog
 
 ## Décembre 2026
+- Accueil recomposé comme le HUD : ville plein écran, logo et accroche en haut à gauche, six Overlords en grille 3 × 2 (portrait, filet de faction, coche, règle spéciale) avec fiche de l'Overlord choisi, panneau « Votre partie » à droite (condition de victoire en clair, durée seulement si partie chronométrée), un seul bouton doré en bas à droite (Reprendre passe en avant, avec Overlord et tour, quand une sauvegarde existe). Les trois arguments déplacés dans Règles.
 - Page d'accueil refaite : titre doré, accroche et trois arguments (tout le monde joue en même temps, pas de blessés héroïques, des IA qui jouent sale), Overlords en cartes à gauche, réglages et gros bouton « Lancer la partie » à droite, tout sur un écran. Ajout de `install.py` et `requirements.txt` (venv, paquets, Chromium Playwright).
 - Écran de fin refondu : phrase d'accroche selon la partie, 18 statistiques de campagne, sort de chaque rival (✝, tour de chute, pic de secteurs), palmarès des squads, fresque chronologique (courbes de secteurs, éliminations, guerres, pactes, légendaires, machines, premier sang, QG pris, jalons) et chronique repliable. Nouvelle chronique `G.chron` (facultative : les anciennes sauvegardes déduisent les éliminations de l'historique).
 

@@ -86,37 +86,43 @@ function cfgMode(){
   const k = $("s_m").value, m = MODES[k];
   $("s_mic").innerHTML = ic("mode_"+k, 36);
   $("s_trow").style.display = m.timed ? "" : "none";
-  $("s_end").style.display = m.timed ? "none" : "";
+  $("s_end").style.display = "none";
+  $("s_mdesc").textContent = m.desc + (m.timed ? " Partie limitée en tours." : " Pas de limite de tours.");
+}
+function homeBio(){
+  const r = document.querySelector('input[name=overlord]:checked'), f = OVERLORD_RULES[r ? +r.value : 0], el = $("ov_bio"); if (!el) return;
+  el.style.setProperty("--identity", OC[r ? +r.value : 0]);
+  el.innerHTML = `${ic("portrait_overlord_"+f.art,64)}<div><b style="color:var(--identity)">${f.name}</b> <span class="dim">${f.title}</span><div class="rule">${f.rule}</div><div class="dim">${f.story}</div></div>`;
 }
 function renderSetup(){
   cfgGrab();
   $("app").className = "";
-  const bg = typeof IMG!=="undefined"&&IMG.splash_setup_bg ? `style="background:linear-gradient(rgba(10,10,10,.8),rgba(10,10,10,.92)),url(${IMG.splash_setup_bg}) center/cover no-repeat;image-rendering:auto"` : "";
-  const pitch = [["Tout le monde joue en même temps","Vous donnez vos ordres, la ville aussi. Tout se résout d'un coup."],["Pas de blessés héroïques","Un squad qui encaisse plus de la moitié de sa Force en un coup meurt sur place."],["Les IA jouent sale","Elles vendent des secteurs, forment des coalitions et vous poignardent dans le dos."]];
-  $("app").innerHTML = `<div class="panel setup home" ${bg}>
-  <header class="home-hero">${typeof IMG!=="undefined"&&IMG.title?`<img class="splash hero" alt="" src="${IMG.title}">`:""}<div class="title flick">SECTOR 8</div>
-    <div class="home-tag">La ville a éteint ses lumières, pas ses dettes.</div>
-    <div class="home-pitch">${pitch.map(([h,t])=>`<div><b>${h}</b><span>${t}</span></div>`).join("")}</div></header>
-  <div class="home-body">
+  const bgImg = typeof IMG!=="undefined" && IMG.splash_setup_bg ? `<div class="home-bg" style="background-image:url(${IMG.splash_setup_bg})"></div>` : `<div class="home-bg"></div>`;
+  let sv = null; try{ const r = JSON.parse(localStorage.getItem("co_save")); if (r && r.G) sv = `${r.G.names[r.G.human]} · tour ${r.G.turn}`; }catch(e){}
+  $("app").innerHTML = `<div class="panel setup home">${bgImg}
+  <header class="home-head"><div class="title flick">SECTOR 8</div>
+    <div class="home-tag">La ville a éteint ses lumières, pas ses dettes.</div></header>
   <fieldset class="roster"><legend>Choisissez votre Overlord</legend>
     ${OVERLORD_RULES.map((f,i)=>`<label class="operative" style="--identity:${OC[i]}">
-      <input type="radio" name="overlord" value="${i}" ${i===0?"checked":""}>
-      ${ic("portrait_overlord_"+f.art,64)}
-      <span><b>${f.name}</b> <small>${f.title}</small><span class="rule">${f.rule}</span><span class="dim">${f.story}</span></span>
+      <input type="radio" name="overlord" value="${i}" ${i===0?"checked":""} onchange="homeBio()">
+      ${ic("portrait_overlord_"+f.art,112)}
+      <span class="ovt"><b>${f.name}</b> <small>${f.title}</small><span class="rule">${f.rule}</span></span><i class="ovck" aria-hidden="true">✓</i>
     </label>`).join("")}</fieldset>
+  <div class="home-bio" id="ov_bio"></div>
   <aside class="home-cfg"><h3>Votre partie</h3>
   <div class="row"><label for="s_name">Nom</label><input id="s_name" placeholder="Nom de l’Overlord" maxlength="20"></div>
+  <div class="row"><label for="s_map">Carte</label><select id="s_map"><option value="cairo" selected>Pentagonale (Cairo, 5 voisins)</option><option value="square">Carrée classique (8 voisins)</option></select></div>
+  <div class="row"><label for="s_m">Objectif</label><span id="s_mic" class="ib"></span><select id="s_m" onchange="cfgMode()">${Object.keys(MODES).map(k=>`<option value="${k}" ${k==="dom"?"selected":""}>${MODES[k].name}</option>`).join("")}</select></div>
+  <div class="row cond" id="s_cond"><label>Victoire</label><span id="s_mdesc"></span></div>
+  <div class="row" id="s_trow"><label for="s_t">Durée</label><select id="s_t"><option value="30">30 tours</option><option value="52" selected>52 tours</option><option value="80">80 tours</option><option value="120">120 tours</option></select></div>
   <div class="row"><label for="s_n">Adversaires</label><select id="s_n">${[1,2,3,4,5].map(i=>`<option value="${i+1}" ${i===5?"selected":""}>${i} IA</option>`).join("")}</select></div>
   <div class="row"><label for="s_d">Difficulté</label><select id="s_d"><option value="0">Voyou (IA hésitante)</option><option value="1">Criminel</option><option value="2" selected>Seigneur du crime</option><option value="3">Maniaque homicide (IA agressive)</option></select></div>
-  <div class="row"><label for="s_m">Objectif</label><span id="s_mic" class="ib"></span><select id="s_m" onchange="cfgMode()">${Object.keys(MODES).map(k=>`<option value="${k}" ${k==="dom"?"selected":""}>${MODES[k].name} — ${MODES[k].desc}</option>`).join("")}</select></div>
-  <div class="row"><label for="s_map">Carte</label><select id="s_map"><option value="cairo" selected>Pentagonale (Cairo, 5 voisins)</option><option value="square">Carrée classique (8 voisins)</option></select></div>
-  <div class="row" id="s_end"><span class="dim">Pas de limite de tours : la partie s'arrête à la condition de victoire.</span></div>
-  <div class="row" id="s_trow"><label for="s_t">Durée</label><select id="s_t"><option value="30">30 tours</option><option value="52" selected>52 tours</option><option value="80">80 tours</option><option value="120">120 tours</option></select></div>
-  <div class="home-go"><button class="hot" onclick="doStart()">Lancer la partie</button>${hasSave()?'<button onclick="load()">Reprendre la partie sauvegardée</button>':""}</div>
-  <div class="home-sub"><button onclick="UI.svOpen=true;render()" title="Charger un emplacement ou importer un fichier de sauvegarde">Sauvegardes…</button><button onclick="UI.helpOpen=true;render()">Règles</button></div>
-  </aside></div>
+  <div class="row" id="s_end"></div>
+  </aside>
+  <footer class="home-foot"><div class="home-sub"><button onclick="UI.svOpen=true;render()" title="Charger un emplacement ou importer un fichier de sauvegarde">Sauvegardes…</button><button onclick="UI.helpOpen=true;render()">Règles</button></div>
+    <div class="home-go">${sv?`<span class="home-resume dim">${esc(sv)}</span><button class="hot" onclick="load()">Reprendre la partie sauvegardée</button><button class="big" onclick="doStart()">Lancer la partie</button>`:`<button class="hot big" onclick="doStart()">Lancer la partie</button>`}</div></footer>
   </div>`;
-  cfgPut(); cfgMode();
+  cfgPut(); cfgMode(); homeBio();
   renderModal();
   autoTips($("app")); autoTips($("modal"));
 }
