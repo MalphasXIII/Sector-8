@@ -59,15 +59,18 @@ function autoTips(root){
   }
 }
 function render(){
-  if (UI.setup){ renderSetup(); return; }
+  if (UI.setup){ consoleDiff(); renderSetup(); linksSoon(); return; }
+  consoleDiff();
   $("app").className = "hud side-"+sideMode();
-  $("app").innerHTML = sideToggle() + topHTML() + `<div id="map">${mapHTML()}</div><div id="side">${sideHTML()}</div><div id="bot">${botHTML()}</div>`;
+  $("app").innerHTML = sideToggle() + topHTML() + `<div id="map">${mapHTML()}</div><div id="side">${sideHTML()}</div><div id="bot">${botHTML()}</div>` + consoleHTML();
   renderModal();
   document.body.classList.toggle("cmove", !!(UI.move && G && !UI.setup));
   autoTips($("app")); autoTips($("modal"));
   // le bandeau Conseil reste au-dessus du panneau de recrutement, qu'il soit replié, ouvert ou déployé
   const rd = document.getElementById("recruitment-panel"), setH = () => $("app").style.setProperty("--deckh", (rd ? Math.ceil(rd.getBoundingClientRect().height) : 44) + "px");
-  setH(); if (rd && window.ResizeObserver){ (window._deckRO = window._deckRO || new ResizeObserver(() => { const r = document.getElementById("recruitment-panel"); if (r) $("app").style.setProperty("--deckh", Math.ceil(r.getBoundingClientRect().height) + "px"); })).disconnect(); window._deckRO.observe(rd); }
+  setH(); { const cd = document.querySelector("#bot .cdock"); $("app").style.setProperty("--cmdh", (cd ? Math.ceil(cd.getBoundingClientRect().height) : 44) + "px"); }
+  linksSoon();
+  if (rd && window.ResizeObserver){ (window._deckRO = window._deckRO || new ResizeObserver(() => { const r = document.getElementById("recruitment-panel"); if (r) $("app").style.setProperty("--deckh", Math.ceil(r.getBoundingClientRect().height) + "px"); })).disconnect(); window._deckRO.observe(rd); }
 }
 function cfgGrab(){
   if (!$("s_m")) return;
@@ -141,7 +144,7 @@ function topHTML(){
   const mode = MODES[G.mode];
   const left = G.free ? "partie libre" : mode.timed ? `${Math.max(0,G.P.turns-G.turn)} tours restants` : `limite ${G.P.cap||150}`;
   return `<div id="top"><div class="info"><span class="hb"><button onclick="toggleFS()" title="${esc(TIP.fs)}">${ic("icon_hud_fullscreen",20)||ic("action_fullscreen",14)||"⛶"}</button><button onclick="exportSave()" title="Exporter la partie en cours (fichier JSON)">${ic("icon_hud_export",20)||"⭳"}</button><button onclick="UI.svOpen=true;render()" title="Sauvegardes : emplacements nommés, chargement, import et export de fichiers">Sauvegardes</button>${UI.saveFail?'<button class="danger" onclick="exportSave()" title="Le navigateur refuse l\'écriture de la sauvegarde automatique : exporte la partie en fichier">Autosave impossible · Exporter la partie</button>':""}</span><span class="dim">${mode.name.toUpperCase()} · TOUR ${G.turn+1} · ${left}</span>
-   <span class="hb"><button onclick="UI.ecoOpen=true;render()" title="Économie : toutes les sources de revenus et de dépenses, graphiques et camemberts">¤ Économie</button><button onclick="UI.sqOpen=true;render()" title="Squads : tous les squads, leur matériel, leurs stats et le classement par létalité">Squads</button></span><span class="cashl"><big class="ib">${ic("res_cash",18)||"¤"} ${fmt(G.cash[me()])}</big> <span class="${net>=0?"ph":"red"}">${net>=0?"+":""}${fmt(net)}/t</span></span>
+   <span class="hb"><button onclick="UI.ecoOpen=true;render()" title="Économie : toutes les sources de revenus et de dépenses, graphiques et camemberts">¤ Économie</button><button onclick="UI.arsOpen=true;render()" title="Arsenal : tous les équipements, leur coût, leurs effets et qui les porte">Arsenal</button><button onclick="UI.sqOpen=true;render()" title="Squads : tous les squads, leur matériel, leurs stats et le classement par létalité">Squads</button></span><span class="cashl"><big class="ib">${ic("res_cash",18)||"¤"} ${fmt(G.cash[me()])}</big> <span class="${net>=0?"ph":"red"}">${net>=0?"+":""}${fmt(net)}/t</span></span>
    <span class="dim">revenus ${fmt(f.inc)} − entretien ${fmt(f.upk)}${f.hire+f.eq+f.br?` · engagé −${f.hire+f.eq+f.br}`:""}</span>
    ${UI.note?`<span class="amb note">${esc(UI.note)}</span>`:""}</div>${leftColHTML(chips)}${tipHTML()}</div>`;
 }

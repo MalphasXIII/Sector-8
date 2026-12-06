@@ -2,14 +2,13 @@ const TABTIP = {dip:"Diplomatie : guerres, pactes, taxe de protections, ventes d
 const TABIC = {sector:"tab_sector",gangs:"tab_gangs",arsenal:"tab_arsenal",tree:"tab_research",dip:"icon_tab_backchannels",rank:"tab_ranking",log:"tab_log",help:"tab_rules"};
 function sideHTML(){
   const idleN = myGangs().filter(g => !g.isNew && !UI.pend.gangs[g.id]).length;
-  const T = [["sector","Secteur"],["gangs","Gangs"+(idleN?`<i class="bdg">${idleN}</i>`:"")],["arsenal","Arsenal"],["tree","Recherche"],["dip","Back-channels"+(dipPending()?`<i class="bdg">${dipPending()}</i>`:"")],["rank","Classement"],["log","Journal"],["help","Règles"]];
+  const T = [["sector","Secteur"],["gangs","Gangs"+(idleN?`<i class="bdg">${idleN}</i>`:"")],["tree","Recherche"],["dip","Back-channels"+(dipPending()?`<i class="bdg">${dipPending()}</i>`:"")],["rank","Classement"],["log","Journal"],["help","Règles"]];
   let body = "";
   if (UI.tab==="sector") body = sectorHTML();
   else if (UI.tab==="gangs") body = gangsHTML();
-  else if (UI.tab==="arsenal") body = arsenalHTML();
   else if (UI.tab==="rank") body = rankHTML();
   else if (UI.tab==="dip") body = dipHTML();
-  else if (UI.tab==="tree") body = treeSummaryHTML();
+  else if (UI.tab==="tree") body = researchersHTML();
   else if (UI.tab==="log") body = logHTML();
   else body = helpHTML();
   const nav = ([k,l]) => `<button title="${esc(TABTIP[k])}" aria-pressed="${UI.tab===k}"
@@ -167,7 +166,7 @@ function gangPopupBase(){
   const mine = g.owner === me(), col = OC[g.owner], k = GANGS[g.kind];
   const sibs = gl(G).filter(x => x.owner===g.owner && x.loc===g.loc);
   const idleHere = sibs.filter(x => !x.isNew && !UI.pend.gangs[x.id]).length;
-  return `<div class="modal gp" onclick="closeGang()"><div class="gpw" onclick="event.stopPropagation()"><div class="gpm">
+  return `<div class="modal gp" onclick="closeGang()"><div class="gpw ${mine?"gpw3":""}" onclick="event.stopPropagation()"><div class="gpm">
    <div class="row" style="justify-content:space-between"><div class="row">${face(g.kind,col,88)}<div><h2 style="color:${col}">${esc(nm(g.kind))}</h2><div class="dim">${esc(G.names[g.owner])} · secteur ${sid(g.loc)} · Force ${g.force}/10 · Atq ${atk(G,g)+g.force} · entretien ${k.upk} · embauche ${k.hir}</div></div></div><button onclick="closeGang()">✕</button></div>
    <div class="bar ${g.force<=3?"low":""}" style="height:6px"><i style="width:${g.force*10}%"></i></div>
    ${sectorRecap(g.loc)}
@@ -176,9 +175,9 @@ function gangPopupBase(){
    ${bioLine(g.kind)}${powLine(g.kind)}${lvlHTML(g)}${slotsHTML(g)}${g.hide?'<div><span class="tag ib">caché</span></div>':""}${mine && UI.adv && UI.adv.gangs[g.id] ? advRow(g.id) : ""}
    ${mine && g.isNew ? `<div class="ord amb">Recruté ce tour : il ne peut pas agir avant le prochain, mais vous pouvez l'équiper.</div>` : ""}
    ${mine && !g.isNew ? enemiesBlock(g) : ""}
-   ${mine ? orderPanel(g) : '<div class="dim" style="margin-top:8px">Gang rival repéré. Pour l\'attaquer, ouvrez l\'un de vos gangs dans ce secteur.</div>'}
+   ${mine ? "" : '<div class="dim" style="margin-top:8px">Gang rival repéré. Pour l\'attaquer, ouvrez l\'un de vos gangs dans ce secteur.</div>'}
    ${mine && sibs.length>1 ? `<div class="row" style="margin-top:10px;justify-content:space-between"><div class="row"><button onclick="nextGang(-1)">◀ Précédent</button><button onclick="nextGang(1)">Suivant ▶</button><button class="hot" onclick="nextGang(1,true)" ${idleHere?"":"disabled"}>Prochain sans ordre (${idleHere})</button></div><label class="dim"><input type="checkbox" ${UI.autonext?"checked":""} onchange="UI.autonext=this.checked"> suivant automatique après un ordre</label></div>` : ""}
-  </div><div class="gpa">${miniMap(g)}</div></div></div>`;
+  </div><div class="gpa">${miniMap(g)}</div>${mine ? `<div class="gpo">${orderPanel(g)}</div>` : ""}</div></div>`;
 }
 
 
@@ -266,7 +265,7 @@ function orderPanel(g){
   h += T + S + R + M + `</div>`;
   return h;
 }
-document.addEventListener("keydown",e=>{ if (!G||UI.setup||UI.helpOpen||/INPUT|SELECT|TEXTAREA/.test((e.target.tagName||""))||e.ctrlKey||e.metaKey||e.altKey) return; const t={"1":"sector","2":"gangs","3":"arsenal","4":"tree","5":"rank","6":"log"}[e.key]; if (t){ UI.tab=t; render(); } });
+document.addEventListener("keydown",e=>{ if (!G||UI.setup||UI.helpOpen||/INPUT|SELECT|TEXTAREA/.test((e.target.tagName||""))||e.ctrlKey||e.metaKey||e.altKey) return; const t={"1":"sector","2":"gangs","3":"tree","4":"dip","5":"rank","6":"log"}[e.key]; if (t){ UI.tab=t; render(); } });
 function menuBtn(){ if (UI.menuAsk){ UI.menuAsk = false; UI.setup = true; render(); return; } UI.menuAsk = true; render(); setTimeout(()=>{ if (UI.menuAsk){ UI.menuAsk = false; if (!UI.setup) render(); } }, 4000); }
 function toggleFS(){
   try{
@@ -284,11 +283,12 @@ function gangsHTML(){
   const F = UI.gfilter || "all";
   let rows = gs.filter(g => F==="all" || (F==="idle" && st(g)===1) || (F==="done" && st(g)===0));
   rows.sort((a,b) => (UI.gsort==="loc" ? a.loc-b.loc : (st(b)===1)-(st(a)===1) || a.loc-b.loc) || a.id-b.id);
-  const badge = g => st(g)===1 ? '<span class="tag red ib" style="border-color:#6b2a26">SANS ORDRE</span>' : st(g)===2 ? '<span class="tag amb">nouveau</span>' : '<span class="tag ph">ordre donné</span>';
+  const badge = g => st(g)===1 ? '<span class="red" title="Sans ordre" style="font-size:16px">■</span>' : st(g)===2 ? '<span class="amb" title="Nouveau : inactif ce tour" style="font-size:12px">NEW</span>' : '<span class="ph" title="Ordre donné">✔</span>';
   const btn = (k,l,c) => `<button class="${F===k?"on":""}" onclick="UI.gfilter='${k}';render()">${l} (${c})</button>`;
   return `<div class="row">${btn("all","Tous",gs.length)}${btn("idle","Sans ordre",idle)}${btn("done","Avec ordre",done)}
     <button class="${UI.gsort==="loc"?"on":""}" onclick="UI.gsort=UI.gsort==='loc'?'':'loc';render()">Tri : ${UI.gsort==="loc"?"secteur":"inactifs d'abord"}</button></div>
     <div class="${idle?"amb":"ph"}" style="margin:6px 0">${idle?`${idle} gang(s) sans ordre`:"Tous les gangs ont un ordre"}${nw?` · ${nw} nouveau(x) (ne peuvent pas agir ce tour)`:""}</div>
-    <div class="scroll"><table><tr><th>État</th><th>Gang</th><th>Sect.</th><th>F</th><th>Équip.</th><th>Ent.</th><th>Ordre</th></tr>` + rows.map(g => `<tr class="clk" onclick="UI.tab='sector';selGang(${g.id})" style="${st(g)===1?"background:#1b1311":""}"><td>${badge(g)}</td><td style="color:${OC[me()]}"><span class="ib">${face(g.kind,OC[me()],24)}${esc(nm(g.kind))}</span></td><td>${sid(g.loc)}${contactMark(g)}</td><td class="${g.force<=3?"red":""}">${g.force}</td><td class="dim">${g.items.length}</td><td>${GANGS[g.kind].upk}</td><td>${g.isNew?'<span class="dim">—</span>':orderLabel(UI.pend.gangs[g.id])+chaosGauge(g)}${UI.pend.gangs[g.id]&&!g.isNew?` <button class="ib" title="Annuler l'ordre de ce gang" style="padding:0 6px;margin-left:4px" onclick="event.stopPropagation();setOrder(${g.id},null)">✕</button>`:""}</td></tr>`).join("") + `</table></div>`
+    <label class="dim" style="display:inline-flex;gap:5px;align-items:center;margin:0 0 6px"><input type="checkbox" ${UI.links?"checked":""} onchange="UI.links=this.checked;render()"> Relier chaque squad à sa position sur la carte</label>
+    <div class="scroll"><table><tr><th></th><th>Gang</th><th>Sect.</th><th>F</th><th>Équip.</th><th>Ordre</th></tr>` + rows.map(g => `<tr class="clk" onclick="UI.tab='sector';selGang(${g.id})"><td>${badge(g)}</td><td style="color:${OC[me()]}"><span class="ib gic" data-loc="${g.loc}" data-col="${OC[me()]}">${face(g.kind,OC[me()],24)}${esc(nm(g.kind))}</span></td><td>${sid(g.loc)}${contactMark(g)}</td><td class="${g.force<=3?"red":""}">${g.force}</td><td class="eqi">${g.items.map(i => `<span title="${esc(i)}">${itemIc(i,20)}</span>`).join("") || '<span class="dim">—</span>'}</td><td>${gangQuickHTML(g)}${UI.pend.gangs[g.id]&&!g.isNew?chaosGauge(g):""}</td></tr>`).join("") + `</table></div>`
     + `<div class="row" style="margin-top:6px"><button title="Retire tous les ordres donnés ce tour" onclick="cancelAllOrders()">Annuler tous les ordres</button><button onclick="repeatOrders()">Réappliquer les ordres du tour précédent</button><span class="dim">entretien total ${fmt(upkeepOf(G,me()))}/t</span></div>`;
 }

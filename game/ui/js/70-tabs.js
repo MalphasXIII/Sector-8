@@ -1,13 +1,17 @@
 function arsenalHTML(){
-  const p = me();
-  const F = [["all","Tous"],["have","Acquis"],["todo","À rechercher"]];
-  let rows = Object.keys(ITEMS).filter(it => !ITEMS[it].gift).sort((a,b)=>ITEMS[a].tec-ITEMS[b].tec || a.localeCompare(b)).filter(it => UI.filter==="all" || (UI.filter==="have")===G.researched[p].has(it));
-  return `<div class="row">${F.map(([k,l])=>`<button class="${UI.filter===k?"on":""}" onclick="UI.filter='${k}';render()">${l}</button>`).join("")}<span class="dim">${G.researched[p].size}/${Object.keys(ITEMS).length} objets</span></div><div class="scroll arsn" style="margin-top:6px"><table><tr><th>Objet</th><th>Type</th><th>Tec</th><th>Rech.</th><th>Coût</th><th>Effets</th></tr>` + rows.map(it => {
+  const p = me(), f = UI.filter || "all";
+  const F = [["all","Tous"],["have","Acquis"],["todo","À rechercher"],["worn","Équipés"]];
+  const by = {}; for (const g of myGangs()) for (const it of g.items) (by[it] = by[it] || []).push(g);
+  const rows = Object.keys(ITEMS).filter(it => !ITEMS[it].gift).sort((a,b) => ITEMS[a].tec-ITEMS[b].tec || a.localeCompare(b)).filter(it => f==="all" || (f==="worn" ? !!by[it] : (f==="have")===G.researched[p].has(it)));
+  const body = rows.map(it => {
     const d = ITEMS[it], eff = [];
     for (const st of Object.keys(STAT_LONG)) if (d[st]) eff.push(`${STAT_FR[st]} ${d[st]>0?"+":""}${d[st]}`);
-    const have = G.researched[p].has(it), pr = G.rprog[p][it]||0;
-    return `<tr title="${esc(itemTip(it))}"><td class="${have?"ph":""}">${itemIc(it,26)}${esc(it)}${d.desc?`<div class="dim" style="font-size:11px;font-weight:400">${esc(itemNote(it))}</div>`:""}</td><td class="dim">${ITYPE[d.typ]}</td><td>${d.tec}</td><td>${have?"✔":`${pr}/${d.rc}`}</td><td>${d.cos}</td><td class="dim">${eff.join(" · ")}</td></tr>`;
-  }).join("") + `</table></div>`;
+    const have = G.researched[p].has(it), pr = G.rprog[p][it]||0, who = by[it] || [];
+    return `<tr title="${esc(itemTip(it))}"><td class="${have?"ph":""}"><span class="ib">${itemIc(it,28)}<b>${esc(it)}</b></span>${d.desc?`<div class="dim" style="font-size:12px">${esc(itemNote(it))}</div>`:""}</td><td class="dim">${ITYPE[d.typ]}</td><td>${d.tec}</td><td>${have?"✔":`${pr}/${d.rc}`}</td><td>${d.cos}</td><td class="dim">${eff.join(" · ")}</td><td>${who.length ? who.map(g => `<a class="wlink" onclick="UI.arsOpen=false;UI.tab='sector';selGang(${g.id})"><span class="ib">${face(g.kind,OC[p],20)}${esc(nm(g.kind))}</span> <span class="dim">${sid(g.loc)}</span></a>`).join("<br>") : '<span class="dim">—</span>'}</td></tr>`;
+  }).join("");
+  return `<div class="modal" onclick="UI.arsOpen=false;render()"><div onclick="event.stopPropagation()" style="max-width:1280px;width:96vw"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Arsenal · ${G.researched[p].size}/${Object.keys(ITEMS).filter(i=>!ITEMS[i].gift).length} objets acquis</h2><button class="chev" onclick="UI.arsOpen=false;render()" title="Fermer">${chevI(0)}</button></div>
+  <div class="row" style="gap:6px;margin:8px 0">${F.map(([k,l]) => `<button class="${f===k?"on":""}" onclick="UI.filter='${k}';render()">${l}</button>`).join("")}<span class="dim">${rows.length} objet${rows.length>1?"s":""}</span></div>
+  <div class="scroll arsn" style="max-height:76vh"><table class="arst"><tr><th>Objet</th><th>Type</th><th>Tec</th><th>Rech.</th><th>Coût</th><th>Effets</th><th>Équipé par</th></tr>${body}</table></div></div></div>`;
 }
 function rankHTML(){
   const sc = scores(G), dr = domRank(G);

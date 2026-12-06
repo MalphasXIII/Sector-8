@@ -207,6 +207,7 @@ function renderModal(){
   if (G && !UI.setup && !G.over && !UI.report && UI.treeOpen){ m.innerHTML = treeHTML(); return; }
   if (G && !UI.setup && !G.over && !UI.report && UI.advOpen && UI.adv){ m.innerHTML = adviceHTML(); return; }
   if (G && !UI.setup && !G.over && !UI.report && UI.ecoOpen){ m.innerHTML = ecoHTML(); return; }
+  if (G && !UI.setup && !G.over && !UI.report && UI.arsOpen){ m.innerHTML = arsenalHTML(); return; }
   if (G && !UI.setup && !G.over && !UI.report && UI.sqOpen){ m.innerHTML = squadsHTML(); return; }
   if (G && !UI.setup && !G.over && !UI.report && UI.vehOpen){ m.innerHTML = vehHTML(); return; }
   if (G && !UI.setup && !G.over && !UI.report && UI.gpop){ m.innerHTML = gangPopupHTML(); return; }

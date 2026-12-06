@@ -8,7 +8,7 @@
 .modal button:not(.hot):not(.on),.setup button:not(.hot){background:rgba(255,255,255,.025);border-color:rgba(150,185,195,.18)}
 .modal button:hover:not(:disabled):not(.hot){background:rgba(231,182,95,.10);border-color:rgba(231,182,95,.6)}
 .modal select,.modal input,.setup select,.setup input{background:rgba(255,255,255,.03);border-color:rgba(150,185,195,.2)}
-.modal .gcard,.modal .qc,.modal .ord,.modal .cb,.modal .slots>div,.modal .sg div,.modal .dpanel,.modal .operative,.setup .operative,.setup .roster{background:rgba(255,255,255,.025)!important;border-color:rgba(150,185,195,.12)!important;border-width:1px}
+.modal .gcard,.modal .qc,.modal .ord,.modal .cb,.modal .slots>div,.modal .dpanel,.modal .operative,.setup .operative,.setup .roster{background:rgba(255,255,255,.025)!important;border-color:rgba(150,185,195,.12)!important;border-width:1px}
 .modal .operative.on,.setup .operative.on,.modal .gcard.sel{border-color:rgba(231,182,95,.6)!important}
 .modal h2,.modal .title{border-bottom-color:rgba(150,185,195,.18)}
 .setup.panel,#app .panel.setup{background:var(--glass);background-image:none;border:0;box-shadow:inset 0 0 0 1px var(--glassb);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);clip-path:var(--chamf)}
@@ -46,3 +46,40 @@ tr.tot td{border-top:1px solid var(--line);font-weight:600}
 .galon .gl{font-size:12px;margin-left:3px}
 .sqsort{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 6px}
 .gh{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:13px;color:#9bd0cc;margin:8px 0 3px;border-bottom:1px solid rgba(150,185,195,.14)}
+/* fenêtres : même niveau d'opacité que le HUD */
+:root{--glass:rgba(9,14,17,.86)}
+.modal>div{-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important}
+/* console cyberdeck */
+#cons{position:absolute;z-index:5;left:calc(var(--lw,290px) + 24px);top:44px;width:min(380px,32vw);font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;background:rgba(3,10,10,.9);border:1px solid rgba(90,230,200,.35);box-shadow:0 0 12px rgba(60,220,190,.12);color:#7ee8d4;pointer-events:auto;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+#cons .ch{display:flex;justify-content:space-between;padding:3px 10px;cursor:pointer;letter-spacing:.14em;font-size:11px;color:#9ff5e4;border-bottom:1px solid rgba(90,230,200,.22);user-select:none}
+#cons.min .ch{border-bottom:0}
+#cons .cl{padding:4px 10px 6px;max-height:116px;overflow:hidden}
+#cons .cl>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cons .cl>div::before{content:"› ";color:#3fbfa6}
+#cons .ts{color:#5fb8a8;margin-right:4px}
+#cons .sep{color:#e2a24a}#cons .sep::before{content:""}
+#cons .idle{color:#6fb3a6}
+#cons .new{animation:consin 1.1s ease-out}
+@keyframes consin{0%{background:rgba(126,232,212,.3);color:#fff}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){#cons .new{animation:none}}
+/* liens squad → carte */
+#links{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:5}
+/* onglet Gangs : sélecteurs d'ordre et équipement en icônes */
+.qsel{max-width:150px;font-size:12px}.qsel.set{border-color:rgba(231,182,95,.6);color:#f4d596}
+.eqi{white-space:nowrap}.eqi span{display:inline-block;margin-right:2px}
+/* comparatif des candidats */
+.rcmp{width:100%;font-size:12px;border-collapse:collapse;margin-top:6px}.rcmp th{color:var(--dim);font-weight:500;padding:2px 4px;text-align:center}.rcmp td{padding:3px 4px;text-align:center}.rcmp td:first-child,.rcmp th:first-child{text-align:left}.rcmp .z{color:#9aa5a1}.rcmp .n{color:var(--red)}.rcmp tr.sel td{background:rgba(231,182,95,.12)}
+/* fiche de gang : ordres à droite de la minimap */
+.modal.gp>div.gpw.gpw3{max-width:1240px;grid-template-columns:minmax(0,1fr) 250px 330px}
+.gpw3 .gpa,.gpw3 .gpo{position:sticky;top:0;max-height:calc(100vh - 36px);overflow:auto;align-self:start}
+@media(max-width:1100px){.modal.gp>div.gpw.gpw3{grid-template-columns:minmax(0,1fr) 250px}.gpw3 .gpo{grid-column:1/-1;position:static}}
+.wlink{cursor:pointer}.wlink:hover{color:var(--gold)}
+.arst td{vertical-align:top}
+.sbody table{width:100%}.sbody .qsel{width:100%;max-width:140px}.sbody td,.sbody th{padding-left:3px;padding-right:3px}
+/* grille de stats : cases opaques (la grille grise laisse transparaître le fond, ce qui ruinait le contraste) */
+.sg div,#app.hud .sg div,.modal .sg div{background:#10161a!important}
+.sg div[style*="1a170f"]{background:#1a170f!important}
+.td.n,.rcmp .n{color:#ff8a79}
+.modal>div{background:rgba(9,14,17,.93)!important}
+@media(max-width:900px){#app.hud .info,.info{flex-wrap:wrap;max-width:100%;height:auto}}
+@media(max-width:900px){#cons{left:8px;width:calc(100vw - 16px)}}

@@ -30,17 +30,16 @@ with sync_playwright() as pw:
         assert page.locator(".qc").count() == 3
         assert page.locator(".mapw").bounding_box()["height"] <= compact_height  # le panneau se superpose à la carte
         if faction == 0:
-            assert page.locator(".recruit-detail .sg").first.is_visible()  # fiche détaillée du candidat sélectionné
+            assert page.locator(".recruit-detail .rcmp").first.is_visible()  # fiche détaillée du candidat sélectionné
             page.screenshot(path="/tmp/sector-deck.png")
         page.locator("#bot .rdock .chev").click()
         assert page.locator(".qc").count() == 0
         assert abs(page.locator(".mapw").bounding_box()["height"]-compact_height) < 1
         if faction in (0,1):
             page.screenshot(path=f"/tmp/sector-map-{faction}.png")
-        for tab in ["gangs","arsenal","tree","rank","log"]:
+        for tab in ["gangs","tree","dip","rank","log"]:
             page.evaluate("(t)=>{UI.tab=t;render();}",tab)
             assert page.locator("#side").inner_text()
-        page.get_by_role("button",name="Escouade sans ordre suivante",exact=True).click()
         page.evaluate("endTurn()")
         assert page.evaluate("G.turn") == 1
         page.reload()

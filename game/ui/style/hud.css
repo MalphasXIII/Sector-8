@@ -1,7 +1,7 @@
 /* ===== HUD transparent par-dessus la carte (bureau) ===== */
 .ovl,.lcol{display:contents}
 @media(min-width:901px){
-#app.hud{--sw:clamp(360px,29vw,500px);--lw:290px;--glass:rgba(9,14,17,.60);--glassb:rgba(150,185,195,.20);position:fixed;inset:0;padding:0;display:block;overflow:hidden;gap:0}
+#app.hud{--sw:clamp(360px,29vw,500px);--lw:290px;--glass:rgba(9,14,17,.86);--glassb:rgba(150,185,195,.22);position:fixed;inset:0;padding:0;display:block;overflow:hidden;gap:0}
 #app.hud .panel,#app.hud .info,#app.hud .chip,#app.hud .tipbox,#app.hud .district-key{background:var(--glass);background-image:none;border:1px solid var(--glassb);box-shadow:none;}
 #app.hud #map{position:absolute;inset:0;display:block;background:radial-gradient(ellipse at 50% 45%,#1d2b31,#080c0f 78%)}
 #app.hud .mapw{position:absolute;top:0;bottom:50px;left:150px;right:calc(var(--sw) - 130px);background:none;border:0}
@@ -37,13 +37,13 @@
 #app.hud .chip.me{background:rgba(40,32,12,.45)}
 #app.hud .tipbox{position:absolute;z-index:4;left:10px;bottom:calc(var(--deckh,44px) + 16px);width:var(--lw);margin:0}
 #app.hud .tipbox.off{width:auto}
-#app.hud #side{position:absolute;z-index:4;top:8px;right:10px;bottom:52px;width:var(--sw)}
+#app.hud #side{position:absolute;z-index:4;top:8px;right:10px;bottom:calc(var(--cmdh,44px) + 22px);width:var(--sw)}
 #app.hud.side-left #side{right:auto;left:calc(var(--lw) + 20px)}
 #app.hud .panel.side{padding:8px 12px;border-radius:2px}
 #app.hud .panel.side button,#app.hud .panel.side select,#app.hud .panel.side input{background:rgba(255,255,255,.035);border-color:rgba(150,185,195,.22)}
 #app.hud .panel.side button:hover:not(:disabled),#app.hud .panel.side button.on{background:rgba(231,182,95,.14);border-color:var(--gold)}
 #app.hud .panel.side button.hot{background:#e7b65f}
-#app.hud .gcard,#app.hud .qc,#app.hud .ord,#app.hud .cb,#app.hud .slots>div,#app.hud .sg div,#app.hud .dpanel{background:rgba(255,255,255,.03);border-color:rgba(150,185,195,.18)}
+#app.hud .gcard,#app.hud .qc,#app.hud .ord,#app.hud .cb,#app.hud .slots>div,#app.hud .dpanel{background:rgba(255,255,255,.03);border-color:rgba(150,185,195,.18)}
 #app.hud .scroll table,#app.hud table{background:transparent}
 #app.hud .tabs{gap:4px;margin-bottom:8px;padding-bottom:6px}
 #app.hud .tab-group{gap:4px}
@@ -64,7 +64,7 @@
 #app.hud .dock{pointer-events:auto;width:fit-content;max-width:calc(50vw - 20px);display:flex;flex-direction:column;background:none;padding:0}
 #app.hud .cdock{margin-left:auto}
 #app.hud .dtop{display:flex;justify-content:space-between;align-items:flex-end;gap:40px}
-#app.hud .dpill,#app.hud .dglass{background:rgba(60,66,70,.38);box-shadow:inset 0 0 0 1px rgba(190,205,210,.12);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+#app.hud .dpill,#app.hud .dglass{background:rgba(18,24,28,.88);box-shadow:inset 0 0 0 1px rgba(190,205,210,.12);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
 #app.hud .dpill h3{font:500 11px/1 'Barlow Condensed',sans-serif;letter-spacing:.18em;color:var(--dim);text-transform:uppercase;margin:0;padding:0;border:0}
 #app.hud .dpill{padding:3px 16px 2px;display:flex;gap:5px;align-items:center;min-height:26px}
 #app.hud .dpill button{min-height:22px;font-size:13px;background:transparent;border-color:rgba(190,205,210,.2)}
@@ -85,3 +85,6 @@
 #app.hud.side-left .mapctl{right:8px}
 }
 
+/* flou léger, limité aux grandes surfaces (le coût vient du nombre de couches floutées, pas de leur rayon) */
+#app.hud .panel.side,#app.hud .dglass,#app.hud .dpill,#app.hud .info,#app.hud .tipbox{-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#app.hud .panel.side .panel,#app.hud .sidetab,#app.hud .lgb,#app.hud .chip{-webkit-backdrop-filter:none;backdrop-filter:none}

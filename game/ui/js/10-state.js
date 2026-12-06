@@ -27,7 +27,7 @@ function restoreFrom(raw){
   try{
     G = JSON.parse(JSON.stringify(raw.G), (k,v)=> v && v.__set ? new Set(v.__set) : v);
     G.map = G.map || "square"; TOPO = buildTopo(G.map); G.r = makeR(G); UI.setup=false; UI.sel = G.hq[0]; UI.last = raw.last||{}; UI.note = raw.note||"";
-    for (const k of ["ecoOpen","sqOpen","vehOpen","treeOpen","advOpen","preOpen","helpOpen","svOpen","report","gpop","move","adv","pre"]) UI[k] = null;
+    for (const k of ["ecoOpen","arsOpen","sqOpen","vehOpen","treeOpen","advOpen","preOpen","helpOpen","svOpen","report","gpop","move","adv","pre"]) UI[k] = null;
     UI.view = null; resetPend(); return true;
   }catch(e){ return false; }
 }

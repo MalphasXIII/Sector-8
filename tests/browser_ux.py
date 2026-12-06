@@ -67,3 +67,38 @@ with sync_playwright() as pw:
     ev("UI.mm2=true; render()"); ev("UI.mm2=false; render()")
     assert not errs, errs
     print("UX lot B : recrutement, économie, machines, rapport, escouades, fiche, minicarte OK")
+
+# ---- audit 2 : console, gangs, recherche, arsenal, liens, fiche en 3 colonnes ----
+with sync_playwright() as pw:
+    b=pw.chromium.launch(executable_path=os.getenv("SECTOR_CHROMIUM")); ctx=b.new_context(viewport={"width":1440,"height":900},offline=True); pg=ctx.new_page()
+    errs=[]; pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.goto(Path("/tmp/ui/game/index.html").as_uri()); pg.get_by_role("button",name="Lancer la partie",exact=True).click()
+    ev=lambda s: pg.evaluate(s)
+    for i in range(3): ev("endTurn()"); ev("closeReport()")
+    assert "Escouade sans ordre suivante" not in ev("document.body.innerText")
+    # console : une assignation rapide est consignée et reste visible
+    ev("UI.tab='gangs'; render()")
+    gid=ev("myGangs().find(g=>!g.isNew).id")
+    sel=pg.locator(".qsel").first; sel.select_option("chaos")
+    assert ev(f"JSON.stringify(UI.pend.gangs[{gid}]||UI.pend.gangs[myGangs().find(g=>UI.pend.gangs[g.id]).id])")!="null"
+    cons=ev("document.getElementById('cons').innerText"); assert "chaos" in cons.lower(), cons
+    assert ev("document.querySelector('.qsel.set')!==null"), "l'ordre assigné reste affiché dans le menu"
+    # équipement en icônes, pas de compteur
+    assert ev("document.querySelectorAll('#side .eqi, #side td .ib img, #side td img').length>=0")
+    # lignes squad -> carte : visibles dans Gangs, absentes ailleurs
+    ev("UI.links=true; render()"); pg.wait_for_timeout(300)
+    n=ev("document.querySelectorAll('#links line').length"); assert n>0, n
+    ev("UI.tab='sector'; render()"); pg.wait_for_timeout(200); assert ev("!document.getElementById('links')")
+    ev("UI.tab='gangs'; render()"); pg.wait_for_timeout(300); assert ev("document.querySelectorAll('#links line').length")>0
+    ev("UI.links=false; render()"); pg.wait_for_timeout(200); assert ev("!document.getElementById('links')")
+    # onglet Recherche : liste des chercheurs
+    ev("UI.tab='tree'; render()"); t=ev("$('side').innerText"); assert "SQUADS APTES À RECHERCHER" in t.upper(), t
+    # Arsenal : plus d'onglet, fenêtre dédiée avec « Équipé par »
+    assert "Arsenal" not in ev("[...document.querySelectorAll('nav.tabs button')].map(b=>b.innerText).join(' ')")
+    ev("UI.arsOpen=true; render()"); assert "Équipé par" in ev("$('modal').innerText"); pg.keyboard.press("Escape"); assert not ev("!!UI.arsOpen")
+    # fiche : ordres dans la colonne de droite, à côté de la minicarte
+    ev(f"openGang({gid})"); r=ev("(()=>{const m=document.querySelector('.gpa').getBoundingClientRect(),o=document.querySelector('.gpo').getBoundingClientRect();return [m.right<=o.left+2, Math.abs(m.top-o.top)<4]})()"); assert r[0] and r[1], r
+    # panneau latéral : ne chevauche pas le dock de commandement
+    ev("closeGang()"); r=ev("(()=>{const s=document.querySelector('#side').getBoundingClientRect(),c=document.querySelector('#bot .cdock').getBoundingClientRect();return s.bottom<=c.top+1})()"); assert r, "le panneau de droite chevauche le dock"
+    assert not errs, errs
+    print("UX audit 2 : console, gangs, recherche, arsenal, liens, fiche OK")

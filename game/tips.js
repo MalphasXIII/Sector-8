@@ -85,7 +85,7 @@ const GAME_TIPS = [
 "Le rapport de fin de tour résume les combats, les gains et les descentes.",
 "Les conseils (bouton « Conseils ») proposent des ordres. Vous pouvez les appliquer un par un ou tous à la fois.",
 "Les conseils n'attaquent que les overlords avec lesquels vous êtes en guerre.",
-"Un gang inactif ne perd rien, mais il ne rapporte rien non plus. « Escouade sans ordre suivante » les parcourt un à un.",
+"Un gang inactif ne perd rien, mais il ne rapporte rien non plus. L'onglet Gangs les liste et permet de leur assigner un ordre directement.",
 "Dans l'onglet Gangs, vous pouvez trier par secteur ou mettre les inactifs d'abord.",
 "Les gangs de chaos rapportent bien dans les quartiers riches, mais surveillez la tolérance.",
 "Placez un gang costaud avec les gangs de chaos pour protéger un secteur rentable.",

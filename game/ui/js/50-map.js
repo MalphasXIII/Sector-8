@@ -26,7 +26,7 @@ function mapSVG(){
     const copMk = s.cops ? svgIc("marker_police", cx-44, cy+8, 22) : "";
     const ring = sel ? svgIc("marker_select_ring", cx-30, cy-34, 60, .65) : "";
     const hq = isHq && !hqIc ? " ⌂" : "";
-    h += `<g class="t" onclick="clickCell(${loc})"><title>${sid(loc)} — ${district(s)?.name || ""} · ${k?esc(s.name):"Inexploré"}${own?" · propriétaire : "+esc(G.names[s.owner]):""}${en?" · "+en+" adverse(s) repéré(s)":""}${G.vis&&G.vis[me()]&&G.vis[me()][loc]?" · observé par Vision":""}</title>
+    h += `<g class="t" data-loc="${loc}" onclick="clickCell(${loc})"><title>${sid(loc)} — ${district(s)?.name || ""} · ${k?esc(s.name):"Inexploré"}${own?" · propriétaire : "+esc(G.names[s.owner]):""}${en?" · "+en+" adverse(s) repéré(s)":""}${G.vis&&G.vis[me()]&&G.vis[me()][loc]?" · observé par Vision":""}</title>
       ${k && HAS_ART && SPR["terrain_"+TERR[s.cls]] ? `<polygon points="${P}" fill="url(#tr_${TERR[s.cls]})" opacity=".62" pointer-events="none"/>` : ""}
       <polygon class="b" vector-effect="non-scaling-stroke" points="${P}" fill="${fill}" stroke="${sel?"#d9b25a":tgt?"#e2a24a":stroke}" stroke-width="${sel?3:tgt?2.5:own?1.4:1.1}" ${tgt?'stroke-dasharray="6 4"':""} stroke-linejoin="round"/>
       ${s.cops?`<polygon vector-effect="non-scaling-stroke" points="${P}" fill="url(#cop)" pointer-events="none"/>`:""}
@@ -51,7 +51,7 @@ function mapHTML(){
       const mine = myGangs().filter(g => g.loc===loc).length, en = visEnemies(loc).length;
       const sites = s.sites.map((n,i) => k ? (ic(SITE_ID(n),20,s.active[i]?"":"off",n) || `<i class="${s.active[i]?"a":""}" title="${esc(n)}"></i>`) : `<i style="opacity:.3"></i>`).join("");
       const pm = Object.values(UI.pend.gangs).some(o => o[0]==="move" && o[1]===loc) ? '<span class="amb">▸</span>' : "";
-      h += `<button class="cell ${UI.sel===loc?"sel":""} ${tg.has(loc)?"tgt":""} ${s.cops?"cops":""} ${k?"":"fog"}" style="${bg}" onclick="clickCell(${loc})" title="${sid(loc)} — ${district(s)?.name || ""} · ${k?esc(s.name):"Inexploré"}">
+      h += `<button data-loc="${loc}" class="cell ${UI.sel===loc?"sel":""} ${tg.has(loc)?"tgt":""} ${s.cops?"cops":""} ${k?"":"fog"}" style="${bg}" onclick="clickCell(${loc})" title="${sid(loc)} — ${district(s)?.name || ""} · ${k?esc(s.name):"Inexploré"}">
         <span class="id">${sid(loc)}${G.hq.includes(loc)&&G.alive[G.hq.indexOf(loc)]?" ⌂":""}</span><span class="cl">${k?CLASS_CODES[s.cls]:"??"}</span>
         <span class="sites">${sites}</span>
         <span class="gp">${mine?`<span class="ph">■${mine}</span>`:""}${en?`<span class="red">▣${en}</span>`:""}${s.cops?`<span class="red">✖${s.cops}</span>`:""}${pm}</span></button>`;

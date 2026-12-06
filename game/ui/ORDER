@@ -16,6 +16,7 @@ js/85-machines.js
 js/87-economy.js
 js/88-squads.js
 js/89-saves.js
+js/91-console.js
 js/90-tree.js
 js/95-advice.js
 js/99-report.js
