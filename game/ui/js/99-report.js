@@ -24,11 +24,34 @@ function evScene(r){
     [/pacte|traité|paix signée|franchise/i.test(T), "ev_treaty"], [/taxe de protection|tribut/i.test(T), "ev_tribute"]].find(x => x[0]);
   const k = pick ? pick[1] : (r.combats.length ? "ev_combat" : ""); return k && IMG[k] ? `<img class="evscene" alt="" src="${IMG[k]}">` : "";
 }
+function reportBilan(r){
+  const p = me(), E = r.evs, cap = E.filter(e => e.kind==="capture"), gain = cap.filter(e => e.players[0]===p).length, lost = cap.filter(e => e.players[1]===p).length + E.filter(e => e.kind==="lost").length;
+  const dead = r.combats.filter(c => c.killed && c.tgtOwner===p), kills = r.combats.filter(c => c.killed && c.attOwner===p);
+  const res = E.filter(e => e.kind==="research" && e.players.includes(p)).length, gal = E.filter(e => e.kind==="level" && /galon/.test(e.text)).length;
+  const chip = (lab, v, cls, tip) => `<div class="bchip" ${tip?`title="${esc(tip)}"`:""}><span class="dim">${lab}</span><b class="${cls||""}">${v}</b></div>`;
+  return `<div class="bilan">${chip("Cash", (r.cash>=0?"+":"")+fmt(r.cash), r.cash<0?"red":"amb")}${chip("Secteurs", `+${gain} / −${lost}`, lost?"red":"")}${chip("Pertes", dead.length, dead.length?"red":"", dead.map(c=>nm(c.tgtName)).join(", "))}${chip("Victimes", kills.length, "", kills.map(c=>nm(c.tgtName)).join(", "))}${chip("Recherches", res)}${chip("Galons", gal)}</div>
+  <div class="dim" style="font-size:12px;margin:4px 0 8px">Ordre de résolution : attaques et ripostes → déplacements → contrôle des secteurs.</div>`;
+}
+function reportAdvice(){
+  if (!UI.adv || !UI.adv.gangs) return "";
+  const ids = Object.keys(UI.adv.gangs).filter(id => G.gangs[id]).slice(0,3); if (!ids.length) return "";
+  return `<h3>Conseils pour ce tour</h3>${ids.map(id => { const g = G.gangs[id], o = UI.adv.gangs[id];
+    return `<div class="ord" style="border-color:#35574f"><b style="color:#9fd0c4">💡</b> ${advName(g)} — ${esc(advLabel(o,id))} <button onclick="advApply(${id})" title="Prépare cet ordre pour le prochain tour">Préparer l'ordre</button><button onclick="reportGo(${g.loc})" title="Ferme le rapport et affiche ce secteur">Voir le secteur</button></div>`; }).join("")}
+    <p><button onclick="UI.report=null;advise()" title="Liste complète des conseils">Tous les conseils</button></p>`;
+}
+function reportGo(loc){ UI.report = null; UI.sel = loc; UI.tab = "sector"; render(); }
+function reportCombats(r){
+  if (!r.combats.length) return "";
+  const sk = r.combats.filter(c => c.reason).length, by = {};
+  for (const c of r.combats) (by[c.loc] = by[c.loc] || []).push(c);
+  const open = Object.keys(by).length <= 2;
+  return `<h3>Combats · ${r.combats.length-sk} résolus${sk?` · ${sk} non résolus`:""}</h3>${Object.keys(by).map(l => { const cs = by[l], k = cs.filter(c => c.killed).length;
+    return `<details ${open?"open":""}><summary>${sid(+l)} · ${cs.length} combat${cs.length>1?"s":""}${k?` · <b class="red">${k} détruit${k>1?"s":""}</b>`:""} <button class="ib" onclick="event.preventDefault();reportGo(${l})" title="Ferme le rapport et affiche ce secteur">Voir</button></summary>${cs.map(combatCard).join("")}</details>`; }).join("")}`;
+}
 function reportHTML(r){
-  const sk = r.combats.filter(c => c.reason).length;
-  const cs = r.combats.length ? `<h3>Combats · ${r.combats.length-sk} résolus${sk?` · ${sk} non résolus`:""}</h3>${r.combats.map(combatCard).join("")}` : "";
+  const cs = reportCombats(r);
   const lv = r.evs.filter(e => e.kind==="level");
-  return `<div class="modal"><div><h2>Rapport — tour ${r.turn}</h2><div class="dim">Variation de cash : ${r.cash>=0?"+":""}${fmt(r.cash)}</div>
+  return `<div class="modal"><div><h2>Rapport — tour ${r.turn}</h2>${reportBilan(r)}${reportAdvice()}
   ${evScene(r)}<h3>Événements</h3>${r.evs.map(e=>`<div class="ev k-${e.kind}">${EV_IC[e.kind]?ic(EV_IC[e.kind],20)+" ":""}${esc(e.text)}</div>`).join("")||'<div class="dim">Calme plat.</div>'}${cs}
   <p><button class="hot" onclick="closeReport()">OK</button></p></div></div>`;
 }

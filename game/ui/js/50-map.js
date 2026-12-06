@@ -22,14 +22,15 @@ function mapSVG(){
     const awayMk = gl(G).some(g => g.owner===me() && g.away && g.opLoc===loc) ? svgIc("marker_away_case", cx+20, cy+16, 20) : "";
     const hasO = n => myG.some(g => { const o = UI.pend.gangs[g.id] || g.order; return o && o[0]===n; });
     const ordMk = (hasO("chaos") ? svgIc("marker_chaos_fire", cx-46, cy-12, 20) : "") + (hasO("attack") ? svgIc("marker_attack_mark", cx+22, cy-24, 20) : "") + (hasO("influence") ? svgIc("marker_influence_ring", cx-8, cy-50, 20, .85) : "") + (mine && en ? svgIc("marker_contested", cx-30, cy-48, 20) : "") + (pm ? svgIc("marker_move_arrow", cx+22, cy+20, 20) : "");
+    const visMk = (G.vis && G.vis[me()] && G.vis[me()][loc] && !mine) ? `<text x="${cx+34}" y="${cy+34}" text-anchor="middle" style="font-size:calc(12px*var(--z,1))" fill="#8ae1df"><title>Secteur observé par Vision</title>◉</text>` : "";
     const copMk = s.cops ? svgIc("marker_police", cx-44, cy+8, 22) : "";
     const ring = sel ? svgIc("marker_select_ring", cx-30, cy-34, 60, .65) : "";
     const hq = isHq && !hqIc ? " ⌂" : "";
-    h += `<g class="t" onclick="clickCell(${loc})"><title>${sid(loc)} — ${district(s)?.name || ""} · ${k?esc(s.name):"Inexploré"}</title>
+    h += `<g class="t" onclick="clickCell(${loc})"><title>${sid(loc)} — ${district(s)?.name || ""} · ${k?esc(s.name):"Inexploré"}${own?" · propriétaire : "+esc(G.names[s.owner]):""}${en?" · "+en+" adverse(s) repéré(s)":""}${G.vis&&G.vis[me()]&&G.vis[me()][loc]?" · observé par Vision":""}</title>
       ${k && HAS_ART && SPR["terrain_"+TERR[s.cls]] ? `<polygon points="${P}" fill="url(#tr_${TERR[s.cls]})" opacity=".62" pointer-events="none"/>` : ""}
-      <polygon class="b" vector-effect="non-scaling-stroke" points="${P}" fill="${fill}" stroke="${sel?"#d9b25a":tgt?"#e2a24a":stroke}" stroke-width="${sel?3:tgt?2.5:own?2:1.1}" ${tgt?'stroke-dasharray="6 4"':""} stroke-linejoin="round"/>
+      <polygon class="b" vector-effect="non-scaling-stroke" points="${P}" fill="${fill}" stroke="${sel?"#d9b25a":tgt?"#e2a24a":stroke}" stroke-width="${sel?3:tgt?2.5:own?1.4:1.1}" ${tgt?'stroke-dasharray="6 4"':""} stroke-linejoin="round"/>
       ${s.cops?`<polygon vector-effect="non-scaling-stroke" points="${P}" fill="url(#cop)" pointer-events="none"/>`:""}
-      <text x="${cx}" y="${cy-16}" text-anchor="middle" style="font-size:calc(11px*var(--z,1))" fill="${s.owner!==null?col:"#8a8578"}" opacity="${k?1:.6}">${sid(loc)}${hq}</text>${hqIc}${flagIc}${toks}${hiddenMk}${awayMk}${copMk}${ordMk}${ring}
+      <text x="${cx}" y="${cy-16}" text-anchor="middle" style="font-size:calc(11px*var(--z,1))" fill="${s.owner!==null?col:"#8a8578"}" opacity="${k?1:.6}">${sid(loc)}${hq}</text>${own?`<text x="${cx-14}" y="${cy-23}" style="font-size:calc(11px*var(--z,1))" font-weight="700" fill="${col}">${esc((G.names[s.owner]||"?").trim().charAt(0).toUpperCase())}</text>`:""}${visMk}${hqIc}${flagIc}${toks}${hiddenMk}${awayMk}${copMk}${ordMk}${ring}
       <text x="${cx}" y="${cy-4}" text-anchor="middle" style="font-size:calc(9.5px*var(--z,1))" fill="#7d786d">${k?CLASS_CODES[s.cls]:"??"}</text>${sites}
       ${mine?svgIc("token_"+tokenOf(myG[0]), cx-(en?42:28), cy+22, 20):""}<text x="${cx+(mine?(en?12:10):0)}" y="${cy+38}" text-anchor="middle" font-weight="600" style="font-size:calc(19px*var(--z,1));font-family:'Barlow Condensed',sans-serif;paint-order:stroke;stroke:#050505;stroke-width:calc(3.5px*var(--z,1));stroke-linejoin:round">${mine?`<tspan fill="#fff4d6" dx="${en?0:0}">×${mine}</tspan>`:""}${en?`<tspan fill="#ff7a62" dx="${mine?10:0}">▣${en}</tspan>`:""}${s.cops?`<tspan fill="#ff7a62" dx="6">✖${s.cops}</tspan>`:""}${pm?`<tspan fill="#e2a24a" dx="6">▸</tspan>`:""}</text></g>`;
   }

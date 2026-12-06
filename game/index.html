@@ -366,6 +366,12 @@ tr.tot td{border-top:1px solid var(--line);font-weight:600}
 .qc.full{opacity:.75}
 .qc.full .red{font-size:12px}
 .setup-actions{position:sticky;bottom:-20px;margin:12px -20px -20px;padding:10px 20px;background:rgba(10,14,16,.94);border-top:1px solid rgba(150,185,195,.18);z-index:2}
+.bilan{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin:8px 0 0}
+.bchip{display:flex;flex-direction:column;padding:6px 10px;background:rgba(255,255,255,.03);border:1px solid rgba(150,185,195,.14)}
+.bchip .dim{font-size:12px}.bchip b{font-size:18px}
+.galon .gl{font-size:12px;margin-left:3px}
+.sqsort{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 6px}
+.gh{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:13px;color:#9bd0cc;margin:8px 0 3px;border-bottom:1px solid rgba(150,185,195,.14)}
 </style>
 </head>
 <body>
@@ -2793,14 +2799,15 @@ function mapSVG(){
     const awayMk = gl(G).some(g => g.owner===me() && g.away && g.opLoc===loc) ? svgIc("marker_away_case", cx+20, cy+16, 20) : "";
     const hasO = n => myG.some(g => { const o = UI.pend.gangs[g.id] || g.order; return o && o[0]===n; });
     const ordMk = (hasO("chaos") ? svgIc("marker_chaos_fire", cx-46, cy-12, 20) : "") + (hasO("attack") ? svgIc("marker_attack_mark", cx+22, cy-24, 20) : "") + (hasO("influence") ? svgIc("marker_influence_ring", cx-8, cy-50, 20, .85) : "") + (mine && en ? svgIc("marker_contested", cx-30, cy-48, 20) : "") + (pm ? svgIc("marker_move_arrow", cx+22, cy+20, 20) : "");
+    const visMk = (G.vis && G.vis[me()] && G.vis[me()][loc] && !mine) ? `<text x="${cx+34}" y="${cy+34}" text-anchor="middle" style="font-size:calc(12px*var(--z,1))" fill="#8ae1df"><title>Secteur observé par Vision</title>◉</text>` : "";
     const copMk = s.cops ? svgIc("marker_police", cx-44, cy+8, 22) : "";
     const ring = sel ? svgIc("marker_select_ring", cx-30, cy-34, 60, .65) : "";
     const hq = isHq && !hqIc ? " ⌂" : "";
-    h += `<g class="t" onclick="clickCell(${loc})"><title>${sid(loc)} — ${district(s)?.name || ""} · ${k?esc(s.name):"Inexploré"}</title>
+    h += `<g class="t" onclick="clickCell(${loc})"><title>${sid(loc)} — ${district(s)?.name || ""} · ${k?esc(s.name):"Inexploré"}${own?" · propriétaire : "+esc(G.names[s.owner]):""}${en?" · "+en+" adverse(s) repéré(s)":""}${G.vis&&G.vis[me()]&&G.vis[me()][loc]?" · observé par Vision":""}</title>
       ${k && HAS_ART && SPR["terrain_"+TERR[s.cls]] ? `<polygon points="${P}" fill="url(#tr_${TERR[s.cls]})" opacity=".62" pointer-events="none"/>` : ""}
-      <polygon class="b" vector-effect="non-scaling-stroke" points="${P}" fill="${fill}" stroke="${sel?"#d9b25a":tgt?"#e2a24a":stroke}" stroke-width="${sel?3:tgt?2.5:own?2:1.1}" ${tgt?'stroke-dasharray="6 4"':""} stroke-linejoin="round"/>
+      <polygon class="b" vector-effect="non-scaling-stroke" points="${P}" fill="${fill}" stroke="${sel?"#d9b25a":tgt?"#e2a24a":stroke}" stroke-width="${sel?3:tgt?2.5:own?1.4:1.1}" ${tgt?'stroke-dasharray="6 4"':""} stroke-linejoin="round"/>
       ${s.cops?`<polygon vector-effect="non-scaling-stroke" points="${P}" fill="url(#cop)" pointer-events="none"/>`:""}
-      <text x="${cx}" y="${cy-16}" text-anchor="middle" style="font-size:calc(11px*var(--z,1))" fill="${s.owner!==null?col:"#8a8578"}" opacity="${k?1:.6}">${sid(loc)}${hq}</text>${hqIc}${flagIc}${toks}${hiddenMk}${awayMk}${copMk}${ordMk}${ring}
+      <text x="${cx}" y="${cy-16}" text-anchor="middle" style="font-size:calc(11px*var(--z,1))" fill="${s.owner!==null?col:"#8a8578"}" opacity="${k?1:.6}">${sid(loc)}${hq}</text>${own?`<text x="${cx-14}" y="${cy-23}" style="font-size:calc(11px*var(--z,1))" font-weight="700" fill="${col}">${esc((G.names[s.owner]||"?").trim().charAt(0).toUpperCase())}</text>`:""}${visMk}${hqIc}${flagIc}${toks}${hiddenMk}${awayMk}${copMk}${ordMk}${ring}
       <text x="${cx}" y="${cy-4}" text-anchor="middle" style="font-size:calc(9.5px*var(--z,1))" fill="#7d786d">${k?CLASS_CODES[s.cls]:"??"}</text>${sites}
       ${mine?svgIc("token_"+tokenOf(myG[0]), cx-(en?42:28), cy+22, 20):""}<text x="${cx+(mine?(en?12:10):0)}" y="${cy+38}" text-anchor="middle" font-weight="600" style="font-size:calc(19px*var(--z,1));font-family:'Barlow Condensed',sans-serif;paint-order:stroke;stroke:#050505;stroke-width:calc(3.5px*var(--z,1));stroke-linejoin:round">${mine?`<tspan fill="#fff4d6" dx="${en?0:0}">×${mine}</tspan>`:""}${en?`<tspan fill="#ff7a62" dx="${mine?10:0}">▣${en}</tspan>`:""}${s.cops?`<tspan fill="#ff7a62" dx="6">✖${s.cops}</tspan>`:""}${pm?`<tspan fill="#e2a24a" dx="6">▸</tspan>`:""}</text></g>`;
   }
@@ -2914,8 +2921,8 @@ function gangCard(g, mineFlag){
    ${mineFlag&&!g.isNew?`<div style="margin-top:3px">${orderLabel(o)}</div>`:""}</div></div>`;
 }
 function selGang(id){ openGang(id); }
-function openGang(id){ const g = G.gangs[id]; if (!g) return; UI.secPop = null; UI.eqSlot = null; UI.itemPop = null; UI.gpop = id; UI.gsel = id; UI.sel = g.loc; UI.move = false; render(); }
-function closeGang(){ UI.secPop = null; UI.eqSlot = null; UI.itemPop = null; UI.gpop = null; UI.gsel = null; UI.move = false; render(); }
+function openGang(id){ const g = G.gangs[id]; if (!g) return; UI.sqBack = false; UI.secPop = null; UI.eqSlot = null; UI.itemPop = null; UI.gpop = id; UI.gsel = id; UI.sel = g.loc; UI.move = false; render(); }
+function closeGang(){ UI.secPop = null; UI.eqSlot = null; UI.itemPop = null; UI.gpop = null; UI.gsel = null; UI.move = false; const back = UI.sqBack; UI.sqBack = false; if (back) UI.sqOpen = true; render(); if (back){ const sc = document.querySelector("#modal .scroll"); if (sc) sc.scrollTop = UI.sqScroll||0; } }
 function nextGang(dir, idleOnly){
   const g = G.gangs[UI.gpop]; if (!g) return;
   let list = gl(G).filter(x => x.owner===g.owner && x.loc===g.loc).sort((a,b)=>a.id-b.id);
@@ -2985,6 +2992,7 @@ function miniMap(g){
   const loc = g.loc, ids = [loc, ...TOPO.adj[loc]];
   const mv = UI.move && g.owner === me() && !g.isNew, rng = mv ? moveRange(g) : 1;
   if (mv && rng > 1 && TOPO.dist) for (let n=0;n<TOPO.adj.length;n++) if (n!==loc && !ids.includes(n) && TOPO.dist[loc][n] <= rng) ids.push(n);
+  if (UI.mm2 && TOPO.dist) for (let n=0;n<TOPO.adj.length;n++) if (n!==loc && !ids.includes(n) && TOPO.dist[loc][n] <= 2) ids.push(n);
   const sq = !TOPO.poly, S = 60;
   const poly = l => sq ? [[cc(l)*S,rr(l)*S],[cc(l)*S+S,rr(l)*S],[cc(l)*S+S,rr(l)*S+S],[cc(l)*S,rr(l)*S+S]] : TOPO.poly[l];
   const cen = l => sq ? [cc(l)*S+S/2, rr(l)*S+S/2] : TOPO.cents[l];
@@ -2999,7 +3007,7 @@ function miniMap(g){
     const P = poly(l).map(p => p[0].toFixed(1)+","+p[1].toFixed(1)).join(" "), [cx,cy] = cen(l);
     const sites = t.kn ? `${t.a}/${t.n}` : "??";
     const reach = mv && l !== loc && cheb(loc,l) <= rng;
-    svg += `<g class="mmc ${reach?"reach":""}" onclick="mmClick(${l})" style="cursor:pointer"><polygon points="${P}" fill="${reach?"#d9b25a30":s.owner!==null?col+"2b":"#141413"}" stroke="${c?"#d9b25a":reach?"#e2a24a":s.owner!==null?col+"b0":"#3a372f"}" stroke-width="${(c?f*.28:reach?f*.28:f*.14).toFixed(2)}" ${reach?`stroke-dasharray="${(f*.8).toFixed(1)} ${(f*.5).toFixed(1)}"`:""} stroke-linejoin="round"/>`
+    svg += `<g class="mmc ${reach?"reach":""}" onclick="mmClick(${l})" style="cursor:pointer"><polygon points="${P}" fill="${reach?"#d9b25a30":s.owner!==null?col+"2b":"#141413"}" stroke="${c?"#d9b25a":reach?"#e2a24a":s.owner!==null?col+"b0":"#3a372f"}" stroke-width="${c?2:reach?1.5:1}" vector-effect="non-scaling-stroke" ${reach?'stroke-dasharray="5 3"':""} stroke-linejoin="round"/>`
       + (s.cops ? `<polygon points="${P}" fill="url(#cop)" pointer-events="none"/>` : "")
       + `<text x="${cx}" y="${(cy-f*.9).toFixed(1)}" text-anchor="middle" font-size="${(f*1.15).toFixed(1)}" fill="${s.owner!==null?col:"#8a8578"}">${sid(l)}${G.hq.includes(l)&&G.alive[G.hq.indexOf(l)]?" ⌂":""}</text>`
       + `<text x="${cx}" y="${(cy+f*.35).toFixed(1)}" text-anchor="middle" font-size="${f.toFixed(1)}" fill="#a8a294">${t.kn?CLASS_CODES[s.cls]:"??"} · ▪${sites}</text>`
@@ -3011,7 +3019,7 @@ function miniMap(g){
   const rows = TOPO.adj[loc].map(l => { const t = secStat(l); const o = t.s.owner !== null ? `<span style="color:${OC[t.s.owner]}">${esc(G.names[t.s.owner])}</span>` : '<span class="dim">neutre</span>'; return `<tr><td>${sid(l)}</td><td>${o}</td><td>${t.kn?`${t.a}/${t.n}`:"??"}</td><td>${t.mine?`■${t.mine}`:""}</td><td class="red">${t.en?`▣${t.en}`:""}</td></tr>`; }).join("");
   const sumSites = ids.reduce((a,l)=>{ const t=secStat(l); return t.kn && t.s.owner===me() ? a+t.a : a; },0);
   const sumMine = ids.reduce((a,l)=>a+secStat(l).mine,0), sumEn = ids.reduce((a,l)=>a+secStat(l).en,0);
-  return `<div class="dim" style="font-size:11px;letter-spacing:.08em;margin-bottom:3px">ENVIRONS DE ${sid(loc)}</div>${mv?`<div class="amb" style="font-size:12px;margin-bottom:3px">Mode déplacement : cliquez un secteur en pointillés pour y envoyer ce gang.</div>`:`<div class="dim" style="font-size:11px;margin-bottom:3px">Cliquez un secteur pour voir qui s'y trouve.</div>`}${svg}
+  return `<div class="dim" style="font-size:11px;letter-spacing:.08em;margin-bottom:3px">ENVIRONS DE ${sid(loc)} <button class="ib" style="padding:0 6px;margin-left:6px" onclick="UI.mm2=!UI.mm2;render()" title="Afficher aussi les secteurs à deux pas">${UI.mm2?"Voisins directs":"Élargir"}</button></div>${mv?`<div class="amb" style="font-size:12px;margin-bottom:3px">Mode déplacement : cliquez un secteur en pointillés pour y envoyer ce gang.</div>`:`<div class="dim" style="font-size:11px;margin-bottom:3px">Cliquez un secteur pour voir qui s'y trouve.</div>`}${svg}
    <div class="mono" style="font-size:11px;margin-top:4px">Ici : sites contrôlés <b class="gold">${ct.kn?`${ct.a}/${ct.n}`:"??"}</b> · vos gangs <b>${ct.mine}</b> · ennemis <b class="red">${ct.en}</b></div>
    <div class="mono dim" style="font-size:11px">Zone : ${sumSites} site(s) à vous · ${sumMine} gang(s) à vous · ${sumEn} ennemi(s) repéré(s)</div>
    <table class="mmt mono"><tr class="dim"><td>Sect.</td><td>Maître</td><td>Sites</td><td>Vous</td><td>Eux</td></tr>${rows}</table>`;
@@ -3107,42 +3115,43 @@ function gangsInSector(loc){
 function orderPanel(g){
   const s = G.sec[g.loc], p = me(), o = UI.pend.gangs[g.id];
   const B = (lab, ord, cls) => `<button title="${esc(TIP[ord[0]]||"")}" class="${o&&o[0]===ord[0]&&(ord.length<2||o[1]===ord[1])?"on":""} ${cls||""}" onclick='setOrder(${g.id}, ${JSON.stringify(ord)})'>${ic("action_"+ord[0],20)} ${lab}</button>`;
-  let h = `<div class="ord"><b class="amb">ORDRES — ${nm(g.kind)}</b> <span class="dim">(en ${sid(g.loc)})</span><div class="order-actions">`;
-  h += `<button title="${esc(TIP.move)}" class="${UI.move?"on":""}" onclick="UI.move=!UI.move;UI.note=UI.move?'Choisissez une destination : secteur en pointillés sur la minicarte ou la carte (Échap annule).':'';render()">${ic("action_move",16)} Déplacer…</button>`;
-  if (s.owner !== p) h += B("Prendre le contrôle", ["control"]);
-  h += B("Semer le chaos", ["chaos"]);
-  h += B(`Se soigner (+${Math.min(10-g.force,healAmount(G,g))} Force)`, ["heal"]) + B("Se cacher", ["hide"]) + B("Dénoncer", ["snitch"]);
-  h += `<button title="${esc(TIP.cancel)}" onclick="setOrder(${g.id}, null)" ${o?"":"disabled"}>${ic("action_cancel",20)} Annuler l'ordre</button>`;
-  h += `</div>`;
+  let h = `<div class="ord"><b class="amb">ORDRES — ${nm(g.kind)}</b> <span class="dim">(en ${sid(g.loc)})</span><div class="row" style="margin:4px 0;gap:8px">Ordre prévu : <b class="${o?"amb":"dim"}">${o?orderLabel(o):"aucun"}</b><button title="${esc(TIP.cancel)}" onclick="setOrder(${g.id}, null)" ${o?"":"disabled"}>${ic("action_cancel",20)} Annuler l'ordre</button></div>`;
+  let T = `<div class="gh">Terrain</div><div class="order-actions">`, S = `<div class="gh">Soutien</div><div class="order-actions">`, R = `<div class="gh">Renseignement et opérations</div><div class="order-actions">`;
+  T += `<button title="${esc(TIP.move)}" class="${UI.move?"on":""}" onclick="UI.move=!UI.move;UI.note=UI.move?'Choisissez une destination : secteur en pointillés sur la minicarte ou la carte (Échap annule).':'';render()">${ic("action_move",16)} Déplacer…</button>`;
+  if (s.owner !== p) T += B("Prendre le contrôle", ["control"]);
+  T += B("Semer le chaos", ["chaos"]);
+  S += B(`Se soigner (+${Math.min(10-g.force,healAmount(G,g))} Force)`, ["heal"]) + B("Se cacher", ["hide"]); R += B("Dénoncer", ["snitch"]);
+
+  T += `</div>`; S += `</div>`; R += `</div>`;
   { const canOp = stat(G,g,"stl") >= G.P.op_min_stl;
-    h += `<div class="dim" style="margin-top:4px">Black ops${canOp?"":` (furtivité ${stat(G,g,"stl")} < ${G.P.op_min_stl} : opérations impossibles)`}</div><div class="order-actions">`;
+    R += `<div class="dim" style="margin-top:4px">Black ops${canOp?"":` (furtivité ${stat(G,g,"stl")} < ${G.P.op_min_stl} : opérations impossibles)`}</div><div class="order-actions">`;
     if (canOp){
       const foes = here(G,g.loc).filter(x => x.owner !== p);
       for (const k of Object.keys(OP_KINDS).filter(k => !OP_KINDS[k].contract)){
         const K = OP_KINDS[k], ok = (s.owner != null && s.owner !== p && !(k==="unrest" && g.loc===G.hq[s.owner]));
         const cd = !K.once && g.opT != null && G.turn - g.opT < G.P.op_cd, used = K.once && g.spent, cash = G.cash[p] < G.P.op_cost[k];
         const why = !ok ? "Cible absente" : used ? "Déjà utilisée" : cd ? "En attente" : cash ? "Fonds insuffisants" : "";
-        h += `<button ${why?"disabled":""} class="${o&&o[0]==="op"&&o[1]===k?"on":""}" title="${esc(K.desc+" · coût ¤"+G.P.op_cost[k]+(K.once?" · usage unique":"")+(why?" · "+why:""))}" onclick='setOrder(${g.id}, ${JSON.stringify(["op",k])})'>${ic({sabo:"icon_op_brownout",unrest:"icon_op_unrest",purge:"icon_op_datajack",kill:"icon_op_flatline"}[k],20)}${K.name} ¤${G.P.op_cost[k]}</button>`;
+        R += `<button ${why?"disabled":""} class="${o&&o[0]==="op"&&o[1]===k?"on":""}" title="${esc(K.desc+" · coût ¤"+G.P.op_cost[k]+(K.once?" · usage unique":"")+(why?" · "+why:""))}" onclick='setOrder(${g.id}, ${JSON.stringify(["op",k])})'>${ic({sabo:"icon_op_brownout",unrest:"icon_op_unrest",purge:"icon_op_datajack",kill:"icon_op_flatline"}[k],20)}${K.name} ¤${G.P.op_cost[k]}</button>`;
       }
     }
     if (stat(G,g,"det") > 0){
-      h += `<button class="${o&&o[0]==="investigate"&&o[1]===p?"on":""}" title="L'unité quitte la carte et parcourt votre territoire : révèle les unités furtives adverses et gêne leurs opérations." onclick='setOrder(${g.id}, ["investigate",${p}])'>ICE</button>`;
-      h += `<select title="Traquer sur un overlord (hors carte, remonte les faits récents)" onchange="if(this.value!=='')setOrder(${g.id},['investigate',+this.value])"><option value="">Traque…</option>${[...Array(G.n).keys()].filter(q=>q!==p&&G.alive[q]).map(q=>`<option value="${q}" ${o&&o[0]==="investigate"&&o[1]===q?"selected":""}>${esc(G.names[q])}</option>`).join("")}</select>`;
+      R += `<button class="${o&&o[0]==="investigate"&&o[1]===p?"on":""}" title="L'unité quitte la carte et parcourt votre territoire : révèle les unités furtives adverses et gêne leurs opérations." onclick='setOrder(${g.id}, ["investigate",${p}])'>ICE</button>`;
+      R += `<select title="Traquer sur un overlord (hors carte, remonte les faits récents)" onchange="if(this.value!=='')setOrder(${g.id},['investigate',+this.value])"><option value="">Traque…</option>${[...Array(G.n).keys()].filter(q=>q!==p&&G.alive[q]).map(q=>`<option value="${q}" ${o&&o[0]==="investigate"&&o[1]===q?"selected":""}>${esc(G.names[q])}</option>`).join("")}</select>`;
     }
-    h += `</div>`; }
+    R += `</div>`; }
   // influence
   if (s.owner === p){
     const io = s.sites.map((n,i)=> s.active[i] ? null : [String(i), `${nm(n)} (${s.prog[i]}/${SITES[n].resist})`]).filter(Boolean);
-    if (io.length){ const on = o && o[0]==="influence"; h += `<div class="row" style="margin-top:5px">Influence : ${selHTML(g.id,"inf",io,on?o[1]:null)}<button title="${esc(TIP.influence)}" class="${on?"on":""}" onclick="setOrder(${g.id},['influence',+$('o_inf').value])">${ic("action_influence",16)} ${on?"✔ Influence en cours":"Influencer"}</button><span class="dim">${influenceDice(G,g)} dés</span></div>`; }
+    if (io.length){ const on = o && o[0]==="influence"; T += `<div class="row" style="margin-top:5px">Influence : ${selHTML(g.id,"inf",io,on?o[1]:null)}<button title="${esc(TIP.influence)}" class="${on?"on":""}" onclick="setOrder(${g.id},['influence',+$('o_inf').value])">${ic("action_influence",16)} ${on?"✔ Influence en cours":"Influencer"}</button><span class="dim">${influenceDice(G,g)} dés</span></div>`; }
   }
   // recherche
   if (stat(G,g,"res") > 0){
     const its = Object.keys(ITEMS).filter(it => !G.researched[p].has(it) && canResearch(G,g,it));
-    if (its.length) h += `<div class="row" style="margin-top:5px">Recherche (${researchDice(G,g)} dés) : ${selHTML(g.id,"res",its.map(it=>[it,`${it} — ${(G.rprog[p][it]||0)}/${ITEMS[it].rc}`]),o&&o[0]==="research"?o[1]:null)}<button title="${esc(TIP.research)}" class="${o&&o[0]==="research"?"on":""}" onclick="setOrder(${g.id},['research',$('o_res').value])">${ic("action_research",16)} ${o&&o[0]==="research"?"✔ Recherche en cours":"Lancer la recherche"}</button></div>`;
-    else h += `<div class="dim" style="margin-top:5px">Rien à rechercher ici (objets tech ≥6 : site avec niveau de labo suffisant, contrôlé).</div>`;
+    if (its.length) S += `<div class="row" style="margin-top:5px">Recherche (${researchDice(G,g)} dés) : ${selHTML(g.id,"res",its.map(it=>[it,`${it} — ${(G.rprog[p][it]||0)}/${ITEMS[it].rc}`]),o&&o[0]==="research"?o[1]:null)}<button title="${esc(TIP.research)}" class="${o&&o[0]==="research"?"on":""}" onclick="setOrder(${g.id},['research',$('o_res').value])">${ic("action_research",16)} ${o&&o[0]==="research"?"✔ Recherche en cours":"Lancer la recherche"}</button></div>`;
+    else S += `<div class="dim" style="margin-top:5px">Rien à rechercher ici (objets tech ≥6 : site avec niveau de labo suffisant, contrôlé).</div>`;
   }
-  if (g.kind !== "HOLLOW HANDS") h += `<div class="row" style="margin-top:5px"><button class="danger" title="${esc(TIP.term)}" onclick="doTerm(${g.id})">${ic("action_terminate",14)} Licencier ce gang</button><span class="dim">immédiat, sans remboursement</span></div>`;
-  h += `<div class="dim" style="margin-top:4px">Ordre actuel : ${orderLabel(o)}</div></div>`;
+  const M = g.kind === "HOLLOW HANDS" ? "" : `<div class="gh">Gestion</div><div class="row" style="margin-top:2px"><button class="danger" title="${esc(TIP.term)}" onclick="doTerm(${g.id})">${ic("action_terminate",14)} Licencier ce gang</button><span class="dim">immédiat, sans remboursement</span></div>`;
+  h += T + S + R + M + `</div>`;
   return h;
 }
 document.addEventListener("keydown",e=>{ if (!G||UI.setup||UI.helpOpen||/INPUT|SELECT|TEXTAREA/.test((e.target.tagName||""))||e.ctrlKey||e.metaKey||e.altKey) return; const t={"1":"sector","2":"gangs","3":"arsenal","4":"tree","5":"rank","6":"log"}[e.key]; if (t){ UI.tab=t; render(); } });
@@ -3310,7 +3319,7 @@ function botHTML(){
       const room = hireRoom(G,p,k), upE = g.upk > 0 ? Math.round(g.upk*G.P.upkeep_mult*10)/10 : g.upk;
       return `<button type="button" class="qc ${sel?"sel":""} ${g.leg?"legc":""} ${room?"":"full"}" title="${g.leg?esc("Légendaire — exemplaire unique : "+(g.need?g.need.n+" "+g.need.site+" contrôlés requis":"")):""}" onclick="pickHire(${i})" aria-pressed="${!!sel}">
       ${face(k,OC[p],40)}<span class="recruit-info"><strong>${esc(nm(k))}${legTag(k)}</strong>
-      <span class="dim">Atq. ${attack} · Déf. ${g.def} · Tech. ${g.tec}</span>
+      <span class="dim">Atq. ${attack} · Déf. ${g.def} · Tech. ${g.tec} · Fur. ${g.stl||0} · Dét. ${g.det||0}</span>
       <span class="dim">¤${cost} à l'embauche · ¤${upE}/tour</span>
       ${g.leg&&g.need?`<span class="${legendMet(G,p,k)?"ph":"red"}">★ Série légendaire · ${esc(g.need.site)} contrôlés : ${Math.min(legCount(G,p,g.need.site),g.need.n)}/${g.need.n}</span>`:g.leg?'<span class="ph">★ Série légendaire</span>':""}
       ${room?"":`<span class="red">Emplacements pleins (${capUsed}/${capMax}${g.slots>1?" · occupe "+g.slots:""})</span>`}
@@ -3319,10 +3328,8 @@ function botHTML(){
     rc = `<div class="dtop"><span class="dpill"><h3>Recrutement</h3></span><span class="dpill"><button onclick="rerollOne()" ${hire?"disabled":""} title="${esc(TIP.reroll)}">${UI.pend.dismiss!=null?"Écarter le candidat "+(UI.pend.dismiss+1):"Écarter un candidat"}</button></span></div>
       <div class="dc">${UI.hq!==null?'<div class="amb">Choisis un secteur que tu contrôles sur la carte.</div>':""}
       <div class="q">${q}</div>
-      <details class="recruit-details" ${UI.recruitDetails?"open":""} ontoggle="UI.recruitDetails=this.open">
-        <summary>Statistiques des candidats</summary>
-        <div class="q">${G.queue[p].map(k=>{ const g = GANGS[k]; return `<div><strong>${esc(nm(k))}</strong>${powTag(k)}${vehTag(k)}${statGrid(baseVals(k),g.com+Math.max(g.str+g.fig,g.mar),"Atq*")}</div>`; }).join("")}</div>
-      </details></div>`;
+      ${(() => { const si = hire ? hire[0] : UI.hq !== null ? UI.hq : 0, k = G.queue[p][si]; if (!k) return ""; const g = GANGS[k];
+        return `<div class="dpanel recruit-detail"><strong>${esc(nm(k))}</strong>${powTag(k)}${vehTag(k)} <span class="dim">· candidat ${si+1} · ${hire?"placé en "+sid(hire[1]):UI.hq!==null?"choisis un secteur sur la carte":"clique une carte pour recruter"}</span>${statGrid(baseVals(k),g.com+Math.max(g.str+g.fig,g.mar),"Atq*")}</div>`; })()}</div>`;
   }
   const rdock = `<section class="dock rdock" id="recruitment-panel" aria-label="Recrutement">${rOpen?rc.split("<div class=\"dc\">")[0]:""}<div class="dglass">${rOpen?"<div class=\"dc\">"+rc.split("<div class=\"dc\">")[1]:""}<div class="dh">${chev(rOpen,"toggleDeck()",rOpen?"Replier le recrutement":"Déplier le recrutement")}<span class="dim">${status}</span></div></div></section>`;
   let cc = "";
@@ -3376,7 +3383,7 @@ function endTurn(abort){
   const mine = G.events.filter(e => e.players.includes(p) || ["crack","elim","lost","capture"].includes(e.kind));
   UI.adv = null; UI.advOpen = false; UI.preOpen = false; UI.pre = null;
   UI.report = {turn:G.turn, evs: mine, cash: G.cash[p]-cashBefore, combats: G.combats.filter(c => c.attOwner===p || (!c.reason && c.tgtOwner===p))};
-  resetPend(); if (!G.over){ const cx = carryOrders(); for (const t of cx) UI.report.evs.push({turn:G.turn, kind:"info", text:t, loc:null, players:[p]}); } UI.hq = null; UI.move = false; UI.gpop = null; UI.note = G.mode==="elim"?"Cible : "+G.names[G.target[p]]:"";
+  resetPend(); if (!G.over){ const cx = carryOrders(); for (const t of cx) UI.report.evs.push({turn:G.turn, kind:"info", text:t, loc:null, players:[p]}); } if (!G.over){ try{ UI.adv = adviceCompute(); }catch(e){ UI.adv = null; } } UI.hq = null; UI.move = false; UI.gpop = null; UI.note = G.mode==="elim"?"Cible : "+G.names[G.target[p]]:"";
   if (G.over) { try{ localStorage.removeItem("co_save"); }catch(e){} } else save();
   render();
 }
@@ -3395,7 +3402,7 @@ function vehPick(kind){
   UI.pend.buyVeh = [kind, loc]; UI.note = ""; render();
 }
 function vehHTML(){
-  const p = me(), loc = vehLoc(), mine = G.sec.filter(s => s.owner === p);
+  const p = me(), loc = vehLoc(), mine = G.sec.filter(s => s.owner === p), fc = cashForecast(), net = fc.inc - fc.upk;
   const rows = VEH_KINDS.slice().sort((a,b) => GANGS[a].tec - GANGS[b].tec || GANGS[a].hir - GANGS[b].hir).map(k => {
     const g = GANGS[k], plan = vehPlan(k), bought = vehBought(G,p).includes(k), open = vehUnlocked(G,p,k);
     const pend = UI.pend.buyVeh && UI.pend.buyVeh[0] === k, cost = loc != null ? hireCost(G,p,k,loc) : g.hir;
@@ -3404,7 +3411,7 @@ function vehHTML(){
       : !open ? `<span class="dim">Plan à rechercher : <b>${esc(plan)}</b> · tech ${g.tec}</span>`
       : `<button class="${pend?"on":"hot"}" onclick="vehPick(${JSON.stringify(k).replace(/"/g,"&quot;")})">${pend?"✔ Prévue en "+sid(UI.pend.buyVeh[1])+" · annuler":"Acheter ¤"+cost}</button>`;
     return `<div class="cb" style="${open&&!bought?"":"opacity:.62"}"><div class="row" style="gap:10px;align-items:flex-start">${face(k,OC[p],48)}<div style="flex:1">
-      <b>${esc(nm(k))}</b> ${vehTag(k)}<div class="mono dim" style="font-size:12px">Déf ${g.def} · Fur ${g.stl} · Dét ${g.det}${g.dbl?" · double attaque":""}${g.siege?" · ignore les défenses de site":""} · entretien ¤${+(g.upk*G.P.upkeep_mult).toFixed(1)}/tour · achat ¤${g.hir}</div>
+      <b>${esc(nm(k))}</b> ${vehTag(k)}<div class="mono dim" style="font-size:12px">Déf ${g.def} · Fur ${g.stl} · Dét ${g.det}${g.dbl?" · double attaque":""}${g.siege?" · ignore les défenses de site":""} · entretien ¤${+(g.upk*G.P.upkeep_mult).toFixed(1)}/tour · achat ¤${cost} · net prévu après achat <b class="${net-g.upk*G.P.upkeep_mult<0?"red":"ph"}">${fmt(+(net-g.upk*G.P.upkeep_mult).toFixed(1))}</b>/tour</div>
       ${bio?`<div style="margin:3px 0;font-size:12px">${esc(bio)}</div>`:""}<div>${act}</div></div></div></div>`; }).join("");
   return `<div class="modal" onclick="UI.vehOpen=false;render()"><div onclick="event.stopPropagation()" style="max-width:820px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Machines</h2><button class="chev" onclick="UI.vehOpen=false;render()" title="Fermer">${chevI(0)}</button></div>
    <div class="dim" style="margin:4px 0 8px">Achat direct, une seule fois par machine : perdue ou renvoyée, elle ne revient pas. Elle occupe 2 ou 3 emplacements de gang, ne porte aucun équipement et échappe aux contrats Flatline. Plan à rechercher dans l'arbre, filière « Machines ».</div>
@@ -3471,12 +3478,14 @@ function ecoHTML(){
   const k = (l, v, c) => `<div class="ek"><span class="dim">${l}</span><b class="${c||""}">${v}</b></div>`;
   return `<div class="modal" onclick="UI.ecoOpen=false;render()"><div onclick="event.stopPropagation()" style="max-width:1000px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Économie · ${esc(G.names[p])}</h2><button class="chev" onclick="UI.ecoOpen=false;render()" title="Fermer">${chevI(0)}</button></div>
   <div class="row" style="gap:8px;margin:8px 0;flex-wrap:wrap">${k("Cash","¤"+fmt(G.cash[p]),"amb")}${k("Revenus prévus ce tour","¤"+fmt(f.inc),"ph")}${k("Entretien prévu","¤"+fmt(f.upk),"red")}${k("Net prévu",(f.inc-f.upk>=0?"+":"")+fmt(f.inc-f.upk),f.inc-f.upk>=0?"ph":"red")}${k("Dernier tour : entrées / sorties",`+${fmt(inL)} / −${fmt(outL)}`)}${k("Moyenne 10 tours (net)",(a10i-a10o>=0?"+":"")+fmt(a10i-a10o),a10i-a10o>=0?"ph":"red")}</div>
-  <h3>Revenus et dépenses par tour</h3>${ecoStack(p)}
+  <div class="row" style="gap:6px;margin:6px 0"><button class="${(UI.ecoTab||"b")==="b"?"on":""}" onclick="UI.ecoTab='b';render()">Bilan</button><button class="${UI.ecoTab==="g"?"on":""}" onclick="UI.ecoTab='g';render()">Graphiques</button></div>
+${UI.ecoTab==="g"?`  <h3>Revenus et dépenses par tour</h3>${ecoStack(p)}
   <div class="ecg">${pieBlock("Revenus du dernier tour, par source", catItems(last.in, ECO_IN))}${pieBlock("Dépenses du dernier tour, par poste", catItems(last.out, ECO_OUT))}
   ${pieBlock("Revenus prévus, par secteur", top, "Revenu net de chaque secteur contrôlé, avant chaos et butin.")}${pieBlock("Entretien prévu, par gang", topU, "Entretien effectif (coefficient "+G.P.upkeep_mult+").")}</div>
-  <h3>Détail par catégorie</h3><div class="ecg"><table><tr><th>Entrées</th><th>Dernier tour</th><th>Moy. 10 t.</th><th>Total partie</th></tr>${cats(ECO_IN,"in") || '<tr><td colspan="4" class="dim">Pas encore de tour joué.</td></tr>'}<tr class="tot"><td>Total</td><td>${fmt(inL)}</td><td>${fmt(a10i)}</td><td>${fmt(ecoSum(ecoTot(p,"in")))}</td></tr></table>
+  <h3>Trésorerie des overlords</h3>${ecoCash()}`:`  <h3>Détail par catégorie</h3><div class="ecg"><table><tr><th>Entrées</th><th>Dernier tour</th><th>Moy. 10 t.</th><th>Total partie</th></tr>${cats(ECO_IN,"in") || '<tr><td colspan="4" class="dim">Pas encore de tour joué.</td></tr>'}<tr class="tot"><td>Total</td><td>${fmt(inL)}</td><td>${fmt(a10i)}</td><td>${fmt(ecoSum(ecoTot(p,"in")))}</td></tr></table>
   <table><tr><th>Sorties</th><th>Dernier tour</th><th>Moy. 10 t.</th><th>Total partie</th></tr>${cats(ECO_OUT,"out") || '<tr><td colspan="4" class="dim">Pas encore de tour joué.</td></tr>'}<tr class="tot"><td>Total</td><td>${fmt(outL)}</td><td>${fmt(a10o)}</td><td>${fmt(ecoSum(ecoTot(p,"out")))}</td></tr></table></div>
-  <h3>Trésorerie des overlords</h3>${ecoCash()}</div></div>`;
+`}
+  </div></div>`;
 }
 // Page Squads : tous les squads connus, leur matériel, leurs stats, et le classement par létalité
 const GALON_NAMES = ["Recrue","Galon 1","Galon 2","Galon 3","Galon 4","Galon 5"];
@@ -3485,22 +3494,26 @@ const legTag = k => GANGS[k] && GANGS[k].leg ? `<span class="leg" title="Gang l�
 function galonTag(g){
   const r = galon(g), k = g.kills||0, nxt = GALON_AT.find(n => n > k);
   const tip = `${GALON_NAMES[r]} · ${k} victime${k>1?"s":""}${r ? " · vétéran : +"+r+" en Combat" : ""}${nxt ? " · prochain galon à "+nxt+" victimes" : " · galon maximal"}`;
-  return legTag(g.kind) + (r ? `<span class="galon" title="${esc(tip)}">${"▲".repeat(r)}</span>` : "");
+  return legTag(g.kind) + (r ? `<span class="galon" title="${esc(tip)}">${"▲".repeat(r)}<span class="gl">G${r} · +${r} Cbt</span></span>` : "");
 }
 function squadRow(g, mine){
   const a = atkInfo(G,g), it = g.items;
   const eq = GANGS[g.kind].veh ? '<span class="dim">machine</span>' : it.length ? it.map(i => `<span class="tag ib${heldLocked(g,i)?" legit":""}" title="${esc(itemTip(i))}">${itemIc(i,16)}${esc(i)}</span>`).join(" ") : '<span class="dim">—</span>';
-  return `<tr class="clk" onclick="${mine?`UI.sqOpen=false;UI.tab='sector';openGang(${g.id})`:""}"><td><span class="ib">${face(g.kind,OC[g.owner],30)}<span><b style="color:${OC[g.owner]}">${esc(nm(g.kind))}</b> ${galonTag(g)}<br><span class="dim">${esc(G.names[g.owner])} · ${sid(g.loc)} · N${g.lvl||1}</span></span></span></td>
+  return `<tr class="clk" onclick="${mine?`sqOpenGang(${g.id})`:""}"><td><span class="ib">${face(g.kind,OC[g.owner],30)}<span><b style="color:${OC[g.owner]}">${esc(nm(g.kind))}</b> ${galonTag(g)}<br><span class="dim">${esc(G.names[g.owner])} · ${sid(g.loc)} · N${g.lvl||1}${mine?" · "+(UI.pend.gangs[g.id]&&!g.isNew?esc(orderLabel(UI.pend.gangs[g.id])):'<span class="amb">sans ordre</span>'):""}</span></span></span></td>
    <td class="${g.force<=3?"red":""}">${g.force}</td><td><b>${g.kills||0}</b></td><td>${a.val}</td><td>${stat(G,g,"def")}</td><td>${stat(G,g,"stl")}</td><td>${stat(G,g,"det")}</td><td>${moveRange(g)}</td><td>${eq}</td></tr>`;
 }
+function sqOpenGang(id){ const sc = document.querySelector("#modal .scroll"); UI.sqScroll = sc ? sc.scrollTop : 0; UI.sqOpen = false; UI.tab = "sector"; openGang(id); UI.sqBack = true; }
+const SQ_SORTS = {kills:["Victimes",(a,b) => (b.kills||0)-(a.kills||0) || galon(b)-galon(a) || (b.lvl||1)-(a.lvl||1) || b.force-a.force], force:["Force",(a,b) => b.force-a.force || (b.kills||0)-(a.kills||0)], sec:["Secteur",(a,b) => a.loc-b.loc || b.force-a.force], order:["Ordre",(a,b) => (UI.pend.gangs[a.id]?1:0)-(UI.pend.gangs[b.id]?1:0) || (b.kills||0)-(a.kills||0)]};
 function squadsHTML(){
   const p = me(), tab = UI.sqTab || "mine";
   const mineL = gl(G).filter(g => g.owner === p), seen = gl(G).filter(g => g.owner !== p && !g.away && visible(G,g,p));
   const head = `<tr><th>Squad</th><th>F</th><th>Victimes</th><th>Atq</th><th>Déf</th><th>Fur</th><th>Dét</th><th>Mvt</th><th>Matériel</th></tr>`;
-  const sortK = (a,b) => (b.kills||0) - (a.kills||0) || galon(b) - galon(a) || (b.lvl||1) - (a.lvl||1) || b.force - a.force;
+  const sk = SQ_SORTS[UI.sqSort] ? UI.sqSort : "kills", sortK = SQ_SORTS.kills[1], sortU = SQ_SORTS[sk][1], idleOnly = !!UI.sqIdle;
+  const mineF = idleOnly ? mineL.filter(g => !g.isNew && !UI.pend.gangs[g.id]) : mineL;
+  const sortBar = (tab === "rank") ? "" : `<div class="sqsort"><span class="dim">Trier :</span>${Object.keys(SQ_SORTS).map(k => `<button class="${sk===k?"on":""}" onclick="UI.sqSort='${k}';render()">${SQ_SORTS[k][0]}</button>`).join("")}${tab==="mine"?`<label class="dim" style="margin-left:10px"><input type="checkbox" ${idleOnly?"checked":""} onchange="UI.sqIdle=this.checked;render()"> Sans ordre</label>`:""}</div>`;
   let body;
-  if (tab === "mine") body = `<table>${head}${mineL.slice().sort(sortK).map(g => squadRow(g,true)).join("") || '<tr><td colspan="9" class="dim">Aucun squad.</td></tr>'}</table>`;
-  else if (tab === "seen") body = `<div class="dim" style="margin-bottom:4px">Squads adverses que ta Détection repère en ce moment.</div><table>${head}${seen.sort(sortK).map(g => squadRow(g,false)).join("") || '<tr><td colspan="9" class="dim">Aucun adversaire repéré.</td></tr>'}</table>`;
+  if (tab === "mine") body = `<table>${head}${mineF.slice().sort(sortU).map(g => squadRow(g,true)).join("") || '<tr><td colspan="9" class="dim">Aucun squad.</td></tr>'}</table>`;
+  else if (tab === "seen") body = `<div class="dim" style="margin-bottom:4px">Squads adverses que ta Détection repère en ce moment.</div><table>${head}${seen.sort(sortU).map(g => squadRow(g,false)).join("") || '<tr><td colspan="9" class="dim">Aucun adversaire repéré.</td></tr>'}</table>`;
   else {
     const all = mineL.concat(seen).filter(g => (g.kills||0) > 0).sort(sortK).slice(0,15);
     const kb = G.killsBy || {}, mx = Math.max(1, ...[...Array(G.n).keys()].map(q => kb[q]||0));
@@ -3510,7 +3523,7 @@ function squadsHTML(){
   }
   const T = (k,l) => `<button class="${tab===k?"on":""}" onclick="UI.sqTab='${k}';render()">${l}</button>`;
   return `<div class="modal" onclick="UI.sqOpen=false;render()"><div onclick="event.stopPropagation()" style="max-width:1000px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Squads</h2><button class="chev" onclick="UI.sqOpen=false;render()" title="Fermer">${chevI(0)}</button></div>
-  <div class="row" style="gap:6px;margin:8px 0">${T("mine","Mes squads ("+mineL.length+")")}${T("seen","Adverses repérés ("+seen.length+")")}${T("rank","Classement par létalité")}</div><div class="scroll" style="max-height:62vh">${body}</div></div></div>`;
+  <div class="row" style="gap:6px;margin:8px 0">${T("mine","Mes squads ("+mineL.length+")")}${T("seen","Adverses repérés ("+seen.length+")")}${T("rank","Classement par létalité")}</div>${sortBar}<div class="scroll" style="max-height:62vh">${body}</div></div></div>`;
 }
 // Sauvegardes : emplacements nommés (localStorage), chargement, export et import de fichiers.
 const SV_MAX = 10;
@@ -3671,8 +3684,9 @@ function treeSummaryHTML(){
    <div class="dim">En cours :</div>${prog.map(i => `<div class="row" style="justify-content:space-between;cursor:pointer" title="Ouvrir dans l'arbre et assigner un squad" onclick="UI.treeSel='${i.replace(/'/g,"\\'")}';UI.treeOpen=true;render()"><span>${esc(i)}</span><span class="mono">${G.rprog[p][i]}/${ITEMS[i].rc}</span></div>`).join("")||'<div class="dim">Aucune recherche en cours.</div>'}`;
 }
 // ----- conseils
-function closeReport(){ UI.report = null; if (G && !G.over && !UI.setup && UI.autoAdv !== false){ UI.advQ = null; advise(); } else render(); }
-function advise(){
+function closeReport(){ UI.report = null; render(); }
+function advise(){ UI.adv = adviceCompute(); UI.advOpen = true; render(); }
+function adviceCompute(){
   const p = me(), rs = G.rs; let od;
   try { od = AI.decide(G, p, {noDip:true}); } finally { G.rs = rs; }
   const gangs = {};
@@ -3698,8 +3712,7 @@ function advise(){
     s.sites.forEach((n,i) => { if (s.active[i] || taken[g.loc+":"+i]) return; const r = SITES[n].resist - (s.prog[i]||0); if (r < rem){ rem = r; best = i; } });
     if (best >= 0){ gangs[g.id] = ["influence", best]; taken[g.loc+":"+best] = 1; }
   }
-  UI.adv = {gangs, hire: UI.pend.hire ? null : (od.hire || null)};
-  UI.advOpen = true; render();
+  return {gangs, hire: UI.pend.hire ? null : (od.hire || null)};
 }
 function advLabel(o,id){ const g = G.gangs[id]; return o[0]==="equip" ? "Équiper : "+o[1]+(g?" (¤"+itemCost(G,g,o[1])+")":"") : orderLabel(o); }
 function advApply(id){
@@ -3861,7 +3874,7 @@ function adviceHTML(){
    <h3>Rapport du tour</h3>${rep.map(([c,t,q]) => `<div class="advline ${c}">${t}${q?` <button class="lnk" onclick="advQ('${q}')">détail</button>`:""}</div>`).join("")}
    <h3 style="margin-top:10px">Questions</h3><div class="row" style="gap:5px;flex-wrap:wrap">${ADV_BTNS.map(([k,l]) => `<button class="${UI.advQ===k?"on":""}" onclick="advQ('${k}')">${l}</button>`).join("")}</div>
    ${advAnswer()}
-   <p class="row" style="margin-top:10px;justify-content:space-between"><label class="dim" style="font-size:12px"><input type="checkbox" ${UI.autoAdv!==false?"checked":""} onchange="UI.autoAdv=this.checked;try{localStorage.setItem('co_autoadv',this.checked?'1':'0')}catch(e){}"> Ouvrir ce rapport à chaque tour</label><button onclick="UI.advOpen=false;render()">Fermer</button></p></div></div>`;
+   <p class="row" style="margin-top:10px;justify-content:space-between"><span class="dim" style="font-size:12px">Les trois premiers conseils s'affichent dans le rapport de fin de tour.</span><button onclick="UI.advOpen=false;render()">Fermer</button></p></div></div>`;
 }
 function openAdv(id){ UI.advOpen = false; openGang(id); }
 
@@ -3919,11 +3932,34 @@ function evScene(r){
     [/pacte|traité|paix signée|franchise/i.test(T), "ev_treaty"], [/taxe de protection|tribut/i.test(T), "ev_tribute"]].find(x => x[0]);
   const k = pick ? pick[1] : (r.combats.length ? "ev_combat" : ""); return k && IMG[k] ? `<img class="evscene" alt="" src="${IMG[k]}">` : "";
 }
+function reportBilan(r){
+  const p = me(), E = r.evs, cap = E.filter(e => e.kind==="capture"), gain = cap.filter(e => e.players[0]===p).length, lost = cap.filter(e => e.players[1]===p).length + E.filter(e => e.kind==="lost").length;
+  const dead = r.combats.filter(c => c.killed && c.tgtOwner===p), kills = r.combats.filter(c => c.killed && c.attOwner===p);
+  const res = E.filter(e => e.kind==="research" && e.players.includes(p)).length, gal = E.filter(e => e.kind==="level" && /galon/.test(e.text)).length;
+  const chip = (lab, v, cls, tip) => `<div class="bchip" ${tip?`title="${esc(tip)}"`:""}><span class="dim">${lab}</span><b class="${cls||""}">${v}</b></div>`;
+  return `<div class="bilan">${chip("Cash", (r.cash>=0?"+":"")+fmt(r.cash), r.cash<0?"red":"amb")}${chip("Secteurs", `+${gain} / −${lost}`, lost?"red":"")}${chip("Pertes", dead.length, dead.length?"red":"", dead.map(c=>nm(c.tgtName)).join(", "))}${chip("Victimes", kills.length, "", kills.map(c=>nm(c.tgtName)).join(", "))}${chip("Recherches", res)}${chip("Galons", gal)}</div>
+  <div class="dim" style="font-size:12px;margin:4px 0 8px">Ordre de résolution : attaques et ripostes → déplacements → contrôle des secteurs.</div>`;
+}
+function reportAdvice(){
+  if (!UI.adv || !UI.adv.gangs) return "";
+  const ids = Object.keys(UI.adv.gangs).filter(id => G.gangs[id]).slice(0,3); if (!ids.length) return "";
+  return `<h3>Conseils pour ce tour</h3>${ids.map(id => { const g = G.gangs[id], o = UI.adv.gangs[id];
+    return `<div class="ord" style="border-color:#35574f"><b style="color:#9fd0c4">💡</b> ${advName(g)} — ${esc(advLabel(o,id))} <button onclick="advApply(${id})" title="Prépare cet ordre pour le prochain tour">Préparer l'ordre</button><button onclick="reportGo(${g.loc})" title="Ferme le rapport et affiche ce secteur">Voir le secteur</button></div>`; }).join("")}
+    <p><button onclick="UI.report=null;advise()" title="Liste complète des conseils">Tous les conseils</button></p>`;
+}
+function reportGo(loc){ UI.report = null; UI.sel = loc; UI.tab = "sector"; render(); }
+function reportCombats(r){
+  if (!r.combats.length) return "";
+  const sk = r.combats.filter(c => c.reason).length, by = {};
+  for (const c of r.combats) (by[c.loc] = by[c.loc] || []).push(c);
+  const open = Object.keys(by).length <= 2;
+  return `<h3>Combats · ${r.combats.length-sk} résolus${sk?` · ${sk} non résolus`:""}</h3>${Object.keys(by).map(l => { const cs = by[l], k = cs.filter(c => c.killed).length;
+    return `<details ${open?"open":""}><summary>${sid(+l)} · ${cs.length} combat${cs.length>1?"s":""}${k?` · <b class="red">${k} détruit${k>1?"s":""}</b>`:""} <button class="ib" onclick="event.preventDefault();reportGo(${l})" title="Ferme le rapport et affiche ce secteur">Voir</button></summary>${cs.map(combatCard).join("")}</details>`; }).join("")}`;
+}
 function reportHTML(r){
-  const sk = r.combats.filter(c => c.reason).length;
-  const cs = r.combats.length ? `<h3>Combats · ${r.combats.length-sk} résolus${sk?` · ${sk} non résolus`:""}</h3>${r.combats.map(combatCard).join("")}` : "";
+  const cs = reportCombats(r);
   const lv = r.evs.filter(e => e.kind==="level");
-  return `<div class="modal"><div><h2>Rapport — tour ${r.turn}</h2><div class="dim">Variation de cash : ${r.cash>=0?"+":""}${fmt(r.cash)}</div>
+  return `<div class="modal"><div><h2>Rapport — tour ${r.turn}</h2>${reportBilan(r)}${reportAdvice()}
   ${evScene(r)}<h3>Événements</h3>${r.evs.map(e=>`<div class="ev k-${e.kind}">${EV_IC[e.kind]?ic(EV_IC[e.kind],20)+" ":""}${esc(e.text)}</div>`).join("")||'<div class="dim">Calme plat.</div>'}${cs}
   <p><button class="hot" onclick="closeReport()">OK</button></p></div></div>`;
 }

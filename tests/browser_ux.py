@@ -37,3 +37,33 @@ with sync_playwright() as pw:
     assert abs(ev("JSON.parse(localStorage.getItem('co_save')).at")-ev("Date.now()"))<5000
     assert not errs, errs
     print("UX : configuration, Échap, ciblage, capacité, autosave OK")
+
+# ---- lot B : écrans retouchés ----
+with sync_playwright() as pw:
+    b=pw.chromium.launch(executable_path=os.getenv("SECTOR_CHROMIUM")); ctx=b.new_context(viewport={"width":1440,"height":1000},offline=True); pg=ctx.new_page()
+    errs=[]; pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.goto(Path("/tmp/ui/game/index.html").as_uri()); pg.get_by_role("button",name="Lancer la partie",exact=True).click()
+    ev=lambda s: pg.evaluate(s)
+    ev("UI.deckOpen=true; render()")
+    txt=ev("document.getElementById('recruitment-panel').innerText"); assert "à l'embauche" in txt and "Fur." in txt and "Statistiques des candidats" not in txt
+    for tab in ("b","g"):
+        ev(f"UI.ecoOpen=true; UI.ecoTab='{tab}'; render()"); assert "Économie" in ev("$('modal').innerText"); ev("UI.ecoOpen=false; render()")
+    ev("UI.vehOpen=true; render()"); assert "net prévu après achat" in ev("$('modal').innerText"); ev("UI.vehOpen=false; render()")
+    for i in range(4):
+        ev("endTurn()")
+        rep=ev("$('modal').innerText"); assert "Rapport" in rep and "Cash" in rep and "Ordre de résolution" in rep
+        ev("closeReport()")
+        assert not ev("!!UI.advOpen"), "plus de seconde fenêtre de conseils après le rapport"
+    # escouades : tris, filtre, retour
+    ev("UI.sqOpen=true; render()")
+    for k in ("force","sec","order","kills"): ev(f"UI.sqSort='{k}'; render()"); assert "Escouade" not in "" and ev("!!$('modal').innerText")
+    ev("UI.sqIdle=true; render()"); ev("UI.sqIdle=false; render()")
+    gid=ev("myGangs()[0].id"); ev("UI.sqOpen=true; render()"); ev(f"sqOpenGang({gid})"); assert not ev("!!UI.sqOpen") and ev("!!UI.gpop")
+    ev("closeGang()"); assert ev("!!UI.sqOpen"), "retour à la liste des escouades"
+    ev("UI.sqOpen=false; render()")
+    # fiche : groupes d'ordres + ordre prévu
+    ev(f"openGang({gid})"); t=ev("document.body.innerText").upper(); assert "TERRAIN" in t and "ORDRE PRÉVU" in t and "SOUTIEN" in t and "RENSEIGNEMENT ET OPÉRATIONS" in t
+    # minicarte élargie
+    ev("UI.mm2=true; render()"); ev("UI.mm2=false; render()")
+    assert not errs, errs
+    print("UX lot B : recrutement, économie, machines, rapport, escouades, fiche, minicarte OK")

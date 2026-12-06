@@ -16,7 +16,7 @@ function botHTML(){
       const room = hireRoom(G,p,k), upE = g.upk > 0 ? Math.round(g.upk*G.P.upkeep_mult*10)/10 : g.upk;
       return `<button type="button" class="qc ${sel?"sel":""} ${g.leg?"legc":""} ${room?"":"full"}" title="${g.leg?esc("Légendaire — exemplaire unique : "+(g.need?g.need.n+" "+g.need.site+" contrôlés requis":"")):""}" onclick="pickHire(${i})" aria-pressed="${!!sel}">
       ${face(k,OC[p],40)}<span class="recruit-info"><strong>${esc(nm(k))}${legTag(k)}</strong>
-      <span class="dim">Atq. ${attack} · Déf. ${g.def} · Tech. ${g.tec}</span>
+      <span class="dim">Atq. ${attack} · Déf. ${g.def} · Tech. ${g.tec} · Fur. ${g.stl||0} · Dét. ${g.det||0}</span>
       <span class="dim">¤${cost} à l'embauche · ¤${upE}/tour</span>
       ${g.leg&&g.need?`<span class="${legendMet(G,p,k)?"ph":"red"}">★ Série légendaire · ${esc(g.need.site)} contrôlés : ${Math.min(legCount(G,p,g.need.site),g.need.n)}/${g.need.n}</span>`:g.leg?'<span class="ph">★ Série légendaire</span>':""}
       ${room?"":`<span class="red">Emplacements pleins (${capUsed}/${capMax}${g.slots>1?" · occupe "+g.slots:""})</span>`}
@@ -25,10 +25,8 @@ function botHTML(){
     rc = `<div class="dtop"><span class="dpill"><h3>Recrutement</h3></span><span class="dpill"><button onclick="rerollOne()" ${hire?"disabled":""} title="${esc(TIP.reroll)}">${UI.pend.dismiss!=null?"Écarter le candidat "+(UI.pend.dismiss+1):"Écarter un candidat"}</button></span></div>
       <div class="dc">${UI.hq!==null?'<div class="amb">Choisis un secteur que tu contrôles sur la carte.</div>':""}
       <div class="q">${q}</div>
-      <details class="recruit-details" ${UI.recruitDetails?"open":""} ontoggle="UI.recruitDetails=this.open">
-        <summary>Statistiques des candidats</summary>
-        <div class="q">${G.queue[p].map(k=>{ const g = GANGS[k]; return `<div><strong>${esc(nm(k))}</strong>${powTag(k)}${vehTag(k)}${statGrid(baseVals(k),g.com+Math.max(g.str+g.fig,g.mar),"Atq*")}</div>`; }).join("")}</div>
-      </details></div>`;
+      ${(() => { const si = hire ? hire[0] : UI.hq !== null ? UI.hq : 0, k = G.queue[p][si]; if (!k) return ""; const g = GANGS[k];
+        return `<div class="dpanel recruit-detail"><strong>${esc(nm(k))}</strong>${powTag(k)}${vehTag(k)} <span class="dim">· candidat ${si+1} · ${hire?"placé en "+sid(hire[1]):UI.hq!==null?"choisis un secteur sur la carte":"clique une carte pour recruter"}</span>${statGrid(baseVals(k),g.com+Math.max(g.str+g.fig,g.mar),"Atq*")}</div>`; })()}</div>`;
   }
   const rdock = `<section class="dock rdock" id="recruitment-panel" aria-label="Recrutement">${rOpen?rc.split("<div class=\"dc\">")[0]:""}<div class="dglass">${rOpen?"<div class=\"dc\">"+rc.split("<div class=\"dc\">")[1]:""}<div class="dh">${chev(rOpen,"toggleDeck()",rOpen?"Replier le recrutement":"Déplier le recrutement")}<span class="dim">${status}</span></div></div></section>`;
   let cc = "";
@@ -82,7 +80,7 @@ function endTurn(abort){
   const mine = G.events.filter(e => e.players.includes(p) || ["crack","elim","lost","capture"].includes(e.kind));
   UI.adv = null; UI.advOpen = false; UI.preOpen = false; UI.pre = null;
   UI.report = {turn:G.turn, evs: mine, cash: G.cash[p]-cashBefore, combats: G.combats.filter(c => c.attOwner===p || (!c.reason && c.tgtOwner===p))};
-  resetPend(); if (!G.over){ const cx = carryOrders(); for (const t of cx) UI.report.evs.push({turn:G.turn, kind:"info", text:t, loc:null, players:[p]}); } UI.hq = null; UI.move = false; UI.gpop = null; UI.note = G.mode==="elim"?"Cible : "+G.names[G.target[p]]:"";
+  resetPend(); if (!G.over){ const cx = carryOrders(); for (const t of cx) UI.report.evs.push({turn:G.turn, kind:"info", text:t, loc:null, players:[p]}); } if (!G.over){ try{ UI.adv = adviceCompute(); }catch(e){ UI.adv = null; } } UI.hq = null; UI.move = false; UI.gpop = null; UI.note = G.mode==="elim"?"Cible : "+G.names[G.target[p]]:"";
   if (G.over) { try{ localStorage.removeItem("co_save"); }catch(e){} } else save();
   render();
 }

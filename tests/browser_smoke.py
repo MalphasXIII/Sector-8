@@ -30,8 +30,7 @@ with sync_playwright() as pw:
         assert page.locator(".qc").count() == 3
         assert page.locator(".mapw").bounding_box()["height"] <= compact_height  # le panneau se superpose à la carte
         if faction == 0:
-            page.locator(".recruit-details summary").click()
-            assert page.locator(".recruit-details .sg").first.is_visible()
+            assert page.locator(".recruit-detail .sg").first.is_visible()  # fiche détaillée du candidat sélectionné
             page.screenshot(path="/tmp/sector-deck.png")
         page.locator("#bot .rdock .chev").click()
         assert page.locator(".qc").count() == 0

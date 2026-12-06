@@ -33,8 +33,8 @@ function gangCard(g, mineFlag){
    ${mineFlag&&!g.isNew?`<div style="margin-top:3px">${orderLabel(o)}</div>`:""}</div></div>`;
 }
 function selGang(id){ openGang(id); }
-function openGang(id){ const g = G.gangs[id]; if (!g) return; UI.secPop = null; UI.eqSlot = null; UI.itemPop = null; UI.gpop = id; UI.gsel = id; UI.sel = g.loc; UI.move = false; render(); }
-function closeGang(){ UI.secPop = null; UI.eqSlot = null; UI.itemPop = null; UI.gpop = null; UI.gsel = null; UI.move = false; render(); }
+function openGang(id){ const g = G.gangs[id]; if (!g) return; UI.sqBack = false; UI.secPop = null; UI.eqSlot = null; UI.itemPop = null; UI.gpop = id; UI.gsel = id; UI.sel = g.loc; UI.move = false; render(); }
+function closeGang(){ UI.secPop = null; UI.eqSlot = null; UI.itemPop = null; UI.gpop = null; UI.gsel = null; UI.move = false; const back = UI.sqBack; UI.sqBack = false; if (back) UI.sqOpen = true; render(); if (back){ const sc = document.querySelector("#modal .scroll"); if (sc) sc.scrollTop = UI.sqScroll||0; } }
 function nextGang(dir, idleOnly){
   const g = G.gangs[UI.gpop]; if (!g) return;
   let list = gl(G).filter(x => x.owner===g.owner && x.loc===g.loc).sort((a,b)=>a.id-b.id);
@@ -104,6 +104,7 @@ function miniMap(g){
   const loc = g.loc, ids = [loc, ...TOPO.adj[loc]];
   const mv = UI.move && g.owner === me() && !g.isNew, rng = mv ? moveRange(g) : 1;
   if (mv && rng > 1 && TOPO.dist) for (let n=0;n<TOPO.adj.length;n++) if (n!==loc && !ids.includes(n) && TOPO.dist[loc][n] <= rng) ids.push(n);
+  if (UI.mm2 && TOPO.dist) for (let n=0;n<TOPO.adj.length;n++) if (n!==loc && !ids.includes(n) && TOPO.dist[loc][n] <= 2) ids.push(n);
   const sq = !TOPO.poly, S = 60;
   const poly = l => sq ? [[cc(l)*S,rr(l)*S],[cc(l)*S+S,rr(l)*S],[cc(l)*S+S,rr(l)*S+S],[cc(l)*S,rr(l)*S+S]] : TOPO.poly[l];
   const cen = l => sq ? [cc(l)*S+S/2, rr(l)*S+S/2] : TOPO.cents[l];
@@ -118,7 +119,7 @@ function miniMap(g){
     const P = poly(l).map(p => p[0].toFixed(1)+","+p[1].toFixed(1)).join(" "), [cx,cy] = cen(l);
     const sites = t.kn ? `${t.a}/${t.n}` : "??";
     const reach = mv && l !== loc && cheb(loc,l) <= rng;
-    svg += `<g class="mmc ${reach?"reach":""}" onclick="mmClick(${l})" style="cursor:pointer"><polygon points="${P}" fill="${reach?"#d9b25a30":s.owner!==null?col+"2b":"#141413"}" stroke="${c?"#d9b25a":reach?"#e2a24a":s.owner!==null?col+"b0":"#3a372f"}" stroke-width="${(c?f*.28:reach?f*.28:f*.14).toFixed(2)}" ${reach?`stroke-dasharray="${(f*.8).toFixed(1)} ${(f*.5).toFixed(1)}"`:""} stroke-linejoin="round"/>`
+    svg += `<g class="mmc ${reach?"reach":""}" onclick="mmClick(${l})" style="cursor:pointer"><polygon points="${P}" fill="${reach?"#d9b25a30":s.owner!==null?col+"2b":"#141413"}" stroke="${c?"#d9b25a":reach?"#e2a24a":s.owner!==null?col+"b0":"#3a372f"}" stroke-width="${c?2:reach?1.5:1}" vector-effect="non-scaling-stroke" ${reach?'stroke-dasharray="5 3"':""} stroke-linejoin="round"/>`
       + (s.cops ? `<polygon points="${P}" fill="url(#cop)" pointer-events="none"/>` : "")
       + `<text x="${cx}" y="${(cy-f*.9).toFixed(1)}" text-anchor="middle" font-size="${(f*1.15).toFixed(1)}" fill="${s.owner!==null?col:"#8a8578"}">${sid(l)}${G.hq.includes(l)&&G.alive[G.hq.indexOf(l)]?" ⌂":""}</text>`
       + `<text x="${cx}" y="${(cy+f*.35).toFixed(1)}" text-anchor="middle" font-size="${f.toFixed(1)}" fill="#a8a294">${t.kn?CLASS_CODES[s.cls]:"??"} · ▪${sites}</text>`
@@ -130,7 +131,7 @@ function miniMap(g){
   const rows = TOPO.adj[loc].map(l => { const t = secStat(l); const o = t.s.owner !== null ? `<span style="color:${OC[t.s.owner]}">${esc(G.names[t.s.owner])}</span>` : '<span class="dim">neutre</span>'; return `<tr><td>${sid(l)}</td><td>${o}</td><td>${t.kn?`${t.a}/${t.n}`:"??"}</td><td>${t.mine?`■${t.mine}`:""}</td><td class="red">${t.en?`▣${t.en}`:""}</td></tr>`; }).join("");
   const sumSites = ids.reduce((a,l)=>{ const t=secStat(l); return t.kn && t.s.owner===me() ? a+t.a : a; },0);
   const sumMine = ids.reduce((a,l)=>a+secStat(l).mine,0), sumEn = ids.reduce((a,l)=>a+secStat(l).en,0);
-  return `<div class="dim" style="font-size:11px;letter-spacing:.08em;margin-bottom:3px">ENVIRONS DE ${sid(loc)}</div>${mv?`<div class="amb" style="font-size:12px;margin-bottom:3px">Mode déplacement : cliquez un secteur en pointillés pour y envoyer ce gang.</div>`:`<div class="dim" style="font-size:11px;margin-bottom:3px">Cliquez un secteur pour voir qui s'y trouve.</div>`}${svg}
+  return `<div class="dim" style="font-size:11px;letter-spacing:.08em;margin-bottom:3px">ENVIRONS DE ${sid(loc)} <button class="ib" style="padding:0 6px;margin-left:6px" onclick="UI.mm2=!UI.mm2;render()" title="Afficher aussi les secteurs à deux pas">${UI.mm2?"Voisins directs":"Élargir"}</button></div>${mv?`<div class="amb" style="font-size:12px;margin-bottom:3px">Mode déplacement : cliquez un secteur en pointillés pour y envoyer ce gang.</div>`:`<div class="dim" style="font-size:11px;margin-bottom:3px">Cliquez un secteur pour voir qui s'y trouve.</div>`}${svg}
    <div class="mono" style="font-size:11px;margin-top:4px">Ici : sites contrôlés <b class="gold">${ct.kn?`${ct.a}/${ct.n}`:"??"}</b> · vos gangs <b>${ct.mine}</b> · ennemis <b class="red">${ct.en}</b></div>
    <div class="mono dim" style="font-size:11px">Zone : ${sumSites} site(s) à vous · ${sumMine} gang(s) à vous · ${sumEn} ennemi(s) repéré(s)</div>
    <table class="mmt mono"><tr class="dim"><td>Sect.</td><td>Maître</td><td>Sites</td><td>Vous</td><td>Eux</td></tr>${rows}</table>`;
@@ -226,42 +227,43 @@ function gangsInSector(loc){
 function orderPanel(g){
   const s = G.sec[g.loc], p = me(), o = UI.pend.gangs[g.id];
   const B = (lab, ord, cls) => `<button title="${esc(TIP[ord[0]]||"")}" class="${o&&o[0]===ord[0]&&(ord.length<2||o[1]===ord[1])?"on":""} ${cls||""}" onclick='setOrder(${g.id}, ${JSON.stringify(ord)})'>${ic("action_"+ord[0],20)} ${lab}</button>`;
-  let h = `<div class="ord"><b class="amb">ORDRES — ${nm(g.kind)}</b> <span class="dim">(en ${sid(g.loc)})</span><div class="order-actions">`;
-  h += `<button title="${esc(TIP.move)}" class="${UI.move?"on":""}" onclick="UI.move=!UI.move;UI.note=UI.move?'Choisissez une destination : secteur en pointillés sur la minicarte ou la carte (Échap annule).':'';render()">${ic("action_move",16)} Déplacer…</button>`;
-  if (s.owner !== p) h += B("Prendre le contrôle", ["control"]);
-  h += B("Semer le chaos", ["chaos"]);
-  h += B(`Se soigner (+${Math.min(10-g.force,healAmount(G,g))} Force)`, ["heal"]) + B("Se cacher", ["hide"]) + B("Dénoncer", ["snitch"]);
-  h += `<button title="${esc(TIP.cancel)}" onclick="setOrder(${g.id}, null)" ${o?"":"disabled"}>${ic("action_cancel",20)} Annuler l'ordre</button>`;
-  h += `</div>`;
+  let h = `<div class="ord"><b class="amb">ORDRES — ${nm(g.kind)}</b> <span class="dim">(en ${sid(g.loc)})</span><div class="row" style="margin:4px 0;gap:8px">Ordre prévu : <b class="${o?"amb":"dim"}">${o?orderLabel(o):"aucun"}</b><button title="${esc(TIP.cancel)}" onclick="setOrder(${g.id}, null)" ${o?"":"disabled"}>${ic("action_cancel",20)} Annuler l'ordre</button></div>`;
+  let T = `<div class="gh">Terrain</div><div class="order-actions">`, S = `<div class="gh">Soutien</div><div class="order-actions">`, R = `<div class="gh">Renseignement et opérations</div><div class="order-actions">`;
+  T += `<button title="${esc(TIP.move)}" class="${UI.move?"on":""}" onclick="UI.move=!UI.move;UI.note=UI.move?'Choisissez une destination : secteur en pointillés sur la minicarte ou la carte (Échap annule).':'';render()">${ic("action_move",16)} Déplacer…</button>`;
+  if (s.owner !== p) T += B("Prendre le contrôle", ["control"]);
+  T += B("Semer le chaos", ["chaos"]);
+  S += B(`Se soigner (+${Math.min(10-g.force,healAmount(G,g))} Force)`, ["heal"]) + B("Se cacher", ["hide"]); R += B("Dénoncer", ["snitch"]);
+
+  T += `</div>`; S += `</div>`; R += `</div>`;
   { const canOp = stat(G,g,"stl") >= G.P.op_min_stl;
-    h += `<div class="dim" style="margin-top:4px">Black ops${canOp?"":` (furtivité ${stat(G,g,"stl")} < ${G.P.op_min_stl} : opérations impossibles)`}</div><div class="order-actions">`;
+    R += `<div class="dim" style="margin-top:4px">Black ops${canOp?"":` (furtivité ${stat(G,g,"stl")} < ${G.P.op_min_stl} : opérations impossibles)`}</div><div class="order-actions">`;
     if (canOp){
       const foes = here(G,g.loc).filter(x => x.owner !== p);
       for (const k of Object.keys(OP_KINDS).filter(k => !OP_KINDS[k].contract)){
         const K = OP_KINDS[k], ok = (s.owner != null && s.owner !== p && !(k==="unrest" && g.loc===G.hq[s.owner]));
         const cd = !K.once && g.opT != null && G.turn - g.opT < G.P.op_cd, used = K.once && g.spent, cash = G.cash[p] < G.P.op_cost[k];
         const why = !ok ? "Cible absente" : used ? "Déjà utilisée" : cd ? "En attente" : cash ? "Fonds insuffisants" : "";
-        h += `<button ${why?"disabled":""} class="${o&&o[0]==="op"&&o[1]===k?"on":""}" title="${esc(K.desc+" · coût ¤"+G.P.op_cost[k]+(K.once?" · usage unique":"")+(why?" · "+why:""))}" onclick='setOrder(${g.id}, ${JSON.stringify(["op",k])})'>${ic({sabo:"icon_op_brownout",unrest:"icon_op_unrest",purge:"icon_op_datajack",kill:"icon_op_flatline"}[k],20)}${K.name} ¤${G.P.op_cost[k]}</button>`;
+        R += `<button ${why?"disabled":""} class="${o&&o[0]==="op"&&o[1]===k?"on":""}" title="${esc(K.desc+" · coût ¤"+G.P.op_cost[k]+(K.once?" · usage unique":"")+(why?" · "+why:""))}" onclick='setOrder(${g.id}, ${JSON.stringify(["op",k])})'>${ic({sabo:"icon_op_brownout",unrest:"icon_op_unrest",purge:"icon_op_datajack",kill:"icon_op_flatline"}[k],20)}${K.name} ¤${G.P.op_cost[k]}</button>`;
       }
     }
     if (stat(G,g,"det") > 0){
-      h += `<button class="${o&&o[0]==="investigate"&&o[1]===p?"on":""}" title="L'unité quitte la carte et parcourt votre territoire : révèle les unités furtives adverses et gêne leurs opérations." onclick='setOrder(${g.id}, ["investigate",${p}])'>ICE</button>`;
-      h += `<select title="Traquer sur un overlord (hors carte, remonte les faits récents)" onchange="if(this.value!=='')setOrder(${g.id},['investigate',+this.value])"><option value="">Traque…</option>${[...Array(G.n).keys()].filter(q=>q!==p&&G.alive[q]).map(q=>`<option value="${q}" ${o&&o[0]==="investigate"&&o[1]===q?"selected":""}>${esc(G.names[q])}</option>`).join("")}</select>`;
+      R += `<button class="${o&&o[0]==="investigate"&&o[1]===p?"on":""}" title="L'unité quitte la carte et parcourt votre territoire : révèle les unités furtives adverses et gêne leurs opérations." onclick='setOrder(${g.id}, ["investigate",${p}])'>ICE</button>`;
+      R += `<select title="Traquer sur un overlord (hors carte, remonte les faits récents)" onchange="if(this.value!=='')setOrder(${g.id},['investigate',+this.value])"><option value="">Traque…</option>${[...Array(G.n).keys()].filter(q=>q!==p&&G.alive[q]).map(q=>`<option value="${q}" ${o&&o[0]==="investigate"&&o[1]===q?"selected":""}>${esc(G.names[q])}</option>`).join("")}</select>`;
     }
-    h += `</div>`; }
+    R += `</div>`; }
   // influence
   if (s.owner === p){
     const io = s.sites.map((n,i)=> s.active[i] ? null : [String(i), `${nm(n)} (${s.prog[i]}/${SITES[n].resist})`]).filter(Boolean);
-    if (io.length){ const on = o && o[0]==="influence"; h += `<div class="row" style="margin-top:5px">Influence : ${selHTML(g.id,"inf",io,on?o[1]:null)}<button title="${esc(TIP.influence)}" class="${on?"on":""}" onclick="setOrder(${g.id},['influence',+$('o_inf').value])">${ic("action_influence",16)} ${on?"✔ Influence en cours":"Influencer"}</button><span class="dim">${influenceDice(G,g)} dés</span></div>`; }
+    if (io.length){ const on = o && o[0]==="influence"; T += `<div class="row" style="margin-top:5px">Influence : ${selHTML(g.id,"inf",io,on?o[1]:null)}<button title="${esc(TIP.influence)}" class="${on?"on":""}" onclick="setOrder(${g.id},['influence',+$('o_inf').value])">${ic("action_influence",16)} ${on?"✔ Influence en cours":"Influencer"}</button><span class="dim">${influenceDice(G,g)} dés</span></div>`; }
   }
   // recherche
   if (stat(G,g,"res") > 0){
     const its = Object.keys(ITEMS).filter(it => !G.researched[p].has(it) && canResearch(G,g,it));
-    if (its.length) h += `<div class="row" style="margin-top:5px">Recherche (${researchDice(G,g)} dés) : ${selHTML(g.id,"res",its.map(it=>[it,`${it} — ${(G.rprog[p][it]||0)}/${ITEMS[it].rc}`]),o&&o[0]==="research"?o[1]:null)}<button title="${esc(TIP.research)}" class="${o&&o[0]==="research"?"on":""}" onclick="setOrder(${g.id},['research',$('o_res').value])">${ic("action_research",16)} ${o&&o[0]==="research"?"✔ Recherche en cours":"Lancer la recherche"}</button></div>`;
-    else h += `<div class="dim" style="margin-top:5px">Rien à rechercher ici (objets tech ≥6 : site avec niveau de labo suffisant, contrôlé).</div>`;
+    if (its.length) S += `<div class="row" style="margin-top:5px">Recherche (${researchDice(G,g)} dés) : ${selHTML(g.id,"res",its.map(it=>[it,`${it} — ${(G.rprog[p][it]||0)}/${ITEMS[it].rc}`]),o&&o[0]==="research"?o[1]:null)}<button title="${esc(TIP.research)}" class="${o&&o[0]==="research"?"on":""}" onclick="setOrder(${g.id},['research',$('o_res').value])">${ic("action_research",16)} ${o&&o[0]==="research"?"✔ Recherche en cours":"Lancer la recherche"}</button></div>`;
+    else S += `<div class="dim" style="margin-top:5px">Rien à rechercher ici (objets tech ≥6 : site avec niveau de labo suffisant, contrôlé).</div>`;
   }
-  if (g.kind !== "RIGHT HANDS") h += `<div class="row" style="margin-top:5px"><button class="danger" title="${esc(TIP.term)}" onclick="doTerm(${g.id})">${ic("action_terminate",14)} Licencier ce gang</button><span class="dim">immédiat, sans remboursement</span></div>`;
-  h += `<div class="dim" style="margin-top:4px">Ordre actuel : ${orderLabel(o)}</div></div>`;
+  const M = g.kind === "RIGHT HANDS" ? "" : `<div class="gh">Gestion</div><div class="row" style="margin-top:2px"><button class="danger" title="${esc(TIP.term)}" onclick="doTerm(${g.id})">${ic("action_terminate",14)} Licencier ce gang</button><span class="dim">immédiat, sans remboursement</span></div>`;
+  h += T + S + R + M + `</div>`;
   return h;
 }
 document.addEventListener("keydown",e=>{ if (!G||UI.setup||UI.helpOpen||/INPUT|SELECT|TEXTAREA/.test((e.target.tagName||""))||e.ctrlKey||e.metaKey||e.altKey) return; const t={"1":"sector","2":"gangs","3":"arsenal","4":"tree","5":"rank","6":"log"}[e.key]; if (t){ UI.tab=t; render(); } });

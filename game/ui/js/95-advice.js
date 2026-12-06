@@ -1,6 +1,7 @@
 // ----- conseils
-function closeReport(){ UI.report = null; if (G && !G.over && !UI.setup && UI.autoAdv !== false){ UI.advQ = null; advise(); } else render(); }
-function advise(){
+function closeReport(){ UI.report = null; render(); }
+function advise(){ UI.adv = adviceCompute(); UI.advOpen = true; render(); }
+function adviceCompute(){
   const p = me(), rs = G.rs; let od;
   try { od = AI.decide(G, p, {noDip:true}); } finally { G.rs = rs; }
   const gangs = {};
@@ -26,8 +27,7 @@ function advise(){
     s.sites.forEach((n,i) => { if (s.active[i] || taken[g.loc+":"+i]) return; const r = SITES[n].resist - (s.prog[i]||0); if (r < rem){ rem = r; best = i; } });
     if (best >= 0){ gangs[g.id] = ["influence", best]; taken[g.loc+":"+best] = 1; }
   }
-  UI.adv = {gangs, hire: UI.pend.hire ? null : (od.hire || null)};
-  UI.advOpen = true; render();
+  return {gangs, hire: UI.pend.hire ? null : (od.hire || null)};
 }
 function advLabel(o,id){ const g = G.gangs[id]; return o[0]==="equip" ? "Équiper : "+o[1]+(g?" (¤"+itemCost(G,g,o[1])+")":"") : orderLabel(o); }
 function advApply(id){
@@ -189,7 +189,7 @@ function adviceHTML(){
    <h3>Rapport du tour</h3>${rep.map(([c,t,q]) => `<div class="advline ${c}">${t}${q?` <button class="lnk" onclick="advQ('${q}')">détail</button>`:""}</div>`).join("")}
    <h3 style="margin-top:10px">Questions</h3><div class="row" style="gap:5px;flex-wrap:wrap">${ADV_BTNS.map(([k,l]) => `<button class="${UI.advQ===k?"on":""}" onclick="advQ('${k}')">${l}</button>`).join("")}</div>
    ${advAnswer()}
-   <p class="row" style="margin-top:10px;justify-content:space-between"><label class="dim" style="font-size:12px"><input type="checkbox" ${UI.autoAdv!==false?"checked":""} onchange="UI.autoAdv=this.checked;try{localStorage.setItem('co_autoadv',this.checked?'1':'0')}catch(e){}"> Ouvrir ce rapport à chaque tour</label><button onclick="UI.advOpen=false;render()">Fermer</button></p></div></div>`;
+   <p class="row" style="margin-top:10px;justify-content:space-between"><span class="dim" style="font-size:12px">Les trois premiers conseils s'affichent dans le rapport de fin de tour.</span><button onclick="UI.advOpen=false;render()">Fermer</button></p></div></div>`;
 }
 function openAdv(id){ UI.advOpen = false; openGang(id); }
 

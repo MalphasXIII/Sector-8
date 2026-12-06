@@ -58,10 +58,12 @@ function ecoHTML(){
   const k = (l, v, c) => `<div class="ek"><span class="dim">${l}</span><b class="${c||""}">${v}</b></div>`;
   return `<div class="modal" onclick="UI.ecoOpen=false;render()"><div onclick="event.stopPropagation()" style="max-width:1000px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Économie · ${esc(G.names[p])}</h2><button class="chev" onclick="UI.ecoOpen=false;render()" title="Fermer">${chevI(0)}</button></div>
   <div class="row" style="gap:8px;margin:8px 0;flex-wrap:wrap">${k("Cash","¤"+fmt(G.cash[p]),"amb")}${k("Revenus prévus ce tour","¤"+fmt(f.inc),"ph")}${k("Entretien prévu","¤"+fmt(f.upk),"red")}${k("Net prévu",(f.inc-f.upk>=0?"+":"")+fmt(f.inc-f.upk),f.inc-f.upk>=0?"ph":"red")}${k("Dernier tour : entrées / sorties",`+${fmt(inL)} / −${fmt(outL)}`)}${k("Moyenne 10 tours (net)",(a10i-a10o>=0?"+":"")+fmt(a10i-a10o),a10i-a10o>=0?"ph":"red")}</div>
-  <h3>Revenus et dépenses par tour</h3>${ecoStack(p)}
+  <div class="row" style="gap:6px;margin:6px 0"><button class="${(UI.ecoTab||"b")==="b"?"on":""}" onclick="UI.ecoTab='b';render()">Bilan</button><button class="${UI.ecoTab==="g"?"on":""}" onclick="UI.ecoTab='g';render()">Graphiques</button></div>
+${UI.ecoTab==="g"?`  <h3>Revenus et dépenses par tour</h3>${ecoStack(p)}
   <div class="ecg">${pieBlock("Revenus du dernier tour, par source", catItems(last.in, ECO_IN))}${pieBlock("Dépenses du dernier tour, par poste", catItems(last.out, ECO_OUT))}
   ${pieBlock("Revenus prévus, par secteur", top, "Revenu net de chaque secteur contrôlé, avant chaos et butin.")}${pieBlock("Entretien prévu, par gang", topU, "Entretien effectif (coefficient "+G.P.upkeep_mult+").")}</div>
-  <h3>Détail par catégorie</h3><div class="ecg"><table><tr><th>Entrées</th><th>Dernier tour</th><th>Moy. 10 t.</th><th>Total partie</th></tr>${cats(ECO_IN,"in") || '<tr><td colspan="4" class="dim">Pas encore de tour joué.</td></tr>'}<tr class="tot"><td>Total</td><td>${fmt(inL)}</td><td>${fmt(a10i)}</td><td>${fmt(ecoSum(ecoTot(p,"in")))}</td></tr></table>
+  <h3>Trésorerie des overlords</h3>${ecoCash()}`:`  <h3>Détail par catégorie</h3><div class="ecg"><table><tr><th>Entrées</th><th>Dernier tour</th><th>Moy. 10 t.</th><th>Total partie</th></tr>${cats(ECO_IN,"in") || '<tr><td colspan="4" class="dim">Pas encore de tour joué.</td></tr>'}<tr class="tot"><td>Total</td><td>${fmt(inL)}</td><td>${fmt(a10i)}</td><td>${fmt(ecoSum(ecoTot(p,"in")))}</td></tr></table>
   <table><tr><th>Sorties</th><th>Dernier tour</th><th>Moy. 10 t.</th><th>Total partie</th></tr>${cats(ECO_OUT,"out") || '<tr><td colspan="4" class="dim">Pas encore de tour joué.</td></tr>'}<tr class="tot"><td>Total</td><td>${fmt(outL)}</td><td>${fmt(a10o)}</td><td>${fmt(ecoSum(ecoTot(p,"out")))}</td></tr></table></div>
-  <h3>Trésorerie des overlords</h3>${ecoCash()}</div></div>`;
+`}
+  </div></div>`;
 }
