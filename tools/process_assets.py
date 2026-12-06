@@ -42,7 +42,7 @@ def load_catalog():
                 continue
             o, p = a["output"], a["output"]["postprocess"]
             items.append(dict(id=a["id"], cat=a["category"], path=o["path"], w=o["width"], h=o["height"],
-                              transparent=o["transparent_background"], autocrop=os.path.basename(f).startswith("assets_ui_") and a["subcategory"] in AUTOCROP_SUB, colors=p.get("quantize_colors") or 16,
+                              transparent=o["transparent_background"], autocrop=os.path.basename(f).startswith("assets_ui_") and a["subcategory"] in AUTOCROP_SUB, colors=p.get("quantize_colors") or 16, resample=p.get("downscale"), despeckle=bool(p.get("despeckle")),
                               key=p.get("background_removal", "").split("chroma_key:")[-1] if "chroma_key:" in p.get("background_removal", "") else None))
     return items
 
@@ -140,6 +140,29 @@ def strip_plate(rgb, bgm, tol=24, band=8, share=0.6):
     return bgm
 
 
+def mode_downscale(rgb, size, pre=48):
+    """Réduction « couleur dominante par bloc » : pré-quantifie l'image pleine taille (pre couleurs),
+    puis garde dans chaque bloc la couleur la plus fréquente. Pas de moyenne, donc pas de teinte
+    boueuse aux contours : les aplats restent des aplats, les liserés de 1 px restent nets."""
+    h, w, _ = rgb.shape
+    q = Image.fromarray(rgb, "RGB").quantize(colors=pre, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    idx = np.array(q); pal = np.array(q.getpalette()[: 3 * pre], np.uint8).reshape(-1, 3)
+    W, H = size; out = np.zeros((H, W), np.int32)
+    ys = np.linspace(0, h, H + 1).astype(int); xs = np.linspace(0, w, W + 1).astype(int)
+    for j in range(H):
+        for i in range(W):
+            blk = idx[ys[j]:ys[j + 1], xs[i]:xs[i + 1]].ravel()
+            out[j, i] = np.bincount(blk, minlength=pre).argmax()
+    return pal[out]
+
+
+def despeckle(alpha):
+    """Supprime les pixels opaques isolés (aucun voisin opaque en 4-connexité) : bruit de détourage."""
+    a = alpha > 0; n = np.zeros_like(a, int)
+    n[1:] += a[:-1]; n[:-1] += a[1:]; n[:, 1:] += a[:, :-1]; n[:, :-1] += a[:, 1:]
+    return np.where(a & (n == 0), 0, alpha).astype(np.uint8)
+
+
 def quantize_opaque(rgb, alpha, colors):
     """Palette calculée sur les pixels opaques uniquement ; fond exclu."""
     op = alpha > 0
@@ -157,7 +180,9 @@ def process(src, dst, it, a):
     im = Image.open(src).convert("RGB")
     rgb = np.array(im)
     size = (it["w"], it["h"])
-    res = Image.Resampling.NEAREST if a.resample == "nearest" else Image.Resampling.BOX
+    rs = a.resample or it.get("resample") or "box"
+    res = Image.Resampling.NEAREST if rs == "nearest" else Image.Resampling.BOX
+    shrink = (lambda arr, sz: mode_downscale(arr, sz)) if rs == "mode" else (lambda arr, sz: np.array(Image.fromarray(arr, "RGB").resize(sz, res)))
     if it["transparent"]:
         bgm, bg, warn = background_mask(rgb, a.tol, a.tol_inner, a.erode, a.min_blob, it.get("key"))
         it["warn"] = warn
@@ -178,16 +203,16 @@ def process(src, dst, it, a):
         filled = rgb.copy()
         idx = ndi.distance_transform_edt(bgm, return_distances=False, return_indices=True)
         filled = rgb[idx[0], idx[1]]
-        small_rgb = np.array(Image.fromarray(filled, "RGB").resize(size, res))
+        small_rgb = shrink(filled, size)
         alpha_small = np.array(Image.fromarray((~bgm * 255).astype(np.uint8), "L").resize(size, Image.Resampling.BOX))
         alpha = np.where(alpha_small >= 128, 255, 0).astype(np.uint8)
+        if a.despeckle or it.get("despeckle"): alpha = despeckle(alpha)
         small_rgb = quantize_opaque(small_rgb, alpha, it["colors"] if not a.colors else a.colors)
         out = np.dstack([small_rgb, alpha])
         out[alpha == 0] = 0
         Image.fromarray(out, "RGBA").save(dst, optimize=True)
         return bg
-    small = im.resize(size, res)
-    rgb_s = np.array(small)
+    rgb_s = shrink(rgb, size)
     rgb_s = quantize_opaque(rgb_s, np.full(rgb_s.shape[:2], 255, np.uint8), it["colors"] if not a.colors else a.colors)
     Image.fromarray(rgb_s, "RGB").save(dst, optimize=True)
     return None
@@ -217,13 +242,14 @@ def main():
     ap.add_argument("--dst", default=os.path.join(ROOT, "assets/final"))
     ap.add_argument("--only", help="ne traiter que les ids contenant cette chaîne")
     ap.add_argument("--category")
-    ap.add_argument("--resample", choices=["box", "nearest"], default="box", help="réduction (défaut : box = moyenne de zone)")
+    ap.add_argument("--resample", choices=["box", "nearest", "mode"], default=None, help="réduction : box = moyenne de zone (défaut), nearest, mode = couleur dominante par bloc (recommandé en pixel art)")
     ap.add_argument("--tol", type=float, default=70, help="tolérance couleur du fond, distance RGB (défaut 70)")
     ap.add_argument("--tol-inner", type=float, default=35, help="tolérance pour les poches de fond enfermées (défaut 35)")
     ap.add_argument("--erode", type=int, default=3, help="érosion de la frange à 1024 px (défaut 3)")
     ap.add_argument("--min-blob", type=int, default=600, help="îlots opaques plus petits que ça (px) supprimés")
     ap.add_argument("--colors", type=int, help="forcer le nombre de couleurs (sinon : valeur du catalogue)")
     ap.add_argument("--sheet", action="store_true", help="écrit des planches d'aperçu dans assets/preview/")
+    ap.add_argument("--despeckle", action="store_true", help="supprime les pixels opaques isolés (bruit de détourage)")
     a = ap.parse_args()
 
     items = [i for i in load_catalog() if (not a.only or a.only in i["id"]) and (not a.category or i["cat"] == a.category)]
