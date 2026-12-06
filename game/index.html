@@ -3075,7 +3075,13 @@ function enemiesBlock(g){
   const en = near.concat(blind);
   const allEn = here(G,g.loc).filter(x => x.owner !== g.owner);
   const hidden = allEn.length - en.length;
-  if (!en.length) return `<div class="dim" style="margin:6px 0">Aucun adversaire repéré ici${hidden>0?` (${hidden} caché(s) : votre Détection ne bat pas leur Furtivité)`:""}.</div>`;
+  // adversaires adjacents repérés mais hors de portée du tir aveugle : on dit pourquoi
+  const canBlind = !!GANGS[g.kind].blind && g.items.some(it => ITEMS[it].typ === 2);
+  const noBlind = canBlind ? TOPO.adj[g.loc].flatMap(l => visEnemies(l)).filter(e => !blindOk(G,g,e)) : [];
+  const whyNot = e => { const ally = gl(G).filter(x => x.id !== g.id && x.loc === e.loc && (x.owner === g.owner || (G.dip && G.dip.rel[g.owner][x.owner] === "ally")));
+    return !ally.length ? "aucun allié sur place pour donner la position" : ally.every(x => x.away) ? "votre allié sur place est absent (mission)" : "position non confirmée"; };
+  const blockedHTML = noBlind.length ? `<div class="dim" style="font-size:12px;margin:6px 0"><b>Hors de portée du tir aveugle (${noBlind.length})</b> : ${noBlind.map(e => `${esc(nm(e.kind))} <span class="amb">${sid(e.loc)}</span> — ${whyNot(e)}`).join(" · ")}. Le tir aveugle exige un allié dans le secteur visé.</div>` : "";
+  if (!en.length) return `<div class="dim" style="margin:6px 0">Aucun adversaire repéré ici${hidden>0?` (${hidden} caché(s) : votre Détection ne bat pas leur Furtivité)`:""}.</div>${blockedHTML}`;
   let h = `<h3>Adversaires présents</h3><table><tr><th>Gang</th><th>F</th><th>Atq</th><th>Déf</th><th>Fur</th><th>Dét</th><th>Combat si vous attaquez</th><th></th></tr>`;
   for (const e of en){
     const dice = strike(G,g,e).nn, back = strike(G,e,g).nn;
@@ -3086,7 +3092,7 @@ function enemiesBlock(g){
       <td class="mono">${dice} dés → <b class="${dm>=e.force?"ph":""}">~${fmt(dm)}</b> dégâts<br><span class="dim">riposte : ${back} dés → <span class="${bk>=g.force?"red":""}">~${fmt(bk)}</span></span></td>
       <td><button class="danger ${sel?"on":""}" onclick="setOrder(${g.id},['attack',${e.id}])">${sel?"✔ ":""}Attaquer</button></td></tr>`;
   }
-  h += `</table><div class="dim" style="font-size:11px">Dés = Atq − Déf adverse ; chaque dé réussit 1 fois sur 3, un succès = 1 Force perdue. Tir aveugle : −2 dés, aucune riposte. Un adversaire qui n'attaque pas riposte une fois, sauf s'il porte une armure à riposte (une fois par agresseur).${hidden>0?` ${hidden} autre(s) adversaire(s) non repéré(s).`:""}</div>`;
+  h += `</table>${blockedHTML}<div class="dim" style="font-size:11px">Dés = Atq − Déf adverse ; chaque dé réussit 1 fois sur 3, un succès = 1 Force perdue. Tir aveugle : −2 dés, aucune riposte. Un adversaire qui n'attaque pas riposte une fois, sauf s'il porte une armure à riposte (une fois par agresseur).${hidden>0?` ${hidden} autre(s) adversaire(s) non repéré(s).`:""}</div>`;
   return h;
 }
 function atkParts(g){

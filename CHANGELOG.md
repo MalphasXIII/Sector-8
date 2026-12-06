@@ -2,6 +2,7 @@
 
 ## Décembre 2026
 
+- Fiche de gang : les adversaires adjacents repérés mais hors de portée du tir aveugle sont listés avec la raison (aucun allié sur place, allié en mission).
 - Rapport de combat refondu : un duel par carte (portraits des deux camps, phrase de narration, dégâts en grand, dés et touches en jauge, barre de Force avant/après, mention coup de maître ou malchance), riposte en ligne compacte, bilan chiffré des combats (dégâts, détruits, pertes, meilleur coup, précision), bandeau illustré et résumé narratif par secteur, calcul détaillé repliable.
 - Interface : Cyberdeck déployable dans la colonne gauche (sous Légende), en ambre HUD ; en-têtes (Overlords, Légende, Cyberdeck, Recrutement, Commandement, Conseil) et boutons du bas au gabarit 13 px des boutons du haut ; liseré 1 px autour des icônes de l'onglet Gangs.
 - Carte : seule la frontière périphérique d'un territoire est tracée en épais, le reste en trait léger. Cadre des squads et traits squad → carte colorés selon l'attaque relative à la moyenne de mes squads (rouge sombre → or). Échelle typographique unifiée : 13 px Barlow (boutons, onglets, tableaux, menus), 16 px Barlow Condensed (sections), 26 px (fenêtres), IBM Plex Mono 13 px pour coordonnées, valeurs alignées et console.
