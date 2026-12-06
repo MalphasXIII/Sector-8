@@ -10,7 +10,7 @@ function galonTag(g){
 function squadRow(g, mine){
   const a = atkInfo(G,g), it = g.items;
   const eq = GANGS[g.kind].veh ? '<span class="dim">machine</span>' : it.length ? it.map(i => `<span class="tag ib${heldLocked(g,i)?" legit":""}" title="${esc(itemTip(i))}">${itemIc(i,16)}${esc(i)}</span>`).join(" ") : '<span class="dim">—</span>';
-  return `<tr class="clk" onclick="${mine?`sqOpenGang(${g.id})`:""}"><td><span class="ib">${face(g.kind,OC[g.owner],30)}<span><b style="color:${OC[g.owner]}">${esc(nm(g.kind))}</b> ${galonTag(g)}<br><span class="dim">${esc(G.names[g.owner])} · ${sid(g.loc)} · N${g.lvl||1}${mine?" · "+(UI.pend.gangs[g.id]&&!g.isNew?esc(orderLabel(UI.pend.gangs[g.id])):'<span class="amb">sans ordre</span>'):""}</span></span></span></td>
+  return `<tr class="clk" onclick="${mine?`sqOpenGang(${g.id})`:""}"><td><span class="ib">${faceG(g,30)}<span><b style="color:${OC[g.owner]}">${esc(nm(g.kind))}</b> ${galonTag(g)}<br><span class="dim">${esc(G.names[g.owner])} · ${sid(g.loc)} · N${g.lvl||1}${mine?" · "+(UI.pend.gangs[g.id]&&!g.isNew?esc(orderLabel(UI.pend.gangs[g.id])):'<span class="amb">sans ordre</span>'):""}</span></span></span></td>
    <td class="${g.force<=3?"red":""}">${g.force}</td><td><b>${g.kills||0}</b></td><td>${a.val}</td><td>${stat(G,g,"def")}</td><td>${stat(G,g,"stl")}</td><td>${stat(G,g,"det")}</td><td>${moveRange(g)}</td><td>${eq}</td></tr>`;
 }
 function sqOpenGang(id){ const sc = document.querySelector("#modal .scroll"); UI.sqScroll = sc ? sc.scrollTop : 0; UI.sqOpen = false; UI.tab = "sector"; openGang(id); UI.sqBack = true; }

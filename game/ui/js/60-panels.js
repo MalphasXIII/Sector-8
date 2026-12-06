@@ -24,7 +24,7 @@ function gangCard(g, mineFlag){
   const fl = Math.round(g.force*10);
   const eq = g.items.map(i => `<span class="tag ib${heldLocked(g,i)?" legit":""}" title="${esc(itemTip(i))}">${itemIc(i,16)}${esc(i)}</span>`).join("");
   const o = UI.pend.gangs[g.id];
-  return `<div class="gcard ${UI.gpop===g.id?"sel":""} ${mineFlag?"":"en"} ${k.leg?"legc":""}" onclick="openGang(${g.id})">${face(g.kind,col,56)}
+  return `<div class="gcard ${UI.gpop===g.id?"sel":""} ${mineFlag?"":"en"} ${k.leg?"legc":""}" onclick="openGang(${g.id})">${faceG(g,56)}
    <div><div class="row" style="justify-content:space-between"><b style="color:${col};letter-spacing:.04em">${nm(g.kind)} ${galonTag(g)} <span class="dim" style="font-weight:400" title="Niveau d'expérience">N${g.lvl||1}</span>${powTag(g.kind)}${vehTag(g.kind)}</b><span class="mono"><b class="gold">Atq ${atk(G,g)+g.force}</b> <span class="dim">· Déf ${stat(G,g,"def")} · Force ${g.force}/10 · ent. ${k.upk}</span></span></div>
    <div class="bar ${g.force<=3?"low":""}"><i style="width:${fl}%"></i></div>
    ${statGrid(totVals(g), atk(G,g)+g.force)}
@@ -167,7 +167,7 @@ function gangPopupBase(){
   const sibs = gl(G).filter(x => x.owner===g.owner && x.loc===g.loc);
   const idleHere = sibs.filter(x => !x.isNew && !UI.pend.gangs[x.id]).length;
   return `<div class="modal gp" onclick="closeGang()"><div class="gpw ${mine?"gpw3":""}" onclick="event.stopPropagation()"><div class="gpm">
-   <div class="row" style="justify-content:space-between"><div class="row">${face(g.kind,col,88)}<div><h2 style="color:${col}">${esc(nm(g.kind))}</h2><div class="dim">${esc(G.names[g.owner])} · secteur ${sid(g.loc)} · Force ${g.force}/10 · Atq ${atk(G,g)+g.force} · entretien ${k.upk} · embauche ${k.hir}</div></div></div><button onclick="closeGang()">✕</button></div>
+   <div class="row" style="justify-content:space-between"><div class="row">${faceG(g,88)}<div><h2 style="color:${col}">${esc(nm(g.kind))}</h2><div class="dim">${esc(G.names[g.owner])} · secteur ${sid(g.loc)} · Force ${g.force}/10 · Atq ${atk(G,g)+g.force} · entretien ${k.upk} · embauche ${k.hir}</div></div></div><button onclick="closeGang()">✕</button></div>
    <div class="bar ${g.force<=3?"low":""}" style="height:6px"><i style="width:${g.force*10}%"></i></div>
    ${sectorRecap(g.loc)}
    ${atkBox(g)}
@@ -289,6 +289,6 @@ function gangsHTML(){
     <button class="${UI.gsort==="loc"?"on":""}" onclick="UI.gsort=UI.gsort==='loc'?'':'loc';render()">Tri : ${UI.gsort==="loc"?"secteur":"inactifs d'abord"}</button></div>
     <div class="${idle?"amb":"ph"}" style="margin:6px 0">${idle?`${idle} gang(s) sans ordre`:"Tous les gangs ont un ordre"}${nw?` · ${nw} nouveau(x) (ne peuvent pas agir ce tour)`:""}</div>
     <label class="dim" style="display:inline-flex;gap:5px;align-items:center;margin:0 0 6px"><input type="checkbox" ${UI.links?"checked":""} onchange="UI.links=this.checked;render()"> Relier chaque squad à sa position sur la carte</label>
-    <div class="scroll"><table><tr><th></th><th>Gang</th><th>Sect.</th><th>F</th><th>Équip.</th><th>Ordre</th></tr>` + rows.map(g => `<tr class="clk" onclick="UI.tab='sector';selGang(${g.id})"><td>${badge(g)}</td><td style="color:${OC[me()]}"><span class="ib gic" data-loc="${g.loc}" data-col="${OC[me()]}">${face(g.kind,OC[me()],24)}${esc(nm(g.kind))}</span></td><td>${sid(g.loc)}${contactMark(g)}</td><td class="${g.force<=3?"red":""}">${g.force}</td><td class="eqi">${g.items.map(i => `<span title="${esc(i)}">${itemIc(i,20)}</span>`).join("") || '<span class="dim">—</span>'}</td><td>${gangQuickHTML(g)}${UI.pend.gangs[g.id]&&!g.isNew?chaosGauge(g):""}</td></tr>`).join("") + `</table></div>`
+    <div class="scroll"><table><tr><th></th><th>Gang</th><th>Sect.</th><th>F</th><th>Équip.</th><th>Ordre</th></tr>` + rows.map(g => `<tr class="clk" onclick="UI.tab='sector';selGang(${g.id})"><td>${badge(g)}</td><td style="color:${OC[me()]}"><span class="ib gic" data-loc="${g.loc}" data-col="${powCol(g)}">${faceG(g,24)}${esc(nm(g.kind))}</span></td><td>${sid(g.loc)}${contactMark(g)}</td><td class="${g.force<=3?"red":""}">${g.force}</td><td class="eqi">${g.items.map(i => `<span title="${esc(i)}">${itemIc(i,20)}</span>`).join("") || '<span class="dim">—</span>'}</td><td>${gangQuickHTML(g)}${UI.pend.gangs[g.id]&&!g.isNew?chaosGauge(g):""}</td></tr>`).join("") + `</table></div>`
     + `<div class="row" style="margin-top:6px"><button title="Retire tous les ordres donnés ce tour" onclick="cancelAllOrders()">Annuler tous les ordres</button><button onclick="repeatOrders()">Réappliquer les ordres du tour précédent</button><span class="dim">entretien total ${fmt(upkeepOf(G,me()))}/t</span></div>`;
 }

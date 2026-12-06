@@ -69,7 +69,7 @@ function researchersHTML(){
     const o = UI.pend.gangs[g.id], its = g.isNew ? [] : Object.keys(ITEMS).filter(it => !G.researched[p].has(it) && canResearch(G,g,it)).sort((a,b) => ITEMS[b].tec - ITEMS[a].tec || (ITEMS[a].rc-(G.rprog[p][a]||0)) - (ITEMS[b].rc-(G.rprog[p][b]||0)));
     const cur = o && o[0]==="research" ? `<b class="amb">Recherche : ${esc(o[1])}</b> <span class="dim">${G.rprog[p][o[1]]||0}/${ITEMS[o[1]].rc}</span>` : g.isNew ? '<span class="dim">nouveau : inactif ce tour</span>' : o ? `<span class="ph">${esc(consPlain(orderLabel(o)))}</span>` : '<span class="red">inactif</span>';
     const sel = its.length ? `<select class="qsel" onclick="event.stopPropagation()" onchange="resQuick(${g.id},this.value)"><option value="">${o && o[0]==="research" ? "Changer…" : "Rechercher…"}</option>${its.map(it => `<option value="${esc(it).replace(/"/g,"&quot;")}">${esc(it)} — ${G.rprog[p][it]||0}/${ITEMS[it].rc}</option>`).join("")}</select>` : (g.isNew ? "" : '<span class="dim">rien à rechercher ici</span>');
-    return `<tr class="clk" onclick="UI.tab='sector';selGang(${g.id})"><td><span class="ib">${face(g.kind,OC[p],24)}${esc(nm(g.kind))}</span></td><td>${sid(g.loc)}</td><td class="mono">${researchDice(G,g)}</td><td>${cur}<div>${sel}</div></td></tr>`;
+    return `<tr class="clk" onclick="UI.tab='sector';selGang(${g.id})"><td><span class="ib">${faceG(g,24)}${esc(nm(g.kind))}</span></td><td>${sid(g.loc)}</td><td class="mono">${researchDice(G,g)}</td><td>${cur}<div>${sel}</div></td></tr>`;
   }).join("");
   const prog = all.filter(i => !G.researched[p].has(i) && (G.rprog[p][i]||0) > 0);
   return `<h3>RECHERCHE</h3><div class="row" style="justify-content:space-between"><span class="mono">${done}/${all.length} objets acquis</span><button class="hot" onclick="UI.treeOpen=true;render()" title="${esc(TABTIP.tree)}">Ouvrir l'arbre</button></div>
@@ -103,3 +103,15 @@ window.addEventListener("resize", linksSoon);
 document.addEventListener("scroll", linksSoon, true);
 document.addEventListener("wheel", linksSoon, {passive:true, capture:true});
 document.addEventListener("pointermove", e => { if (e.buttons) linksSoon(); }, {passive:true});
+
+/* Couleur de puissance : attaque du squad relative à la moyenne de mes squads.
+   0,5× la moyenne = rouge sombre terne ; 1,5× et plus = jaune doré brillant. */
+function powCol(g){
+  try{
+    const mg = myGangs().filter(x => !GANGS[x.kind].veh), v = atkInfo(G,g).val;
+    const avg = mg.length ? mg.reduce((s,x) => s + atkInfo(G,x).val, 0) / mg.length : v;
+    const r = avg > 0 ? v/avg : 1, t = Math.max(0, Math.min(1, (r-0.5)/1.0));
+    return `hsl(${(2+t*46).toFixed(0)},${(30+t*70).toFixed(0)}%,${(27+t*31).toFixed(0)}%)`;
+  }catch(e){ return "#9fd0c4"; }
+}
+function faceG(g, sz){ return face(g.kind, g.owner===me() ? powCol(g) : OC[g.owner], sz); }

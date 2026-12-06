@@ -329,7 +329,7 @@ h3{font-size:16px;letter-spacing:.10em}
 #app.hud .panel.side .panel,#app.hud .sidetab,#app.hud .lgb,#app.hud .chip{-webkit-backdrop-filter:none;backdrop-filter:none}
 /* ===== Style global : verre transparent, bordures fines, coins coupés ===== */
 :root{--glass:rgba(9,14,17,.50);--glassb:rgba(150,185,195,.18);--chamf:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
-.fw{border-width:1px;background:transparent}
+.fw{border-width:2px;background:transparent}
 .biotip{background:rgba(9,14,17,.82)!important;border:0!important;box-shadow:inset 0 0 0 1px rgba(190,205,210,.16);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);clip-path:var(--chamf);padding:8px 14px!important;color:#d6d2c4}
 .biotip b{font:600 13px/1.2 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase}
 .modal{background:rgba(4,7,9,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
@@ -412,6 +412,29 @@ tr.tot td{border-top:1px solid var(--line);font-weight:600}
 .modal>div{background:rgba(9,14,17,.93)!important}
 @media(max-width:900px){#app.hud .info,.info{flex-wrap:wrap;max-width:100%;height:auto}}
 @media(max-width:900px){#cons{left:8px;width:calc(100vw - 16px)}}
+
+/* ── Échelle typographique ─────────────────────────────────────────────
+   13 px Barlow 400 (600 pour noms et valeurs clés) : infos, boutons, onglets, tableaux, statuts, menus
+   16 px Barlow Condensed 600 : titres de section · 26 px Barlow Condensed 600 : titres de fenêtre
+   13 px IBM Plex Mono : coordonnées, valeurs alignées, console Cyberdeck */
+body,.info,.panel,.modal>div,.chip,.dock,.st,.tag{font-family:Barlow,system-ui,sans-serif;font-size:13px;font-weight:400}
+button,select,input,textarea,#app.hud .tabs button,#app.hud .info .hb button,#app.hud .dpill button,#app.hud .dock .dh button,.bbtn button,.tipbox button,.sidectl button,.sidetab,.qsel{font:400 13px/1.2 Barlow,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important}
+button.hot,#app.hud .tabs button.on,.tabs button.on,button.on,.modal button.on{font-weight:600!important}
+select,input,.qsel{min-height:28px}
+button{min-height:28px}
+table,th,td,.rcmp,.mmt,.arst{font-family:Barlow,system-ui,sans-serif;font-size:13px;font-variant-numeric:tabular-nums}
+th{font-weight:400;letter-spacing:0;text-transform:none}
+td b,td strong,.st b,.info b,b{font-weight:600}
+h3,#app.hud .dpill h3,#app.hud .deck-heading h3,.deck-heading h3,.gh{font:600 16px/1.2 "Barlow Condensed","Arial Narrow",sans-serif!important;letter-spacing:.03em!important;text-transform:none!important}
+h2,.modal h2{font:600 26px/1.08 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.02em}
+.mono,.cell,.cell *,.dice,.sg b,.sg small,#cons,#cons *,.cons,.id,.cl,td.mono,.mono td{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+#cons{font-size:13px}.mono,.sg b{font-size:13px}
+.cell .id,.cell .cl{font-size:13px}
+#app.hud .lh,#app.hud .lh *{font:600 16px/1.3 "Barlow Condensed","Arial Narrow",sans-serif!important;letter-spacing:.03em!important;text-transform:none!important}
+.tipbox b{font:600 13px/1.3 Barlow,sans-serif;letter-spacing:0;text-transform:none}.tipbox{font-size:13px}
+#app.hud .tabs button{padding-left:5px!important;padding-right:5px!important;gap:4px!important}
+#app.hud .tabs button .sp{display:none}
+.biotip{background:#0b1215!important}
 </style>
 </head>
 <body>
@@ -2818,6 +2841,22 @@ function tokenOf(g){
   if (d.def >= 9) return "heavy";
   return "melee";
 }
+function terrEdges(){
+  if (TOPO._edges) return TOPO._edges;
+  const key = p => p[0].toFixed(1)+","+p[1].toFixed(1), m = new Map();
+  TOPO.poly.forEach((pts,loc) => pts.forEach((a,i) => { const b = pts[(i+1)%pts.length], ka = key(a), kb = key(b), k = ka < kb ? ka+"|"+kb : kb+"|"+ka; (m.get(k) || m.set(k,[]).get(k)).push([loc,a,b]); }));
+  return TOPO._edges = [...m.values()];
+}
+function borderSVG(){
+  let h = "";
+  for (const e of terrEdges()) for (const [loc,a,b] of e){
+    const o = G.sec[loc].owner; if (o === null) continue;
+    const other = e.find(x => x[0] !== loc);
+    if (other && G.sec[other[0]].owner === o) continue;
+    h += `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${OC[o]}" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+  }
+  return `<g pointer-events="none">${h}</g>`;
+}
 function mapSVG(){
   const [W,Hh] = TOPO.size, tg = new Set();
   if (UI.move && UI.gsel && G.gangs[UI.gsel]) for (let n=0;n<TOPO.adj.length;n++) if (n!==G.gangs[UI.gsel].loc && cheb(G.gangs[UI.gsel].loc,n) <= moveRange(G.gangs[UI.gsel])) tg.add(n);
@@ -2827,7 +2866,7 @@ function mapSVG(){
     const s = G.sec[loc], k = known(loc), pts = TOPO.poly[loc], [cx,cy] = TOPO.cents[loc];
     const col = s.owner !== null ? OC[s.owner] : "#6b665a";
     const tint = district(s)?.color || "#6b665a";
-    const own = s.owner !== null, fill = own ? col + "38" : tint + "12", stroke = s.owner !== null ? col : tint+"60";
+    const own = s.owner !== null, fill = own ? col + "38" : tint + "12", stroke = s.owner !== null ? col+"55" : tint+"50";
     const mine = myGangs().filter(g => g.loc===loc).length, en = visEnemies(loc).length;
     const pm = Object.values(UI.pend.gangs).some(o => o[0]==="move" && o[1]===loc);
     const sel = UI.sel===loc, tgt = tg.has(loc);
@@ -2848,13 +2887,13 @@ function mapSVG(){
     const hq = isHq && !hqIc ? " ⌂" : "";
     h += `<g class="t" data-loc="${loc}" onclick="clickCell(${loc})"><title>${sid(loc)} — ${district(s)?.name || ""} · ${k?esc(s.name):"Inexploré"}${own?" · propriétaire : "+esc(G.names[s.owner]):""}${en?" · "+en+" adverse(s) repéré(s)":""}${G.vis&&G.vis[me()]&&G.vis[me()][loc]?" · observé par Vision":""}</title>
       ${k && HAS_ART && SPR["terrain_"+TERR[s.cls]] ? `<polygon points="${P}" fill="url(#tr_${TERR[s.cls]})" opacity=".62" pointer-events="none"/>` : ""}
-      <polygon class="b" vector-effect="non-scaling-stroke" points="${P}" fill="${fill}" stroke="${sel?"#d9b25a":tgt?"#e2a24a":stroke}" stroke-width="${sel?3:tgt?2.5:own?1.4:1.1}" ${tgt?'stroke-dasharray="6 4"':""} stroke-linejoin="round"/>
+      <polygon class="b" vector-effect="non-scaling-stroke" points="${P}" fill="${fill}" stroke="${sel?"#d9b25a":tgt?"#e2a24a":stroke}" stroke-width="${sel?3:tgt?2.5:.8}" ${tgt?'stroke-dasharray="6 4"':""} stroke-linejoin="round"/>
       ${s.cops?`<polygon vector-effect="non-scaling-stroke" points="${P}" fill="url(#cop)" pointer-events="none"/>`:""}
       <text x="${cx}" y="${cy-16}" text-anchor="middle" style="font-size:calc(11px*var(--z,1))" fill="${s.owner!==null?col:"#8a8578"}" opacity="${k?1:.6}">${sid(loc)}${hq}</text>${own?`<text x="${cx-14}" y="${cy-23}" style="font-size:calc(11px*var(--z,1))" font-weight="700" fill="${col}">${esc((G.names[s.owner]||"?").trim().charAt(0).toUpperCase())}</text>`:""}${visMk}${hqIc}${flagIc}${toks}${hiddenMk}${awayMk}${copMk}${ordMk}${ring}
       <text x="${cx}" y="${cy-4}" text-anchor="middle" style="font-size:calc(9.5px*var(--z,1))" fill="#7d786d">${k?CLASS_CODES[s.cls]:"??"}</text>${sites}
       ${mine?svgIc("token_"+tokenOf(myG[0]), cx-(en?42:28), cy+22, 20):""}<text x="${cx+(mine?(en?12:10):0)}" y="${cy+38}" text-anchor="middle" font-weight="600" style="font-size:calc(19px*var(--z,1));font-family:'Barlow Condensed',sans-serif;paint-order:stroke;stroke:#050505;stroke-width:calc(3.5px*var(--z,1));stroke-linejoin:round">${mine?`<tspan fill="#fff4d6" dx="${en?0:0}">×${mine}</tspan>`:""}${en?`<tspan fill="#ff7a62" dx="${mine?10:0}">▣${en}</tspan>`:""}${s.cops?`<tspan fill="#ff7a62" dx="6">✖${s.cops}</tspan>`:""}${pm?`<tspan fill="#e2a24a" dx="6">▸</tspan>`:""}</text></g>`;
   }
-  return h + `</svg><div class="mapctl"><button title="Zoom avant (molette)" onclick="mapZoom(1.35)">+</button><button title="Zoom arrière (molette)" onclick="mapZoom(1/1.35)">−</button><button title="Vue d'ensemble : tout le plan" onclick="mapReset()">⌂</button></div></div>`;
+  return h + borderSVG() + `</svg><div class="mapctl"><button title="Zoom avant (molette)" onclick="mapZoom(1.35)">+</button><button title="Zoom arrière (molette)" onclick="mapZoom(1/1.35)">−</button><button title="Vue d'ensemble : tout le plan" onclick="mapReset()">⌂</button></div></div>`;
 }
 function mapHTML(){
   if (TOPO.kind === "cairo") return mapSVG();
@@ -2867,7 +2906,7 @@ function mapHTML(){
       const loc = r*8+c, s = G.sec[loc], k = known(loc);
       const col = s.owner !== null ? OC[s.owner] : "#34322c";
       const tint = district(s)?.color;
-      const bg = `${s.owner!==null ? "background:"+col+"38;" : tint ? "background:"+tint+"12;" : ""}${s.owner!==null ? "border-color:"+col+";color:"+col : ""}`;
+      const bg = `${s.owner!==null ? "background:"+col+"38;" : tint ? "background:"+tint+"12;" : ""}${s.owner!==null ? "border-color:"+col+"55;color:"+col+";"+[["top",r>0,loc-8],["bottom",r<7,loc+8],["left",c>0,loc-1],["right",c<7,loc+1]].filter(([,ok,n]) => !ok || G.sec[n].owner !== s.owner).map(([sd]) => `border-${sd}:2px solid ${col};`).join("") : ""}`;
       const mine = myGangs().filter(g => g.loc===loc).length, en = visEnemies(loc).length;
       const sites = s.sites.map((n,i) => k ? (ic(SITE_ID(n),20,s.active[i]?"":"off",n) || `<i class="${s.active[i]?"a":""}" title="${esc(n)}"></i>`) : `<i style="opacity:.3"></i>`).join("");
       const pm = Object.values(UI.pend.gangs).some(o => o[0]==="move" && o[1]===loc) ? '<span class="amb">▸</span>' : "";
@@ -2955,7 +2994,7 @@ function gangCard(g, mineFlag){
   const fl = Math.round(g.force*10);
   const eq = g.items.map(i => `<span class="tag ib${heldLocked(g,i)?" legit":""}" title="${esc(itemTip(i))}">${itemIc(i,16)}${esc(i)}</span>`).join("");
   const o = UI.pend.gangs[g.id];
-  return `<div class="gcard ${UI.gpop===g.id?"sel":""} ${mineFlag?"":"en"} ${k.leg?"legc":""}" onclick="openGang(${g.id})">${face(g.kind,col,56)}
+  return `<div class="gcard ${UI.gpop===g.id?"sel":""} ${mineFlag?"":"en"} ${k.leg?"legc":""}" onclick="openGang(${g.id})">${faceG(g,56)}
    <div><div class="row" style="justify-content:space-between"><b style="color:${col};letter-spacing:.04em">${nm(g.kind)} ${galonTag(g)} <span class="dim" style="font-weight:400" title="Niveau d'expérience">N${g.lvl||1}</span>${powTag(g.kind)}${vehTag(g.kind)}</b><span class="mono"><b class="gold">Atq ${atk(G,g)+g.force}</b> <span class="dim">· Déf ${stat(G,g,"def")} · Force ${g.force}/10 · ent. ${k.upk}</span></span></div>
    <div class="bar ${g.force<=3?"low":""}"><i style="width:${fl}%"></i></div>
    ${statGrid(totVals(g), atk(G,g)+g.force)}
@@ -3098,7 +3137,7 @@ function gangPopupBase(){
   const sibs = gl(G).filter(x => x.owner===g.owner && x.loc===g.loc);
   const idleHere = sibs.filter(x => !x.isNew && !UI.pend.gangs[x.id]).length;
   return `<div class="modal gp" onclick="closeGang()"><div class="gpw ${mine?"gpw3":""}" onclick="event.stopPropagation()"><div class="gpm">
-   <div class="row" style="justify-content:space-between"><div class="row">${face(g.kind,col,88)}<div><h2 style="color:${col}">${esc(nm(g.kind))}</h2><div class="dim">${esc(G.names[g.owner])} · secteur ${sid(g.loc)} · Force ${g.force}/10 · Atq ${atk(G,g)+g.force} · entretien ${k.upk} · embauche ${k.hir}</div></div></div><button onclick="closeGang()">✕</button></div>
+   <div class="row" style="justify-content:space-between"><div class="row">${faceG(g,88)}<div><h2 style="color:${col}">${esc(nm(g.kind))}</h2><div class="dim">${esc(G.names[g.owner])} · secteur ${sid(g.loc)} · Force ${g.force}/10 · Atq ${atk(G,g)+g.force} · entretien ${k.upk} · embauche ${k.hir}</div></div></div><button onclick="closeGang()">✕</button></div>
    <div class="bar ${g.force<=3?"low":""}" style="height:6px"><i style="width:${g.force*10}%"></i></div>
    ${sectorRecap(g.loc)}
    ${atkBox(g)}
@@ -3220,7 +3259,7 @@ function gangsHTML(){
     <button class="${UI.gsort==="loc"?"on":""}" onclick="UI.gsort=UI.gsort==='loc'?'':'loc';render()">Tri : ${UI.gsort==="loc"?"secteur":"inactifs d'abord"}</button></div>
     <div class="${idle?"amb":"ph"}" style="margin:6px 0">${idle?`${idle} gang(s) sans ordre`:"Tous les gangs ont un ordre"}${nw?` · ${nw} nouveau(x) (ne peuvent pas agir ce tour)`:""}</div>
     <label class="dim" style="display:inline-flex;gap:5px;align-items:center;margin:0 0 6px"><input type="checkbox" ${UI.links?"checked":""} onchange="UI.links=this.checked;render()"> Relier chaque squad à sa position sur la carte</label>
-    <div class="scroll"><table><tr><th></th><th>Gang</th><th>Sect.</th><th>F</th><th>Équip.</th><th>Ordre</th></tr>` + rows.map(g => `<tr class="clk" onclick="UI.tab='sector';selGang(${g.id})"><td>${badge(g)}</td><td style="color:${OC[me()]}"><span class="ib gic" data-loc="${g.loc}" data-col="${OC[me()]}">${face(g.kind,OC[me()],24)}${esc(nm(g.kind))}</span></td><td>${sid(g.loc)}${contactMark(g)}</td><td class="${g.force<=3?"red":""}">${g.force}</td><td class="eqi">${g.items.map(i => `<span title="${esc(i)}">${itemIc(i,20)}</span>`).join("") || '<span class="dim">—</span>'}</td><td>${gangQuickHTML(g)}${UI.pend.gangs[g.id]&&!g.isNew?chaosGauge(g):""}</td></tr>`).join("") + `</table></div>`
+    <div class="scroll"><table><tr><th></th><th>Gang</th><th>Sect.</th><th>F</th><th>Équip.</th><th>Ordre</th></tr>` + rows.map(g => `<tr class="clk" onclick="UI.tab='sector';selGang(${g.id})"><td>${badge(g)}</td><td style="color:${OC[me()]}"><span class="ib gic" data-loc="${g.loc}" data-col="${powCol(g)}">${faceG(g,24)}${esc(nm(g.kind))}</span></td><td>${sid(g.loc)}${contactMark(g)}</td><td class="${g.force<=3?"red":""}">${g.force}</td><td class="eqi">${g.items.map(i => `<span title="${esc(i)}">${itemIc(i,20)}</span>`).join("") || '<span class="dim">—</span>'}</td><td>${gangQuickHTML(g)}${UI.pend.gangs[g.id]&&!g.isNew?chaosGauge(g):""}</td></tr>`).join("") + `</table></div>`
     + `<div class="row" style="margin-top:6px"><button title="Retire tous les ordres donnés ce tour" onclick="cancelAllOrders()">Annuler tous les ordres</button><button onclick="repeatOrders()">Réappliquer les ordres du tour précédent</button><span class="dim">entretien total ${fmt(upkeepOf(G,me()))}/t</span></div>`;
 }
 function arsenalHTML(){
@@ -3545,7 +3584,7 @@ function galonTag(g){
 function squadRow(g, mine){
   const a = atkInfo(G,g), it = g.items;
   const eq = GANGS[g.kind].veh ? '<span class="dim">machine</span>' : it.length ? it.map(i => `<span class="tag ib${heldLocked(g,i)?" legit":""}" title="${esc(itemTip(i))}">${itemIc(i,16)}${esc(i)}</span>`).join(" ") : '<span class="dim">—</span>';
-  return `<tr class="clk" onclick="${mine?`sqOpenGang(${g.id})`:""}"><td><span class="ib">${face(g.kind,OC[g.owner],30)}<span><b style="color:${OC[g.owner]}">${esc(nm(g.kind))}</b> ${galonTag(g)}<br><span class="dim">${esc(G.names[g.owner])} · ${sid(g.loc)} · N${g.lvl||1}${mine?" · "+(UI.pend.gangs[g.id]&&!g.isNew?esc(orderLabel(UI.pend.gangs[g.id])):'<span class="amb">sans ordre</span>'):""}</span></span></span></td>
+  return `<tr class="clk" onclick="${mine?`sqOpenGang(${g.id})`:""}"><td><span class="ib">${faceG(g,30)}<span><b style="color:${OC[g.owner]}">${esc(nm(g.kind))}</b> ${galonTag(g)}<br><span class="dim">${esc(G.names[g.owner])} · ${sid(g.loc)} · N${g.lvl||1}${mine?" · "+(UI.pend.gangs[g.id]&&!g.isNew?esc(orderLabel(UI.pend.gangs[g.id])):'<span class="amb">sans ordre</span>'):""}</span></span></span></td>
    <td class="${g.force<=3?"red":""}">${g.force}</td><td><b>${g.kills||0}</b></td><td>${a.val}</td><td>${stat(G,g,"def")}</td><td>${stat(G,g,"stl")}</td><td>${stat(G,g,"det")}</td><td>${moveRange(g)}</td><td>${eq}</td></tr>`;
 }
 function sqOpenGang(id){ const sc = document.querySelector("#modal .scroll"); UI.sqScroll = sc ? sc.scrollTop : 0; UI.sqOpen = false; UI.tab = "sector"; openGang(id); UI.sqBack = true; }
@@ -3725,7 +3764,7 @@ function researchersHTML(){
     const o = UI.pend.gangs[g.id], its = g.isNew ? [] : Object.keys(ITEMS).filter(it => !G.researched[p].has(it) && canResearch(G,g,it)).sort((a,b) => ITEMS[b].tec - ITEMS[a].tec || (ITEMS[a].rc-(G.rprog[p][a]||0)) - (ITEMS[b].rc-(G.rprog[p][b]||0)));
     const cur = o && o[0]==="research" ? `<b class="amb">Recherche : ${esc(o[1])}</b> <span class="dim">${G.rprog[p][o[1]]||0}/${ITEMS[o[1]].rc}</span>` : g.isNew ? '<span class="dim">nouveau : inactif ce tour</span>' : o ? `<span class="ph">${esc(consPlain(orderLabel(o)))}</span>` : '<span class="red">inactif</span>';
     const sel = its.length ? `<select class="qsel" onclick="event.stopPropagation()" onchange="resQuick(${g.id},this.value)"><option value="">${o && o[0]==="research" ? "Changer…" : "Rechercher…"}</option>${its.map(it => `<option value="${esc(it).replace(/"/g,"&quot;")}">${esc(it)} — ${G.rprog[p][it]||0}/${ITEMS[it].rc}</option>`).join("")}</select>` : (g.isNew ? "" : '<span class="dim">rien à rechercher ici</span>');
-    return `<tr class="clk" onclick="UI.tab='sector';selGang(${g.id})"><td><span class="ib">${face(g.kind,OC[p],24)}${esc(nm(g.kind))}</span></td><td>${sid(g.loc)}</td><td class="mono">${researchDice(G,g)}</td><td>${cur}<div>${sel}</div></td></tr>`;
+    return `<tr class="clk" onclick="UI.tab='sector';selGang(${g.id})"><td><span class="ib">${faceG(g,24)}${esc(nm(g.kind))}</span></td><td>${sid(g.loc)}</td><td class="mono">${researchDice(G,g)}</td><td>${cur}<div>${sel}</div></td></tr>`;
   }).join("");
   const prog = all.filter(i => !G.researched[p].has(i) && (G.rprog[p][i]||0) > 0);
   return `<h3>RECHERCHE</h3><div class="row" style="justify-content:space-between"><span class="mono">${done}/${all.length} objets acquis</span><button class="hot" onclick="UI.treeOpen=true;render()" title="${esc(TABTIP.tree)}">Ouvrir l'arbre</button></div>
@@ -3759,6 +3798,18 @@ window.addEventListener("resize", linksSoon);
 document.addEventListener("scroll", linksSoon, true);
 document.addEventListener("wheel", linksSoon, {passive:true, capture:true});
 document.addEventListener("pointermove", e => { if (e.buttons) linksSoon(); }, {passive:true});
+
+/* Couleur de puissance : attaque du squad relative à la moyenne de mes squads.
+   0,5× la moyenne = rouge sombre terne ; 1,5× et plus = jaune doré brillant. */
+function powCol(g){
+  try{
+    const mg = myGangs().filter(x => !GANGS[x.kind].veh), v = atkInfo(G,g).val;
+    const avg = mg.length ? mg.reduce((s,x) => s + atkInfo(G,x).val, 0) / mg.length : v;
+    const r = avg > 0 ? v/avg : 1, t = Math.max(0, Math.min(1, (r-0.5)/1.0));
+    return `hsl(${(2+t*46).toFixed(0)},${(30+t*70).toFixed(0)}%,${(27+t*31).toFixed(0)}%)`;
+  }catch(e){ return "#9fd0c4"; }
+}
+function faceG(g, sz){ return face(g.kind, g.owner===me() ? powCol(g) : OC[g.owner], sz); }
 function itemState(it){
   const p = me();
   if (G.researched[p].has(it)) return "done";

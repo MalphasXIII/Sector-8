@@ -1,6 +1,6 @@
 /* ===== Style global : verre transparent, bordures fines, coins coupés ===== */
 :root{--glass:rgba(9,14,17,.50);--glassb:rgba(150,185,195,.18);--chamf:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
-.fw{border-width:1px;background:transparent}
+.fw{border-width:2px;background:transparent}
 .biotip{background:rgba(9,14,17,.82)!important;border:0!important;box-shadow:inset 0 0 0 1px rgba(190,205,210,.16);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);clip-path:var(--chamf);padding:8px 14px!important;color:#d6d2c4}
 .biotip b{font:600 13px/1.2 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase}
 .modal{background:rgba(4,7,9,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
@@ -83,3 +83,26 @@ tr.tot td{border-top:1px solid var(--line);font-weight:600}
 .modal>div{background:rgba(9,14,17,.93)!important}
 @media(max-width:900px){#app.hud .info,.info{flex-wrap:wrap;max-width:100%;height:auto}}
 @media(max-width:900px){#cons{left:8px;width:calc(100vw - 16px)}}
+
+/* ── Échelle typographique ─────────────────────────────────────────────
+   13 px Barlow 400 (600 pour noms et valeurs clés) : infos, boutons, onglets, tableaux, statuts, menus
+   16 px Barlow Condensed 600 : titres de section · 26 px Barlow Condensed 600 : titres de fenêtre
+   13 px IBM Plex Mono : coordonnées, valeurs alignées, console Cyberdeck */
+body,.info,.panel,.modal>div,.chip,.dock,.st,.tag{font-family:Barlow,system-ui,sans-serif;font-size:13px;font-weight:400}
+button,select,input,textarea,#app.hud .tabs button,#app.hud .info .hb button,#app.hud .dpill button,#app.hud .dock .dh button,.bbtn button,.tipbox button,.sidectl button,.sidetab,.qsel{font:400 13px/1.2 Barlow,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important}
+button.hot,#app.hud .tabs button.on,.tabs button.on,button.on,.modal button.on{font-weight:600!important}
+select,input,.qsel{min-height:28px}
+button{min-height:28px}
+table,th,td,.rcmp,.mmt,.arst{font-family:Barlow,system-ui,sans-serif;font-size:13px;font-variant-numeric:tabular-nums}
+th{font-weight:400;letter-spacing:0;text-transform:none}
+td b,td strong,.st b,.info b,b{font-weight:600}
+h3,#app.hud .dpill h3,#app.hud .deck-heading h3,.deck-heading h3,.gh{font:600 16px/1.2 "Barlow Condensed","Arial Narrow",sans-serif!important;letter-spacing:.03em!important;text-transform:none!important}
+h2,.modal h2{font:600 26px/1.08 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.02em}
+.mono,.cell,.cell *,.dice,.sg b,.sg small,#cons,#cons *,.cons,.id,.cl,td.mono,.mono td{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+#cons{font-size:13px}.mono,.sg b{font-size:13px}
+.cell .id,.cell .cl{font-size:13px}
+#app.hud .lh,#app.hud .lh *{font:600 16px/1.3 "Barlow Condensed","Arial Narrow",sans-serif!important;letter-spacing:.03em!important;text-transform:none!important}
+.tipbox b{font:600 13px/1.3 Barlow,sans-serif;letter-spacing:0;text-transform:none}.tipbox{font-size:13px}
+#app.hud .tabs button{padding-left:5px!important;padding-right:5px!important;gap:4px!important}
+#app.hud .tabs button .sp{display:none}
+.biotip{background:#0b1215!important}

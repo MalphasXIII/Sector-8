@@ -1,3 +1,19 @@
+function terrEdges(){
+  if (TOPO._edges) return TOPO._edges;
+  const key = p => p[0].toFixed(1)+","+p[1].toFixed(1), m = new Map();
+  TOPO.poly.forEach((pts,loc) => pts.forEach((a,i) => { const b = pts[(i+1)%pts.length], ka = key(a), kb = key(b), k = ka < kb ? ka+"|"+kb : kb+"|"+ka; (m.get(k) || m.set(k,[]).get(k)).push([loc,a,b]); }));
+  return TOPO._edges = [...m.values()];
+}
+function borderSVG(){
+  let h = "";
+  for (const e of terrEdges()) for (const [loc,a,b] of e){
+    const o = G.sec[loc].owner; if (o === null) continue;
+    const other = e.find(x => x[0] !== loc);
+    if (other && G.sec[other[0]].owner === o) continue;
+    h += `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${OC[o]}" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+  }
+  return `<g pointer-events="none">${h}</g>`;
+}
 function mapSVG(){
   const [W,Hh] = TOPO.size, tg = new Set();
   if (UI.move && UI.gsel && G.gangs[UI.gsel]) for (let n=0;n<TOPO.adj.length;n++) if (n!==G.gangs[UI.gsel].loc && cheb(G.gangs[UI.gsel].loc,n) <= moveRange(G.gangs[UI.gsel])) tg.add(n);
@@ -7,7 +23,7 @@ function mapSVG(){
     const s = G.sec[loc], k = known(loc), pts = TOPO.poly[loc], [cx,cy] = TOPO.cents[loc];
     const col = s.owner !== null ? OC[s.owner] : "#6b665a";
     const tint = district(s)?.color || "#6b665a";
-    const own = s.owner !== null, fill = own ? col + "38" : tint + "12", stroke = s.owner !== null ? col : tint+"60";
+    const own = s.owner !== null, fill = own ? col + "38" : tint + "12", stroke = s.owner !== null ? col+"55" : tint+"50";
     const mine = myGangs().filter(g => g.loc===loc).length, en = visEnemies(loc).length;
     const pm = Object.values(UI.pend.gangs).some(o => o[0]==="move" && o[1]===loc);
     const sel = UI.sel===loc, tgt = tg.has(loc);
@@ -28,13 +44,13 @@ function mapSVG(){
     const hq = isHq && !hqIc ? " ⌂" : "";
     h += `<g class="t" data-loc="${loc}" onclick="clickCell(${loc})"><title>${sid(loc)} — ${district(s)?.name || ""} · ${k?esc(s.name):"Inexploré"}${own?" · propriétaire : "+esc(G.names[s.owner]):""}${en?" · "+en+" adverse(s) repéré(s)":""}${G.vis&&G.vis[me()]&&G.vis[me()][loc]?" · observé par Vision":""}</title>
       ${k && HAS_ART && SPR["terrain_"+TERR[s.cls]] ? `<polygon points="${P}" fill="url(#tr_${TERR[s.cls]})" opacity=".62" pointer-events="none"/>` : ""}
-      <polygon class="b" vector-effect="non-scaling-stroke" points="${P}" fill="${fill}" stroke="${sel?"#d9b25a":tgt?"#e2a24a":stroke}" stroke-width="${sel?3:tgt?2.5:own?1.4:1.1}" ${tgt?'stroke-dasharray="6 4"':""} stroke-linejoin="round"/>
+      <polygon class="b" vector-effect="non-scaling-stroke" points="${P}" fill="${fill}" stroke="${sel?"#d9b25a":tgt?"#e2a24a":stroke}" stroke-width="${sel?3:tgt?2.5:.8}" ${tgt?'stroke-dasharray="6 4"':""} stroke-linejoin="round"/>
       ${s.cops?`<polygon vector-effect="non-scaling-stroke" points="${P}" fill="url(#cop)" pointer-events="none"/>`:""}
       <text x="${cx}" y="${cy-16}" text-anchor="middle" style="font-size:calc(11px*var(--z,1))" fill="${s.owner!==null?col:"#8a8578"}" opacity="${k?1:.6}">${sid(loc)}${hq}</text>${own?`<text x="${cx-14}" y="${cy-23}" style="font-size:calc(11px*var(--z,1))" font-weight="700" fill="${col}">${esc((G.names[s.owner]||"?").trim().charAt(0).toUpperCase())}</text>`:""}${visMk}${hqIc}${flagIc}${toks}${hiddenMk}${awayMk}${copMk}${ordMk}${ring}
       <text x="${cx}" y="${cy-4}" text-anchor="middle" style="font-size:calc(9.5px*var(--z,1))" fill="#7d786d">${k?CLASS_CODES[s.cls]:"??"}</text>${sites}
       ${mine?svgIc("token_"+tokenOf(myG[0]), cx-(en?42:28), cy+22, 20):""}<text x="${cx+(mine?(en?12:10):0)}" y="${cy+38}" text-anchor="middle" font-weight="600" style="font-size:calc(19px*var(--z,1));font-family:'Barlow Condensed',sans-serif;paint-order:stroke;stroke:#050505;stroke-width:calc(3.5px*var(--z,1));stroke-linejoin:round">${mine?`<tspan fill="#fff4d6" dx="${en?0:0}">×${mine}</tspan>`:""}${en?`<tspan fill="#ff7a62" dx="${mine?10:0}">▣${en}</tspan>`:""}${s.cops?`<tspan fill="#ff7a62" dx="6">✖${s.cops}</tspan>`:""}${pm?`<tspan fill="#e2a24a" dx="6">▸</tspan>`:""}</text></g>`;
   }
-  return h + `</svg><div class="mapctl"><button title="Zoom avant (molette)" onclick="mapZoom(1.35)">+</button><button title="Zoom arrière (molette)" onclick="mapZoom(1/1.35)">−</button><button title="Vue d'ensemble : tout le plan" onclick="mapReset()">⌂</button></div></div>`;
+  return h + borderSVG() + `</svg><div class="mapctl"><button title="Zoom avant (molette)" onclick="mapZoom(1.35)">+</button><button title="Zoom arrière (molette)" onclick="mapZoom(1/1.35)">−</button><button title="Vue d'ensemble : tout le plan" onclick="mapReset()">⌂</button></div></div>`;
 }
 function mapHTML(){
   if (TOPO.kind === "cairo") return mapSVG();
@@ -47,7 +63,7 @@ function mapHTML(){
       const loc = r*8+c, s = G.sec[loc], k = known(loc);
       const col = s.owner !== null ? OC[s.owner] : "#34322c";
       const tint = district(s)?.color;
-      const bg = `${s.owner!==null ? "background:"+col+"38;" : tint ? "background:"+tint+"12;" : ""}${s.owner!==null ? "border-color:"+col+";color:"+col : ""}`;
+      const bg = `${s.owner!==null ? "background:"+col+"38;" : tint ? "background:"+tint+"12;" : ""}${s.owner!==null ? "border-color:"+col+"55;color:"+col+";"+[["top",r>0,loc-8],["bottom",r<7,loc+8],["left",c>0,loc-1],["right",c<7,loc+1]].filter(([,ok,n]) => !ok || G.sec[n].owner !== s.owner).map(([sd]) => `border-${sd}:2px solid ${col};`).join("") : ""}`;
       const mine = myGangs().filter(g => g.loc===loc).length, en = visEnemies(loc).length;
       const sites = s.sites.map((n,i) => k ? (ic(SITE_ID(n),20,s.active[i]?"":"off",n) || `<i class="${s.active[i]?"a":""}" title="${esc(n)}"></i>`) : `<i style="opacity:.3"></i>`).join("");
       const pm = Object.values(UI.pend.gangs).some(o => o[0]==="move" && o[1]===loc) ? '<span class="amb">▸</span>' : "";
