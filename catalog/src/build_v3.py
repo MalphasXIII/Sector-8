@@ -467,7 +467,10 @@ if __name__ == "__main__":
     with open(os.path.join(D, "batch_v3.jsonl"), "w", encoding="utf-8") as f:
         for a in allv:
             g, o = a["generation"], a["output"]
-            f.write(json.dumps({"id": a["id"], "path": o["path"], "prompt": g["prompt"], "negative_prompt": g["negative_prompt"], "width": g["render_width"], "height": g["render_height"],
-                                "target": [o["width"], o["height"]], "scale_factor": g["scale_factor"], "seed": g["seed"], "transparent": o["transparent_background"]}, ensure_ascii=False) + "\n")
+            row = {"id": a["id"], "path": o["path"], "prompt": g["prompt"], "negative_prompt": g["negative_prompt"], "width": g["render_width"], "height": g["render_height"],
+                   "final": "%dx%d" % (o["width"], o["height"]), "priority": a["metadata"]["priority"]}   # mêmes clés que les lots v1/v2 lus par le générateur
+            if a["metadata"].get("redo_reason"): row["reason"] = a["metadata"]["redo_reason"]
+            row.update({"scale_factor": g["scale_factor"], "seed": g["seed"], "transparent": o["transparent_background"]})
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
     base = json.load(open(os.path.join(D, "palettes.json")))
     print("redo", len(redo), "manquants", miss, "| nouvelles icônes", len(NEW), "| splash", len(SP), "| gang art", len(GA), "| total", len(allv))
