@@ -2,7 +2,7 @@
  "catalog_version": "3.0.0",
  "game": "Sector 8",
  "count": 50,
- "pipeline_note": "v3 : rendu = multiple entier de la taille finale (scale_factor) ; réduction `mode` (couleur dominante par bloc), 32 couleurs, despeckle. Commande : python3 tools/process_assets.py --resample mode --colors 32 --despeckle",
+ "pipeline_note": "v3 : rendu natif à la taille finale (128x128 pour les icônes, 128 de hauteur pour les splash), sans réduction ; 32 couleurs, despeckle. Commande : python3 tools/process_assets.py --resample mode --colors 32 --despeckle",
  "assets": [
   {
    "id": "gang_banner_melee",
@@ -11,24 +11,24 @@
    "subcategory": "banner",
    "description": "Bandeau d'archétype — Corps à corps. Rendu : brawlers with pipes and knives charging through a smoky underpass.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art wide banner illustration, panoramic strip, dystopian megacity, crisp hard-edged pixel clusters, no dithering, dramatic amber key light with cold cyan fill, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 256x64 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: brawlers with pipes and knives charging through a smoky underpass. Composition: very wide panoramic strip, the subject sits in the right half, the left third stays dark and calm so interface text can overlay it, no border.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan fill light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art wide banner illustration, panoramic strip, dystopian megacity, crisp hard-edged pixel clusters, no dithering, dramatic amber key light with cold cyan fill, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 512x128 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: brawlers with pipes and knives charging through a smoky underpass. Composition: very wide panoramic strip, the subject sits in the right half, the left third stays dark and calm so interface text can overlay it, no border.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan fill light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, frame, border, portrait crop, text",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_banner",
-    "render_width": 1024,
-    "render_height": 256,
-    "scale_factor": 4
+    "render_width": 512,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
-    "width": 256,
-    "height": 64,
+    "width": 512,
+    "height": 128,
     "format": "png",
     "transparent_background": false,
     "palette": "chaos_dark",
     "path": "gangart/banner/gang_banner_melee.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -49,24 +49,24 @@
    "subcategory": "banner",
    "description": "Bandeau d'archétype — Tireurs. Rendu : riflemen on a catwalk silhouetted against a neon sign.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art wide banner illustration, panoramic strip, dystopian megacity, crisp hard-edged pixel clusters, no dithering, dramatic amber key light with cold cyan fill, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 256x64 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: riflemen on a catwalk silhouetted against a neon sign. Composition: very wide panoramic strip, the subject sits in the right half, the left third stays dark and calm so interface text can overlay it, no border.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan fill light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art wide banner illustration, panoramic strip, dystopian megacity, crisp hard-edged pixel clusters, no dithering, dramatic amber key light with cold cyan fill, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 512x128 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: riflemen on a catwalk silhouetted against a neon sign. Composition: very wide panoramic strip, the subject sits in the right half, the left third stays dark and calm so interface text can overlay it, no border.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan fill light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, frame, border, portrait crop, text",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_banner",
-    "render_width": 1024,
-    "render_height": 256,
-    "scale_factor": 4
+    "render_width": 512,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
-    "width": 256,
-    "height": 64,
+    "width": 512,
+    "height": 128,
     "format": "png",
     "transparent_background": false,
     "palette": "chaos_dark",
     "path": "gangart/banner/gang_banner_ranged.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -87,24 +87,24 @@
    "subcategory": "banner",
    "description": "Bandeau d'archétype — Lourds. Rendu : heavily armored brutes with shields advancing in a narrow corridor.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art wide banner illustration, panoramic strip, dystopian megacity, crisp hard-edged pixel clusters, no dithering, dramatic amber key light with cold cyan fill, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 256x64 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: heavily armored brutes with shields advancing in a narrow corridor. Composition: very wide panoramic strip, the subject sits in the right half, the left third stays dark and calm so interface text can overlay it, no border.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan fill light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art wide banner illustration, panoramic strip, dystopian megacity, crisp hard-edged pixel clusters, no dithering, dramatic amber key light with cold cyan fill, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 512x128 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: heavily armored brutes with shields advancing in a narrow corridor. Composition: very wide panoramic strip, the subject sits in the right half, the left third stays dark and calm so interface text can overlay it, no border.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan fill light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, frame, border, portrait crop, text",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_banner",
-    "render_width": 1024,
-    "render_height": 256,
-    "scale_factor": 4
+    "render_width": 512,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
-    "width": 256,
-    "height": 64,
+    "width": 512,
+    "height": 128,
     "format": "png",
     "transparent_background": false,
     "palette": "chaos_dark",
     "path": "gangart/banner/gang_banner_heavy.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -125,24 +125,24 @@
    "subcategory": "banner",
    "description": "Bandeau d'archétype — Techs. Rendu : hackers hunched over glowing cyberdecks among cables.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art wide banner illustration, panoramic strip, dystopian megacity, crisp hard-edged pixel clusters, no dithering, dramatic amber key light with cold cyan fill, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 256x64 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: hackers hunched over glowing cyberdecks among cables. Composition: very wide panoramic strip, the subject sits in the right half, the left third stays dark and calm so interface text can overlay it, no border.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan fill light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art wide banner illustration, panoramic strip, dystopian megacity, crisp hard-edged pixel clusters, no dithering, dramatic amber key light with cold cyan fill, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 512x128 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: hackers hunched over glowing cyberdecks among cables. Composition: very wide panoramic strip, the subject sits in the right half, the left third stays dark and calm so interface text can overlay it, no border.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan fill light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, frame, border, portrait crop, text",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_banner",
-    "render_width": 1024,
-    "render_height": 256,
-    "scale_factor": 4
+    "render_width": 512,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
-    "width": 256,
-    "height": 64,
+    "width": 512,
+    "height": 128,
     "format": "png",
     "transparent_background": false,
     "palette": "chaos_dark",
     "path": "gangart/banner/gang_banner_tech.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -163,24 +163,24 @@
    "subcategory": "banner",
    "description": "Bandeau d'archétype — Furtifs. Rendu : cloaked infiltrators crouching on a rain-slick rooftop edge.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art wide banner illustration, panoramic strip, dystopian megacity, crisp hard-edged pixel clusters, no dithering, dramatic amber key light with cold cyan fill, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 256x64 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: cloaked infiltrators crouching on a rain-slick rooftop edge. Composition: very wide panoramic strip, the subject sits in the right half, the left third stays dark and calm so interface text can overlay it, no border.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan fill light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art wide banner illustration, panoramic strip, dystopian megacity, crisp hard-edged pixel clusters, no dithering, dramatic amber key light with cold cyan fill, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 512x128 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: cloaked infiltrators crouching on a rain-slick rooftop edge. Composition: very wide panoramic strip, the subject sits in the right half, the left third stays dark and calm so interface text can overlay it, no border.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan fill light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, frame, border, portrait crop, text",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_banner",
-    "render_width": 1024,
-    "render_height": 256,
-    "scale_factor": 4
+    "render_width": 512,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
-    "width": 256,
-    "height": 64,
+    "width": 512,
+    "height": 128,
     "format": "png",
     "transparent_background": false,
     "palette": "chaos_dark",
     "path": "gangart/banner/gang_banner_stealth.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -201,24 +201,24 @@
    "subcategory": "banner",
    "description": "Bandeau d'archétype — Médics. Rendu : street medics tending to a wounded fighter under a green lamp.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art wide banner illustration, panoramic strip, dystopian megacity, crisp hard-edged pixel clusters, no dithering, dramatic amber key light with cold cyan fill, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 256x64 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: street medics tending to a wounded fighter under a green lamp. Composition: very wide panoramic strip, the subject sits in the right half, the left third stays dark and calm so interface text can overlay it, no border.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan fill light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art wide banner illustration, panoramic strip, dystopian megacity, crisp hard-edged pixel clusters, no dithering, dramatic amber key light with cold cyan fill, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 512x128 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: street medics tending to a wounded fighter under a green lamp. Composition: very wide panoramic strip, the subject sits in the right half, the left third stays dark and calm so interface text can overlay it, no border.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan fill light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, frame, border, portrait crop, text",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_banner",
-    "render_width": 1024,
-    "render_height": 256,
-    "scale_factor": 4
+    "render_width": 512,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
-    "width": 256,
-    "height": 64,
+    "width": 512,
+    "height": 128,
     "format": "png",
     "transparent_background": false,
     "palette": "chaos_dark",
     "path": "gangart/banner/gang_banner_medic.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -239,24 +239,24 @@
    "subcategory": "banner",
    "description": "Bandeau d'archétype — Chefs. Rendu : a charismatic leader flanked by guards in a banner-hung warehouse.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art wide banner illustration, panoramic strip, dystopian megacity, crisp hard-edged pixel clusters, no dithering, dramatic amber key light with cold cyan fill, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 256x64 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a charismatic leader flanked by guards in a banner-hung warehouse. Composition: very wide panoramic strip, the subject sits in the right half, the left third stays dark and calm so interface text can overlay it, no border.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan fill light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art wide banner illustration, panoramic strip, dystopian megacity, crisp hard-edged pixel clusters, no dithering, dramatic amber key light with cold cyan fill, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 512x128 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a charismatic leader flanked by guards in a banner-hung warehouse. Composition: very wide panoramic strip, the subject sits in the right half, the left third stays dark and calm so interface text can overlay it, no border.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan fill light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, frame, border, portrait crop, text",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_banner",
-    "render_width": 1024,
-    "render_height": 256,
-    "scale_factor": 4
+    "render_width": 512,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
-    "width": 256,
-    "height": 64,
+    "width": 512,
+    "height": 128,
     "format": "png",
     "transparent_background": false,
     "palette": "chaos_dark",
     "path": "gangart/banner/gang_banner_leader.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -277,24 +277,24 @@
    "subcategory": "banner",
    "description": "Bandeau d'archétype — Psychiques. Rendu : cultists in a circle with floating debris and violet light.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art wide banner illustration, panoramic strip, dystopian megacity, crisp hard-edged pixel clusters, no dithering, dramatic amber key light with cold cyan fill, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 256x64 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: cultists in a circle with floating debris and violet light. Composition: very wide panoramic strip, the subject sits in the right half, the left third stays dark and calm so interface text can overlay it, no border.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan fill light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art wide banner illustration, panoramic strip, dystopian megacity, crisp hard-edged pixel clusters, no dithering, dramatic amber key light with cold cyan fill, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 512x128 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: cultists in a circle with floating debris and violet light. Composition: very wide panoramic strip, the subject sits in the right half, the left third stays dark and calm so interface text can overlay it, no border.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan fill light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, frame, border, portrait crop, text",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_banner",
-    "render_width": 1024,
-    "render_height": 256,
-    "scale_factor": 4
+    "render_width": 512,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
-    "width": 256,
-    "height": 64,
+    "width": 512,
+    "height": 128,
     "format": "png",
     "transparent_background": false,
     "palette": "chaos_dark",
     "path": "gangart/banner/gang_banner_psychic.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -315,24 +315,24 @@
    "subcategory": "banner",
    "description": "Bandeau d'archétype — Foules. Rendu : a large angry crowd with improvised torches filling a plaza.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art wide banner illustration, panoramic strip, dystopian megacity, crisp hard-edged pixel clusters, no dithering, dramatic amber key light with cold cyan fill, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 256x64 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a large angry crowd with improvised torches filling a plaza. Composition: very wide panoramic strip, the subject sits in the right half, the left third stays dark and calm so interface text can overlay it, no border.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan fill light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art wide banner illustration, panoramic strip, dystopian megacity, crisp hard-edged pixel clusters, no dithering, dramatic amber key light with cold cyan fill, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 512x128 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a large angry crowd with improvised torches filling a plaza. Composition: very wide panoramic strip, the subject sits in the right half, the left third stays dark and calm so interface text can overlay it, no border.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan fill light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, frame, border, portrait crop, text",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_banner",
-    "render_width": 1024,
-    "render_height": 256,
-    "scale_factor": 4
+    "render_width": 512,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
-    "width": 256,
-    "height": 64,
+    "width": 512,
+    "height": 128,
     "format": "png",
     "transparent_background": false,
     "palette": "chaos_dark",
     "path": "gangart/banner/gang_banner_mob.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -353,24 +353,24 @@
    "subcategory": "banner",
    "description": "Bandeau — Machines. Rendu : a rusty armored vehicle and a motorbike idling in a floodlit garage.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art wide banner illustration, panoramic strip, dystopian megacity, crisp hard-edged pixel clusters, no dithering, dramatic amber key light with cold cyan fill, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 256x64 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a rusty armored vehicle and a motorbike idling in a floodlit garage. Composition: very wide panoramic strip, the subject sits in the right half, the left third stays dark and calm so interface text can overlay it, no border.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan fill light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art wide banner illustration, panoramic strip, dystopian megacity, crisp hard-edged pixel clusters, no dithering, dramatic amber key light with cold cyan fill, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 512x128 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a rusty armored vehicle and a motorbike idling in a floodlit garage. Composition: very wide panoramic strip, the subject sits in the right half, the left third stays dark and calm so interface text can overlay it, no border.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan fill light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, frame, border, portrait crop, text",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_banner",
-    "render_width": 1024,
-    "render_height": 256,
-    "scale_factor": 4
+    "render_width": 512,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
-    "width": 256,
-    "height": 64,
+    "width": 512,
+    "height": 128,
     "format": "png",
     "transparent_background": false,
     "palette": "chaos_dark",
     "path": "gangart/banner/gang_banner_vehicle.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -391,24 +391,24 @@
    "subcategory": "legend",
    "description": "Carte légendaire — Trigger Jack. Rendu : a lean noir gunslinger in a long coat and wide hat, two chrome revolvers, casino neon behind him, original character design inspired only by the squad name.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art tall character card illustration, full figure, dramatic low angle, dystopian megacity, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 192x256 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a lean noir gunslinger in a long coat and wide hat, two chrome revolvers, casino neon behind him, original character design inspired only by the squad name. Composition: portrait orientation, one heroic figure filling the frame from head to knees, dark simple backdrop with a faint skyline, no border.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan fill light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art tall character card illustration, full figure, dramatic low angle, dystopian megacity, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 128x168 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a lean noir gunslinger in a long coat and wide hat, two chrome revolvers, casino neon behind him, original character design inspired only by the squad name. Composition: portrait orientation, one heroic figure filling the frame from head to knees, dark simple backdrop with a faint skyline, no border.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan fill light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, multiple characters, frame, border, text",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_tall",
-    "render_width": 768,
-    "render_height": 1024,
-    "scale_factor": 4
+    "render_width": 128,
+    "render_height": 168,
+    "scale_factor": 1
    },
    "output": {
-    "width": 192,
-    "height": 256,
+    "width": 128,
+    "height": 168,
     "format": "png",
     "transparent_background": false,
     "palette": "chaos_dark",
     "path": "gangart/legend/legend_trigger_jack.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -429,24 +429,24 @@
    "subcategory": "legend",
    "description": "Carte légendaire — Bloom Guy. Rendu : a grinning demolition expert whose chest harness blooms with petal-shaped charges, orange blast glow, original character design inspired only by the squad name.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art tall character card illustration, full figure, dramatic low angle, dystopian megacity, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 192x256 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a grinning demolition expert whose chest harness blooms with petal-shaped charges, orange blast glow, original character design inspired only by the squad name. Composition: portrait orientation, one heroic figure filling the frame from head to knees, dark simple backdrop with a faint skyline, no border.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan fill light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art tall character card illustration, full figure, dramatic low angle, dystopian megacity, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 128x168 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a grinning demolition expert whose chest harness blooms with petal-shaped charges, orange blast glow, original character design inspired only by the squad name. Composition: portrait orientation, one heroic figure filling the frame from head to knees, dark simple backdrop with a faint skyline, no border.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan fill light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, multiple characters, frame, border, text",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_tall",
-    "render_width": 768,
-    "render_height": 1024,
-    "scale_factor": 4
+    "render_width": 128,
+    "render_height": 168,
+    "scale_factor": 1
    },
    "output": {
-    "width": 192,
-    "height": 256,
+    "width": 128,
+    "height": 168,
     "format": "png",
     "transparent_background": false,
     "palette": "chaos_dark",
     "path": "gangart/legend/legend_bloom_guy.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -467,24 +467,24 @@
    "subcategory": "legend",
    "description": "Carte légendaire — Kane Spinkless. Rendu : a hunched sinister enforcer with an exposed articulated spine implant and dark bandages, original character design inspired only by the squad name.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art tall character card illustration, full figure, dramatic low angle, dystopian megacity, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 192x256 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a hunched sinister enforcer with an exposed articulated spine implant and dark bandages, original character design inspired only by the squad name. Composition: portrait orientation, one heroic figure filling the frame from head to knees, dark simple backdrop with a faint skyline, no border.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan fill light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art tall character card illustration, full figure, dramatic low angle, dystopian megacity, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 128x168 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a hunched sinister enforcer with an exposed articulated spine implant and dark bandages, original character design inspired only by the squad name. Composition: portrait orientation, one heroic figure filling the frame from head to knees, dark simple backdrop with a faint skyline, no border.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan fill light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, multiple characters, frame, border, text",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_tall",
-    "render_width": 768,
-    "render_height": 1024,
-    "scale_factor": 4
+    "render_width": 128,
+    "render_height": 168,
+    "scale_factor": 1
    },
    "output": {
-    "width": 192,
-    "height": 256,
+    "width": 128,
+    "height": 168,
     "format": "png",
     "transparent_background": false,
     "palette": "chaos_dark",
     "path": "gangart/legend/legend_kane_spinkless.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -505,24 +505,24 @@
    "subcategory": "legend",
    "description": "Carte légendaire — Count Vlad. Rendu : a pale aristocratic gang lord in a high collared cape with a red-lined hood, candle light, original character design inspired only by the squad name.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art tall character card illustration, full figure, dramatic low angle, dystopian megacity, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 192x256 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a pale aristocratic gang lord in a high collared cape with a red-lined hood, candle light, original character design inspired only by the squad name. Composition: portrait orientation, one heroic figure filling the frame from head to knees, dark simple backdrop with a faint skyline, no border.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan fill light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art tall character card illustration, full figure, dramatic low angle, dystopian megacity, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 128x168 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a pale aristocratic gang lord in a high collared cape with a red-lined hood, candle light, original character design inspired only by the squad name. Composition: portrait orientation, one heroic figure filling the frame from head to knees, dark simple backdrop with a faint skyline, no border.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan fill light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, multiple characters, frame, border, text",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_tall",
-    "render_width": 768,
-    "render_height": 1024,
-    "scale_factor": 4
+    "render_width": 128,
+    "render_height": 168,
+    "scale_factor": 1
    },
    "output": {
-    "width": 192,
-    "height": 256,
+    "width": 128,
+    "height": 168,
     "format": "png",
     "transparent_background": false,
     "palette": "chaos_dark",
     "path": "gangart/legend/legend_count_vlad.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -543,24 +543,24 @@
    "subcategory": "legend",
    "description": "Carte légendaire — Red Judge. Rendu : a crimson-robed executioner judge holding a heavy gavel-hammer, courtroom shadows behind him, original character design inspired only by the squad name.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art tall character card illustration, full figure, dramatic low angle, dystopian megacity, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 192x256 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a crimson-robed executioner judge holding a heavy gavel-hammer, courtroom shadows behind him, original character design inspired only by the squad name. Composition: portrait orientation, one heroic figure filling the frame from head to knees, dark simple backdrop with a faint skyline, no border.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan fill light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art tall character card illustration, full figure, dramatic low angle, dystopian megacity, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 128x168 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a crimson-robed executioner judge holding a heavy gavel-hammer, courtroom shadows behind him, original character design inspired only by the squad name. Composition: portrait orientation, one heroic figure filling the frame from head to knees, dark simple backdrop with a faint skyline, no border.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan fill light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, multiple characters, frame, border, text",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_tall",
-    "render_width": 768,
-    "render_height": 1024,
-    "scale_factor": 4
+    "render_width": 128,
+    "render_height": 168,
+    "scale_factor": 1
    },
    "output": {
-    "width": 192,
-    "height": 256,
+    "width": 128,
+    "height": 168,
     "format": "png",
     "transparent_background": false,
     "palette": "chaos_dark",
     "path": "gangart/legend/legend_red_judge.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -581,24 +581,24 @@
    "subcategory": "legend",
    "description": "Carte légendaire — Jack Baumer. Rendu : a grim federal agent in a rolled-sleeve shirt and tactical vest with a pistol, urgent expression, original character design inspired only by the squad name.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art tall character card illustration, full figure, dramatic low angle, dystopian megacity, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 192x256 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a grim federal agent in a rolled-sleeve shirt and tactical vest with a pistol, urgent expression, original character design inspired only by the squad name. Composition: portrait orientation, one heroic figure filling the frame from head to knees, dark simple backdrop with a faint skyline, no border.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan fill light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art tall character card illustration, full figure, dramatic low angle, dystopian megacity, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 128x168 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a grim federal agent in a rolled-sleeve shirt and tactical vest with a pistol, urgent expression, original character design inspired only by the squad name. Composition: portrait orientation, one heroic figure filling the frame from head to knees, dark simple backdrop with a faint skyline, no border.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan fill light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, multiple characters, frame, border, text",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_tall",
-    "render_width": 768,
-    "render_height": 1024,
-    "scale_factor": 4
+    "render_width": 128,
+    "render_height": 168,
+    "scale_factor": 1
    },
    "output": {
-    "width": 192,
-    "height": 256,
+    "width": 128,
+    "height": 168,
     "format": "png",
     "transparent_background": false,
     "palette": "chaos_dark",
     "path": "gangart/legend/legend_jack_baumer.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -619,24 +619,24 @@
    "subcategory": "legend",
    "description": "Carte légendaire — Walker Karate. Rendu : a stern martial artist in a leather vest and cowboy boots in a low kick stance, dusty alley, original character design inspired only by the squad name.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art tall character card illustration, full figure, dramatic low angle, dystopian megacity, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 192x256 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a stern martial artist in a leather vest and cowboy boots in a low kick stance, dusty alley, original character design inspired only by the squad name. Composition: portrait orientation, one heroic figure filling the frame from head to knees, dark simple backdrop with a faint skyline, no border.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan fill light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art tall character card illustration, full figure, dramatic low angle, dystopian megacity, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 128x168 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a stern martial artist in a leather vest and cowboy boots in a low kick stance, dusty alley, original character design inspired only by the squad name. Composition: portrait orientation, one heroic figure filling the frame from head to knees, dark simple backdrop with a faint skyline, no border.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan fill light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, multiple characters, frame, border, text",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_tall",
-    "render_width": 768,
-    "render_height": 1024,
-    "scale_factor": 4
+    "render_width": 128,
+    "render_height": 168,
+    "scale_factor": 1
    },
    "output": {
-    "width": 192,
-    "height": 256,
+    "width": 128,
+    "height": 168,
     "format": "png",
     "transparent_background": false,
     "palette": "chaos_dark",
     "path": "gangart/legend/legend_walker_karate.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -662,9 +662,9 @@
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_portrait",
-    "render_width": 1024,
-    "render_height": 1024,
-    "scale_factor": 8
+    "render_width": 128,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
     "width": 128,
@@ -674,7 +674,7 @@
     "palette": "chaos_dark",
     "path": "gangart/unknown/gang_unknown_a.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -700,9 +700,9 @@
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_portrait",
-    "render_width": 1024,
-    "render_height": 1024,
-    "scale_factor": 8
+    "render_width": 128,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
     "width": 128,
@@ -712,7 +712,7 @@
     "palette": "chaos_dark",
     "path": "gangart/unknown/gang_unknown_b.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -738,9 +738,9 @@
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_portrait",
-    "render_width": 1024,
-    "render_height": 1024,
-    "scale_factor": 8
+    "render_width": 128,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
     "width": 128,
@@ -750,7 +750,7 @@
     "palette": "chaos_dark",
     "path": "gangart/unknown/gang_unknown_c.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -771,24 +771,24 @@
    "subcategory": "overlord_mood",
    "description": "You — satisfait. Rendu : a confident overlord in an amber-trimmed long coat, a faint satisfied smirk, relaxed shoulders.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 96x96 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a confident overlord in an amber-trimmed long coat, a faint satisfied smirk, relaxed shoulders. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp amber gold, dark brass; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 128x128 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a confident overlord in an amber-trimmed long coat, a faint satisfied smirk, relaxed shoulders. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp amber gold, dark brass; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, full body, multiple characters, scenery",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_portrait",
-    "render_width": 768,
-    "render_height": 768,
-    "scale_factor": 8
+    "render_width": 128,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
-    "width": 96,
-    "height": 96,
+    "width": 128,
+    "height": 128,
     "format": "png",
     "transparent_background": false,
     "palette": "faction_gold",
     "path": "gangart/overlord_mood/overlord_gold_pleased.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -809,24 +809,24 @@
    "subcategory": "overlord_mood",
    "description": "You — hostile. Rendu : a confident overlord in an amber-trimmed long coat, a cold hard glare, jaw clenched.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 96x96 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a confident overlord in an amber-trimmed long coat, a cold hard glare, jaw clenched. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp amber gold, dark brass; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 128x128 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a confident overlord in an amber-trimmed long coat, a cold hard glare, jaw clenched. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp amber gold, dark brass; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, full body, multiple characters, scenery",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_portrait",
-    "render_width": 768,
-    "render_height": 768,
-    "scale_factor": 8
+    "render_width": 128,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
-    "width": 96,
-    "height": 96,
+    "width": 128,
+    "height": 128,
     "format": "png",
     "transparent_background": false,
     "palette": "faction_gold",
     "path": "gangart/overlord_mood/overlord_gold_hostile.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -847,24 +847,24 @@
    "subcategory": "overlord_mood",
    "description": "You — calculateur. Rendu : a confident overlord in an amber-trimmed long coat, one raised eyebrow and a thin knowing smile.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 96x96 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a confident overlord in an amber-trimmed long coat, one raised eyebrow and a thin knowing smile. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp amber gold, dark brass; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 128x128 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a confident overlord in an amber-trimmed long coat, one raised eyebrow and a thin knowing smile. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp amber gold, dark brass; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, full body, multiple characters, scenery",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_portrait",
-    "render_width": 768,
-    "render_height": 768,
-    "scale_factor": 8
+    "render_width": 128,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
-    "width": 96,
-    "height": 96,
+    "width": 128,
+    "height": 128,
     "format": "png",
     "transparent_background": false,
     "palette": "faction_gold",
     "path": "gangart/overlord_mood/overlord_gold_scheming.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -890,9 +890,9 @@
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_icon",
-    "render_width": 1024,
-    "render_height": 1024,
-    "scale_factor": 8
+    "render_width": 128,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
     "width": 128,
@@ -902,7 +902,7 @@
     "palette": "faction_gold",
     "path": "gangart/crest/crest_gold.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -928,9 +928,9 @@
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_tall",
-    "render_width": 512,
-    "render_height": 768,
-    "scale_factor": 4
+    "render_width": 128,
+    "render_height": 192,
+    "scale_factor": 1
    },
    "output": {
     "width": 128,
@@ -940,7 +940,7 @@
     "palette": "faction_gold",
     "path": "gangart/standee/standee_gold.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -961,24 +961,24 @@
    "subcategory": "overlord_mood",
    "description": "Mother Cinder — satisfait. Rendu : a stern matriarch in a steel-blue hooded coat with ash-grey hair, a faint satisfied smirk, relaxed shoulders.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 96x96 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a stern matriarch in a steel-blue hooded coat with ash-grey hair, a faint satisfied smirk, relaxed shoulders. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp steel blue, deep navy; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 128x128 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a stern matriarch in a steel-blue hooded coat with ash-grey hair, a faint satisfied smirk, relaxed shoulders. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp steel blue, deep navy; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, full body, multiple characters, scenery",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_portrait",
-    "render_width": 768,
-    "render_height": 768,
-    "scale_factor": 8
+    "render_width": 128,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
-    "width": 96,
-    "height": 96,
+    "width": 128,
+    "height": 128,
     "format": "png",
     "transparent_background": false,
     "palette": "faction_blue",
     "path": "gangart/overlord_mood/overlord_blue_pleased.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -999,24 +999,24 @@
    "subcategory": "overlord_mood",
    "description": "Mother Cinder — hostile. Rendu : a stern matriarch in a steel-blue hooded coat with ash-grey hair, a cold hard glare, jaw clenched.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 96x96 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a stern matriarch in a steel-blue hooded coat with ash-grey hair, a cold hard glare, jaw clenched. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp steel blue, deep navy; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 128x128 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a stern matriarch in a steel-blue hooded coat with ash-grey hair, a cold hard glare, jaw clenched. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp steel blue, deep navy; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, full body, multiple characters, scenery",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_portrait",
-    "render_width": 768,
-    "render_height": 768,
-    "scale_factor": 8
+    "render_width": 128,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
-    "width": 96,
-    "height": 96,
+    "width": 128,
+    "height": 128,
     "format": "png",
     "transparent_background": false,
     "palette": "faction_blue",
     "path": "gangart/overlord_mood/overlord_blue_hostile.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -1037,24 +1037,24 @@
    "subcategory": "overlord_mood",
    "description": "Mother Cinder — calculateur. Rendu : a stern matriarch in a steel-blue hooded coat with ash-grey hair, one raised eyebrow and a thin knowing smile.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 96x96 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a stern matriarch in a steel-blue hooded coat with ash-grey hair, one raised eyebrow and a thin knowing smile. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp steel blue, deep navy; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 128x128 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a stern matriarch in a steel-blue hooded coat with ash-grey hair, one raised eyebrow and a thin knowing smile. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp steel blue, deep navy; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, full body, multiple characters, scenery",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_portrait",
-    "render_width": 768,
-    "render_height": 768,
-    "scale_factor": 8
+    "render_width": 128,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
-    "width": 96,
-    "height": 96,
+    "width": 128,
+    "height": 128,
     "format": "png",
     "transparent_background": false,
     "palette": "faction_blue",
     "path": "gangart/overlord_mood/overlord_blue_scheming.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -1080,9 +1080,9 @@
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_icon",
-    "render_width": 1024,
-    "render_height": 1024,
-    "scale_factor": 8
+    "render_width": 128,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
     "width": 128,
@@ -1092,7 +1092,7 @@
     "palette": "faction_blue",
     "path": "gangart/crest/crest_blue.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -1118,9 +1118,9 @@
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_tall",
-    "render_width": 512,
-    "render_height": 768,
-    "scale_factor": 4
+    "render_width": 128,
+    "render_height": 192,
+    "scale_factor": 1
    },
    "output": {
     "width": 128,
@@ -1130,7 +1130,7 @@
     "palette": "faction_blue",
     "path": "gangart/standee/standee_blue.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -1151,24 +1151,24 @@
    "subcategory": "overlord_mood",
    "description": "Pastor Sodium — satisfait. Rendu : a fiery preacher in a dark crimson jacket with a cross-shaped pendant, a faint satisfied smirk, relaxed shoulders.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 96x96 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a fiery preacher in a dark crimson jacket with a cross-shaped pendant, a faint satisfied smirk, relaxed shoulders. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp brick red, dark crimson; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 128x128 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a fiery preacher in a dark crimson jacket with a cross-shaped pendant, a faint satisfied smirk, relaxed shoulders. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp brick red, dark crimson; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, full body, multiple characters, scenery",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_portrait",
-    "render_width": 768,
-    "render_height": 768,
-    "scale_factor": 8
+    "render_width": 128,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
-    "width": 96,
-    "height": 96,
+    "width": 128,
+    "height": 128,
     "format": "png",
     "transparent_background": false,
     "palette": "faction_red",
     "path": "gangart/overlord_mood/overlord_red_pleased.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -1189,24 +1189,24 @@
    "subcategory": "overlord_mood",
    "description": "Pastor Sodium — hostile. Rendu : a fiery preacher in a dark crimson jacket with a cross-shaped pendant, a cold hard glare, jaw clenched.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 96x96 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a fiery preacher in a dark crimson jacket with a cross-shaped pendant, a cold hard glare, jaw clenched. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp brick red, dark crimson; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 128x128 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a fiery preacher in a dark crimson jacket with a cross-shaped pendant, a cold hard glare, jaw clenched. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp brick red, dark crimson; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, full body, multiple characters, scenery",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_portrait",
-    "render_width": 768,
-    "render_height": 768,
-    "scale_factor": 8
+    "render_width": 128,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
-    "width": 96,
-    "height": 96,
+    "width": 128,
+    "height": 128,
     "format": "png",
     "transparent_background": false,
     "palette": "faction_red",
     "path": "gangart/overlord_mood/overlord_red_hostile.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -1227,24 +1227,24 @@
    "subcategory": "overlord_mood",
    "description": "Pastor Sodium — calculateur. Rendu : a fiery preacher in a dark crimson jacket with a cross-shaped pendant, one raised eyebrow and a thin knowing smile.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 96x96 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a fiery preacher in a dark crimson jacket with a cross-shaped pendant, one raised eyebrow and a thin knowing smile. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp brick red, dark crimson; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 128x128 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a fiery preacher in a dark crimson jacket with a cross-shaped pendant, one raised eyebrow and a thin knowing smile. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp brick red, dark crimson; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, full body, multiple characters, scenery",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_portrait",
-    "render_width": 768,
-    "render_height": 768,
-    "scale_factor": 8
+    "render_width": 128,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
-    "width": 96,
-    "height": 96,
+    "width": 128,
+    "height": 128,
     "format": "png",
     "transparent_background": false,
     "palette": "faction_red",
     "path": "gangart/overlord_mood/overlord_red_scheming.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -1270,9 +1270,9 @@
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_icon",
-    "render_width": 1024,
-    "render_height": 1024,
-    "scale_factor": 8
+    "render_width": 128,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
     "width": 128,
@@ -1282,7 +1282,7 @@
     "palette": "faction_red",
     "path": "gangart/crest/crest_red.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -1308,9 +1308,9 @@
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_tall",
-    "render_width": 512,
-    "render_height": 768,
-    "scale_factor": 4
+    "render_width": 128,
+    "render_height": 192,
+    "scale_factor": 1
    },
    "output": {
     "width": 128,
@@ -1320,7 +1320,7 @@
     "palette": "faction_red",
     "path": "gangart/standee/standee_red.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -1341,24 +1341,24 @@
    "subcategory": "overlord_mood",
    "description": "Doc Rust — satisfait. Rendu : a lean back-alley surgeon in a green-stained apron and round goggles, a faint satisfied smirk, relaxed shoulders.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 96x96 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a lean back-alley surgeon in a green-stained apron and round goggles, a faint satisfied smirk, relaxed shoulders. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp pale green, moss green; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 128x128 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a lean back-alley surgeon in a green-stained apron and round goggles, a faint satisfied smirk, relaxed shoulders. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp pale green, moss green; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, full body, multiple characters, scenery",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_portrait",
-    "render_width": 768,
-    "render_height": 768,
-    "scale_factor": 8
+    "render_width": 128,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
-    "width": 96,
-    "height": 96,
+    "width": 128,
+    "height": 128,
     "format": "png",
     "transparent_background": false,
     "palette": "faction_green",
     "path": "gangart/overlord_mood/overlord_green_pleased.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -1379,24 +1379,24 @@
    "subcategory": "overlord_mood",
    "description": "Doc Rust — hostile. Rendu : a lean back-alley surgeon in a green-stained apron and round goggles, a cold hard glare, jaw clenched.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 96x96 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a lean back-alley surgeon in a green-stained apron and round goggles, a cold hard glare, jaw clenched. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp pale green, moss green; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 128x128 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a lean back-alley surgeon in a green-stained apron and round goggles, a cold hard glare, jaw clenched. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp pale green, moss green; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, full body, multiple characters, scenery",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_portrait",
-    "render_width": 768,
-    "render_height": 768,
-    "scale_factor": 8
+    "render_width": 128,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
-    "width": 96,
-    "height": 96,
+    "width": 128,
+    "height": 128,
     "format": "png",
     "transparent_background": false,
     "palette": "faction_green",
     "path": "gangart/overlord_mood/overlord_green_hostile.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -1417,24 +1417,24 @@
    "subcategory": "overlord_mood",
    "description": "Doc Rust — calculateur. Rendu : a lean back-alley surgeon in a green-stained apron and round goggles, one raised eyebrow and a thin knowing smile.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 96x96 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a lean back-alley surgeon in a green-stained apron and round goggles, one raised eyebrow and a thin knowing smile. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp pale green, moss green; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 128x128 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a lean back-alley surgeon in a green-stained apron and round goggles, one raised eyebrow and a thin knowing smile. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp pale green, moss green; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, full body, multiple characters, scenery",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_portrait",
-    "render_width": 768,
-    "render_height": 768,
-    "scale_factor": 8
+    "render_width": 128,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
-    "width": 96,
-    "height": 96,
+    "width": 128,
+    "height": 128,
     "format": "png",
     "transparent_background": false,
     "palette": "faction_green",
     "path": "gangart/overlord_mood/overlord_green_scheming.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -1460,9 +1460,9 @@
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_icon",
-    "render_width": 1024,
-    "render_height": 1024,
-    "scale_factor": 8
+    "render_width": 128,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
     "width": 128,
@@ -1472,7 +1472,7 @@
     "palette": "faction_green",
     "path": "gangart/crest/crest_green.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -1498,9 +1498,9 @@
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_tall",
-    "render_width": 512,
-    "render_height": 768,
-    "scale_factor": 4
+    "render_width": 128,
+    "render_height": 192,
+    "scale_factor": 1
    },
    "output": {
     "width": 128,
@@ -1510,7 +1510,7 @@
     "palette": "faction_green",
     "path": "gangart/standee/standee_green.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -1531,24 +1531,24 @@
    "subcategory": "overlord_mood",
    "description": "Saint Vat — satisfait. Rendu : a eerie saintlike figure in violet robes with a faint halo of vapor, a faint satisfied smirk, relaxed shoulders.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 96x96 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a eerie saintlike figure in violet robes with a faint halo of vapor, a faint satisfied smirk, relaxed shoulders. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp ash violet, dark plum; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 128x128 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a eerie saintlike figure in violet robes with a faint halo of vapor, a faint satisfied smirk, relaxed shoulders. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp ash violet, dark plum; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, full body, multiple characters, scenery",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_portrait",
-    "render_width": 768,
-    "render_height": 768,
-    "scale_factor": 8
+    "render_width": 128,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
-    "width": 96,
-    "height": 96,
+    "width": 128,
+    "height": 128,
     "format": "png",
     "transparent_background": false,
     "palette": "faction_violet",
     "path": "gangart/overlord_mood/overlord_violet_pleased.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -1569,24 +1569,24 @@
    "subcategory": "overlord_mood",
    "description": "Saint Vat — hostile. Rendu : a eerie saintlike figure in violet robes with a faint halo of vapor, a cold hard glare, jaw clenched.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 96x96 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a eerie saintlike figure in violet robes with a faint halo of vapor, a cold hard glare, jaw clenched. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp ash violet, dark plum; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 128x128 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a eerie saintlike figure in violet robes with a faint halo of vapor, a cold hard glare, jaw clenched. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp ash violet, dark plum; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, full body, multiple characters, scenery",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_portrait",
-    "render_width": 768,
-    "render_height": 768,
-    "scale_factor": 8
+    "render_width": 128,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
-    "width": 96,
-    "height": 96,
+    "width": 128,
+    "height": 128,
     "format": "png",
     "transparent_background": false,
     "palette": "faction_violet",
     "path": "gangart/overlord_mood/overlord_violet_hostile.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -1607,24 +1607,24 @@
    "subcategory": "overlord_mood",
    "description": "Saint Vat — calculateur. Rendu : a eerie saintlike figure in violet robes with a faint halo of vapor, one raised eyebrow and a thin knowing smile.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 96x96 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a eerie saintlike figure in violet robes with a faint halo of vapor, one raised eyebrow and a thin knowing smile. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp ash violet, dark plum; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 128x128 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a eerie saintlike figure in violet robes with a faint halo of vapor, one raised eyebrow and a thin knowing smile. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp ash violet, dark plum; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, full body, multiple characters, scenery",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_portrait",
-    "render_width": 768,
-    "render_height": 768,
-    "scale_factor": 8
+    "render_width": 128,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
-    "width": 96,
-    "height": 96,
+    "width": 128,
+    "height": 128,
     "format": "png",
     "transparent_background": false,
     "palette": "faction_violet",
     "path": "gangart/overlord_mood/overlord_violet_scheming.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -1650,9 +1650,9 @@
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_icon",
-    "render_width": 1024,
-    "render_height": 1024,
-    "scale_factor": 8
+    "render_width": 128,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
     "width": 128,
@@ -1662,7 +1662,7 @@
     "palette": "faction_violet",
     "path": "gangart/crest/crest_violet.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -1688,9 +1688,9 @@
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_tall",
-    "render_width": 512,
-    "render_height": 768,
-    "scale_factor": 4
+    "render_width": 128,
+    "render_height": 192,
+    "scale_factor": 1
    },
    "output": {
     "width": 128,
@@ -1700,7 +1700,7 @@
     "palette": "faction_violet",
     "path": "gangart/standee/standee_violet.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -1721,24 +1721,24 @@
    "subcategory": "overlord_mood",
    "description": "Vantablack — satisfait. Rendu : a shadowy operator in a matte black hood with a faint orange rim light, a faint satisfied smirk, relaxed shoulders.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 96x96 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a shadowy operator in a matte black hood with a faint orange rim light, a faint satisfied smirk, relaxed shoulders. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp burnt orange, rust; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 128x128 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a shadowy operator in a matte black hood with a faint orange rim light, a faint satisfied smirk, relaxed shoulders. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp burnt orange, rust; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, full body, multiple characters, scenery",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_portrait",
-    "render_width": 768,
-    "render_height": 768,
-    "scale_factor": 8
+    "render_width": 128,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
-    "width": 96,
-    "height": 96,
+    "width": 128,
+    "height": 128,
     "format": "png",
     "transparent_background": false,
     "palette": "faction_orange",
     "path": "gangart/overlord_mood/overlord_orange_pleased.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -1759,24 +1759,24 @@
    "subcategory": "overlord_mood",
    "description": "Vantablack — hostile. Rendu : a shadowy operator in a matte black hood with a faint orange rim light, a cold hard glare, jaw clenched.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 96x96 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a shadowy operator in a matte black hood with a faint orange rim light, a cold hard glare, jaw clenched. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp burnt orange, rust; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 128x128 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a shadowy operator in a matte black hood with a faint orange rim light, a cold hard glare, jaw clenched. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp burnt orange, rust; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, full body, multiple characters, scenery",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_portrait",
-    "render_width": 768,
-    "render_height": 768,
-    "scale_factor": 8
+    "render_width": 128,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
-    "width": 96,
-    "height": 96,
+    "width": 128,
+    "height": 128,
     "format": "png",
     "transparent_background": false,
     "palette": "faction_orange",
     "path": "gangart/overlord_mood/overlord_orange_hostile.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -1797,24 +1797,24 @@
    "subcategory": "overlord_mood",
    "description": "Vantablack — calculateur. Rendu : a shadowy operator in a matte black hood with a faint orange rim light, one raised eyebrow and a thin knowing smile.",
    "generation": {
-    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 96x96 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a shadowy operator in a matte black hood with a faint orange rim light, one raised eyebrow and a thin knowing smile. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp burnt orange, rust; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
+    "prompt": "Dark retro cyberpunk pixel art character portrait, head and shoulders, three-quarter view, dystopian megacity gangster, crisp hard-edged pixel clusters, no dithering, True pixel art on a strict square grid: every visible pixel is one clean hard-edged square block of identical size, aligned to a 128x128 pixel grid, no sub-pixel detail, no half-pixels, no smoothing between blocks. Subject: a shadowy operator in a matte black hood with a faint orange rim light, one raised eyebrow and a thin knowing smile. Composition: one character, head and shoulders, centered, plain dark backdrop, strong rim light, expressive but no readable text. The single accent color of this subject is the faction ramp burnt orange, rust; every other color stays neutral charcoal or grey.  All surfaces are blank and unmarked: no writing, no lettering, no digits, no readable symbols, no captions, no labels, no readable screens. Same art direction as every other asset of the game: dark retro cyberpunk pixel art, dystopian industrial low-tech atmosphere, 1 pixel near-black outline on foreground shapes, hand-placed pixel shading without dithering, mostly desaturated charcoal and warm grey base with sparse saturated accents, hard pixel edges, no anti-aliasing, chunky pixel clusters of one consistent size, 1990s strategy game aesthetic modernized. Colors stay within near-black, charcoal, warm grey, cream, amber gold, brick red, steel blue, pale green and ash violet, with up to 32 distinct colors in total. Amber key light from the upper left with cold cyan rim light. No text, no letters, no watermark, no signature.",
     "negative_prompt": "caption, subtitle, writing, handwriting, typography, signage, label, digits, speech bubble, photorealistic, photograph, 3d render, smooth gradients, blurry, anti-aliased soft edges, vector art, cartoon, chibi, kawaii, anime, text, letters, numbers, logo, watermark, signature, multiple subjects, bright pastel colors, high-key lighting, noise artifacts, light beam, volumetric light, vignette, color swatches, rainbow stripes, row of colored squares, palette chart, color chart, grid of cells, rounded square tile, button background, frame, border, plate, badge background, scattered pixels, floating specks, debris, full body, multiple characters, scenery",
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_portrait",
-    "render_width": 768,
-    "render_height": 768,
-    "scale_factor": 8
+    "render_width": 128,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
-    "width": 96,
-    "height": 96,
+    "width": 128,
+    "height": 128,
     "format": "png",
     "transparent_background": false,
     "palette": "faction_orange",
     "path": "gangart/overlord_mood/overlord_orange_scheming.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -1840,9 +1840,9 @@
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_icon",
-    "render_width": 1024,
-    "render_height": 1024,
-    "scale_factor": 8
+    "render_width": 128,
+    "render_height": 128,
+    "scale_factor": 1
    },
    "output": {
     "width": 128,
@@ -1852,7 +1852,7 @@
     "palette": "faction_orange",
     "path": "gangart/crest/crest_orange.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,
@@ -1878,9 +1878,9 @@
     "seed": null,
     "model": "z-image-turbo",
     "style_id": "v3_tall",
-    "render_width": 512,
-    "render_height": 768,
-    "scale_factor": 4
+    "render_width": 128,
+    "render_height": 192,
+    "scale_factor": 1
    },
    "output": {
     "width": 128,
@@ -1890,7 +1890,7 @@
     "palette": "faction_orange",
     "path": "gangart/standee/standee_orange.png",
     "postprocess": {
-     "downscale": "mode",
+     "downscale": "none",
      "quantize_colors": 32,
      "dither": "none",
      "despeckle": true,

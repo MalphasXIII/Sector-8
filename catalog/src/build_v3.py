@@ -3,8 +3,8 @@ Sortie : catalog/data/assets_v3_{redo_icons,splash,new_icons,gang_art}.json + ba
 
 Changements de pipeline par rapport à v1/v2 :
   - 32 couleurs (au lieu de 16) ; réduction « mode » (couleur dominante par bloc) ; despeckle.
-  - rendu = multiple ENTIER de la taille finale (8x pour 32-128 px, 4x pour 192-320 px) : chaque pixel final
-    correspond à un bloc carré exact du rendu, la réduction ne coupe plus de pixels en deux.
+  - rendu NATIF à la taille finale (128x128 pour les icônes, 128 de hauteur pour les splash) : plus de réduction.
+    S8_NATIVE=0 rétablit l'ancien rendu en multiple entier (8x / 4x) + réduction `mode`.
   - plus aucun code hexadécimal de palette dans les prompts (ils étaient dessinés comme des pastilles de couleur) ;
     les couleurs sont nommées. Seule la couleur clé magenta du détourage reste en hexadécimal.
   - les icônes de glyphe sont « sans tuile » : pas de plaque, pas de cadre, pas de bandeau de couleur
@@ -56,11 +56,22 @@ ST = {
           " Amber key light from the upper left with cold cyan fill light."),
 }
 
+# Taille finale unifiée : icônes et portraits 128x128, splash 128 de hauteur (largeur au même rapport, multiple de 8),
+# images hautes 128 de large. Rendu NATIF (scale 1) : le modèle dessine directement à la taille finale, sans réduction.
+# S8_NATIVE=0 rétablit l'ancien rendu en multiple entier (8x / 4x) suivi d'une réduction `mode`.
+NATIVE = os.environ.get("S8_NATIVE", "1") != "0"
+def unify(w, h, scale):
+    if not NATIVE: return w, h, scale
+    if w == h: return 128, 128, 1
+    if w > h: return min(512, max(8, round(w * 128 / h / 8) * 8)), 128, 1
+    return 128, max(8, round(h * 128 / w / 8) * 8), 1
+
 def render(w, h, scale):
     return w * scale, h * scale
 
 def build(id_, name, cat, sub, w, h, scale, style, visual, desc, prio, placement, palette="chaos_dark", extra=None, ref="", status="pending", reason=None):
     pre, comp, neg, transp, lit = ST[style]
+    if not id_.startswith("deco_"): w, h, scale = unify(w, h, scale)   # ornements filiformes : taille d'origine
     rw, rh = render(w, h, scale)
     fp = ("The single accent color of this subject is the faction ramp %s; every other color stays neutral charcoal or grey. " % FPAL[palette[8:]]) if palette.startswith("faction_") else ""
     head = ("Isolated on a perfectly flat solid magenta (%s) background that fills the whole frame to the edges, nothing else in the frame, no gradient, no scenery. " % KEY) if transp else ""
@@ -71,7 +82,7 @@ def build(id_, name, cat, sub, w, h, scale, style, visual, desc, prio, placement
                         "render_width": rw, "render_height": rh, "scale_factor": scale},
          "output": {"width": w, "height": h, "format": "png", "transparent_background": transp, "palette": palette,
                     "path": "%s/%s/%s.png" % (cat, sub, id_),
-                    "postprocess": {"downscale": "mode", "quantize_colors": 32, "dither": "none", "despeckle": True,
+                    "postprocess": {"downscale": "mode" if scale > 1 else "none", "quantize_colors": 32, "dither": "none", "despeckle": True,
                                     "background_removal": ("chroma_key:" + KEY) if transp else "none"}},
          "metadata": {"game_reference": ref, "priority": prio, "status": status, "placement": placement}}
     if reason: d["metadata"]["redo_reason"] = reason
@@ -454,7 +465,7 @@ for fid, who, base in OV:
 def write(name, items):
     with open(os.path.join(D, name), "w", encoding="utf-8") as f:
         json.dump({"catalog_version": "3.0.0", "game": "Sector 8", "count": len(items),
-                   "pipeline_note": "v3 : rendu = multiple entier de la taille finale (scale_factor) ; réduction `mode` (couleur dominante par bloc), 32 couleurs, despeckle. "
+                   "pipeline_note": "v3 : rendu natif à la taille finale (128x128 pour les icônes, 128 de hauteur pour les splash), sans réduction ; 32 couleurs, despeckle. "
                                     "Commande : python3 tools/process_assets.py --resample mode --colors 32 --despeckle",
                    "assets": items}, f, ensure_ascii=False, indent=1)
 

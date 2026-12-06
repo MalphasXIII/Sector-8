@@ -14,15 +14,15 @@ Chaque asset porte `metadata.placement` : l'endroit de l'interface où il sera p
 
 ## Pipeline
 
-- **Rendu = multiple entier de la taille finale** (`generation.scale_factor`) : 8× pour 32 à 128 px, 4× au-delà (bandeaux 256×64 rendus en 1024×256, scènes 320×180 en 1280×720, cartes 192×256 en 768×1024).
-- **Réduction `mode`** (couleur dominante par bloc, au lieu de la moyenne de zone) : pas de teinte boueuse aux contours.
+- **Rendu natif à la taille finale** (`scale_factor` = 1, aucune réduction) : icônes, portraits et blasons en 128×128 ; splash à 128 de hauteur (bandeaux 512×128, scènes 224×128, états vides 168×128, largeur plafonnée à 512) ; silhouettes et cartes hautes à 128 de large. Les ornements filiformes (`deco_*`) gardent leur taille d'origine.
+- Repli : `S8_NATIVE=0 python3 catalog/src/build_v3.py` régénère l'ancien lot (rendu 8×/4× puis réduction `mode`).
 - **32 couleurs** (au lieu de 16), `despeckle` pour retirer les pixels isolés.
 - **Prompts sans codes hexadécimaux de palette** : ils étaient dessinés comme des bandeaux de pastilles. Seule la couleur clé magenta du détourage reste en hexadécimal.
 - **Icônes de glyphe sans tuile** : pas de plaque ni de cadre ; le cadre est du ressort de l'interface.
 
 ```
-python3 tools/process_assets.py --resample mode --colors 32 --despeckle          # tout retraiter
-python3 tools/process_assets.py --only action_ --resample mode --colors 32 --despeckle --sheet
+python3 tools/process_assets.py --resample box --colors 32 --despeckle          # tout retraiter
+python3 tools/process_assets.py --only action_ --resample box --colors 32 --despeckle --sheet
 ```
 
 Les catalogues v3 sont lus par `process_assets.py` (glob `assets_*.json`) avec leurs propres réglages (`downscale: mode`, 32 couleurs, `despeckle`).
