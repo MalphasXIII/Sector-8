@@ -105,7 +105,7 @@ Le jeu est écrit à la main en JavaScript, sans dépendance ni framework. `bash
 
 ## Retraitement des assets
 
-`python3 tools/process_assets.py` (dépendances : `pip install pillow numpy scipy`) lit `assets/originals/` (1024 px),
+`python3 tools/process_assets.py` (dépendances : `python3 install.py`, qui crée `.venv` et installe `requirements.txt` ainsi que Chromium pour les tests) lit `assets/originals/` (1024 px),
 retire le fond (moyenne des 4 coins + flood-fill), réduit aux tailles du catalogue et quantifie à 16 couleurs.
 Sortie dans `assets/final/`. Options : `--only <texte>`, `--category icon|portrait|building`, `--sheet` (planches d'aperçu), `--help`.
 

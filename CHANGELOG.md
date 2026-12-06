@@ -1,6 +1,7 @@
 # Changelog
 
 ## Décembre 2026
+- Page d'accueil refaite : titre doré, accroche et trois arguments (tout le monde joue en même temps, pas de blessés héroïques, des IA qui jouent sale), Overlords en cartes à gauche, réglages et gros bouton « Lancer la partie » à droite, tout sur un écran. Ajout de `install.py` et `requirements.txt` (venv, paquets, Chromium Playwright).
 - Écran de fin refondu : phrase d'accroche selon la partie, 18 statistiques de campagne, sort de chaque rival (✝, tour de chute, pic de secteurs), palmarès des squads, fresque chronologique (courbes de secteurs, éliminations, guerres, pactes, légendaires, machines, premier sang, QG pris, jalons) et chronique repliable. Nouvelle chronique `G.chron` (facultative : les anciennes sauvegardes déduisent les éliminations de l'historique).
 
 - Fiche de gang : les adversaires adjacents repérés mais hors de portée du tir aveugle sont listés avec la raison (aucun allié sur place, allié en mission).
