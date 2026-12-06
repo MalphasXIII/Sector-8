@@ -202,6 +202,18 @@ def quantize_opaque(rgb, alpha, colors):
     return np.array(q)
 
 
+def prune_specks(alpha, min_px=10, reach=3):
+    """Rendus natifs : supprime les îlots opaques minuscules isolés (poussières), garde les petits détails collés au sujet."""
+    op = alpha > 0
+    lab, n = ndi.label(op, structure=np.ones((3, 3)))
+    if n < 2: return alpha
+    sizes = ndi.sum(op, lab, range(1, n + 1)); big = np.isin(lab, [i + 1 for i, v in enumerate(sizes) if v >= min_px])
+    near = ndi.binary_dilation(big, structure=np.ones((3, 3)), iterations=reach)
+    drop = [i + 1 for i, v in enumerate(sizes) if v < min_px and not near[lab == i + 1].any()]
+    out = alpha.copy(); out[np.isin(lab, drop)] = 0
+    return out
+
+
 def process(src, dst, it, a):
     im = Image.open(src).convert("RGB")
     rgb = np.array(im)
@@ -233,6 +245,7 @@ def process(src, dst, it, a):
         alpha_small = np.array(Image.fromarray((~bgm * 255).astype(np.uint8), "L").resize(size, Image.Resampling.BOX))
         alpha = np.where(alpha_small >= 128, 255, 0).astype(np.uint8)
         if a.despeckle or it.get("despeckle"): alpha = despeckle(alpha)
+        if min(size) <= 256: alpha = prune_specks(alpha)
         small_rgb = quantize_opaque(small_rgb, alpha, it["colors"] if not a.colors else a.colors)
         out = np.dstack([small_rgb, alpha])
         out[alpha == 0] = 0

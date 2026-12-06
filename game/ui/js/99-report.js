@@ -52,7 +52,7 @@ function combatCard(c){
     ${side(c.tgtName, ct, c.tgtOwner, c.killed)}
   </div>`;
 }
-const EV_IC = {kill:"icon_ev_kill", elim:"icon_ev_elim", bribe:"icon_ev_bribe", police:"icon_ev_raid", lost:"icon_ev_kill", crack:"icon_ev_crit"};
+const EV_IC = {kill:"icon_ev_kill", elim:"icon_ev_elim", bribe:"icon_ev_bribe", police:"icon_ev_raid", lost:"icon_ev_kill", crack:"icon_ev_crit", hire:"log_hire", equip:"log_equip", research:"log_research", capture:"log_capture", level:"log_levelup", chaos:"log_income", broke:"log_upkeep", site:"log_buy"};
 function evScene(r){
   if (typeof IMG === "undefined") return "";
   const T = r.evs.map(e => e.kind+" "+e.text).join("\n"), pick = [
@@ -113,9 +113,9 @@ function reportCombats(r){
 function reportHTML(r){
   const cs = reportCombats(r);
   const lv = r.evs.filter(e => e.kind==="level");
-  return `<div class="modal"><div><h2>Rapport — tour ${r.turn}</h2>${reportBilan(r)}${reportAdvice()}
+  return withBanner(`<div class="modal"><div><h2>Rapport — tour ${r.turn}</h2>${reportBilan(r)}${reportAdvice()}
   ${evScene(r)}<h3>Événements</h3>${r.evs.map(e=>`<div class="ev k-${e.kind}">${EV_IC[e.kind]?ic(EV_IC[e.kind],20)+" ":""}${esc(e.text)}</div>`).join("")||'<div class="dim">Calme plat.</div>'}${cs}
-  <p><button class="hot" onclick="closeReport()">OK</button></p></div></div>`;
+  <p><button class="hot" onclick="closeReport()">OK</button></p></div></div>`, cs ? "banner_report_fight" : r.evs.some(e => /black op|sabot|datajack|flatline|coup de force/i.test(e.text)) ? "banner_report_op" : "banner_report_quiet");
 }
 window.addEventListener("keydown", e => {
   if (e.key === "Enter" && UI.report){ closeReport(); }

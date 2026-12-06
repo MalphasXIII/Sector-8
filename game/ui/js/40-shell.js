@@ -92,6 +92,8 @@ function cfgMode(){
 function homeBio(){
   const r = document.querySelector('input[name=overlord]:checked'), f = OVERLORD_RULES[r ? +r.value : 0], el = $("ov_bio"); if (!el) return;
   el.style.setProperty("--identity", OC[r ? +r.value : 0]);
+  const su = IMGu("setup_" + HUMOR_COL[r ? +r.value : 0]);
+  el.style.backgroundImage = su ? `linear-gradient(90deg,rgba(8,13,16,.92) 35%,rgba(8,13,16,.35)),url(${su})` : "";
   el.innerHTML = `${ic("portrait_overlord_"+f.art,64)}<div><b style="color:var(--identity)">${f.name}</b> <span class="dim">${f.title}</span><div class="rule">${f.rule}</div><div class="dim">${f.story}</div></div>`;
 }
 function renderSetup(){

@@ -27,3 +27,10 @@ python3 tools/process_assets.py --only action_ --resample box --colors 32 --desp
 
 Les catalogues v3 sont lus par `process_assets.py` (glob `assets_*.json`) avec leurs propres réglages (`downscale: mode`, 32 couleurs, `despeckle`).
 Les icônes déjà correctes n'ont pas besoin d'être régénérées : leurs originaux 1024 px suffisent à un retraitement en 32 couleurs.
+
+## Intégration au jeu
+
+- `python3 tools/build_atlas.py` : nouveau groupe `icons128` (icônes 128 px) et une entrée `IMG` par fichier de `splash/*` et `gangart/*` (clé = identifiant de l'asset).
+- Helpers de `00-core.js` : `IMGu(clé)`, `bnr(clé)`, `withBanner(html, clé)`, `emptyArt(clé, texte)`. Chacun renvoie une chaîne vide si l'image manque : le jeu fonctionne sans.
+- Branchements : bandeaux d'onglets (Secteur, Gangs, Recherche, Back-channels, Classement, Journal) et de fenêtres (Économie, Arsenal, Squads, Machines, Conseils, Sauvegardes, Règles, Rapport selon les combats ou black ops) ; fond de quartier et héros de site dans l'onglet Secteur ; fiche de gang (bandeau d'archétype ou carte légendaire) ; humeur de chaque overlord en Back-channels ; états vides (propositions, journal) ; bande d'illustrations de Règles ; fond de la fiche d'Overlord à l'accueil ; scène de défaite et blasons à l'écran de fin ; icônes de journal (`log_*`).
+- Contrôle automatique à l'import : icônes vides, fond magenta résiduel, bruit (îlots, contours) : l'ancienne version est conservée, sinon l'asset est écarté. Liste dans `catalog/data/batch_v3_regen1.jsonl`.

@@ -7,6 +7,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FINAL = os.path.join(ROOT, "assets/final")
 GROUPS = {  # nom d'atlas : (dossier relatif, largeur de cellule)
+    "icons128": ("icon", 128),
     "icons": ("icon", 64), "portraits": ("portrait", 128), "b256": ("building", 256), "b128": ("building", 128), "terrain": ("map", 128), "flags": ("map", 32), "hq": ("map", 64), "tokens": ("map", 48)}
 files = sorted(glob.glob(FINAL + "/**/*.png", recursive=True))
 items = []
@@ -29,7 +30,7 @@ for name, (cat, cell) in GROUPS.items():
 js = "const ATLAS=" + json.dumps(atl, separators=(",", ":")) + ";\nconst ATLAS_SZ=" + json.dumps(asz, separators=(",", ":")) + ";\nconst SPR=" + json.dumps(spr, separators=(",", ":")) + ";\n"
 IMGS = {"skyline": "map/terrain/map_backdrop_skyline", "title": "scene/splash/splash_title_hero", "victory": "scene/splash/splash_victory_generic",
         "btn": "ui/chrome/ui_btn_idle", "btnh": "ui/chrome/ui_btn_hover", "btnp": "ui/chrome/ui_btn_primary", "logo": "ui/chrome/ui_logo_mark"}
-for sub in ("scene/event", "scene/victory", "scene/splash", "ui/cursor"):   # vague 2 : une entrée par fichier, clé = nom du fichier
+for sub in ("scene/event", "scene/victory", "scene/splash", "ui/cursor", *sorted(os.path.relpath(d, FINAL) for d in glob.glob(os.path.join(FINAL, "splash/*")) + glob.glob(os.path.join(FINAL, "gangart/*")))):   # vague 2 : une entrée par fichier, clé = nom du fichier
     for f in sorted(glob.glob(os.path.join(FINAL, sub, "*.png"))):
         IMGS.setdefault(os.path.basename(f)[:-4], sub + "/" + os.path.basename(f)[:-4])
 IMGS["favicon"] = "ui/chrome/favicon"

@@ -45,7 +45,7 @@ function victoryStats(){
 function victoryRivals(){
   const me_ = me(), el = {}; for (const e of chronAll()) if (e.k === "elim") el[e.p[0]] = e.t;
   return `<div class="vrivals">${[...Array(G.n).keys()].filter(p => p !== me_).map(p => {
-    const [pk, pkt] = peakOf(p), alive = G.alive[p], emb = ic("faction_" + (faction(G,p)?.art || OVERLORD_RULES[p].art), 40) || "";
+    const [pk, pkt] = peakOf(p), alive = G.alive[p], emb = IMGu("crest_" + HUMOR_COL[p]) ? `<img alt="" src="${IMGu("crest_" + HUMOR_COL[p])}" width="40" height="40" style="image-rendering:pixelated">` : (ic("faction_" + (faction(G,p)?.art || OVERLORD_RULES[p].art), 40) || "");
     return `<div class="vr ${alive?"":"dead"}" style="border-color:${OC[p]}55"><div class="vremb">${emb}${alive?"":'<b class="vx">✝</b>'}</div>
       <div><b style="color:${OC[p]}">${esc(G.names[p])}</b><div class="dim">${alive ? "Encore debout" : `Tombé au tour <b>${el[p] ?? "?"}</b>`}</div><div class="dim">Pic : ${pk} secteur${pk>1?"s":""} (tour ${pkt})</div></div></div>`; }).join("")}</div>`;
 }
@@ -91,7 +91,8 @@ function victoryPalmares(){
 }
 function victoryHTML(){
   const o = G.over, w = o.winner, win = w === me(), [hl, sub] = victoryLines();
-  const img = typeof IMG !== "undefined" ? (o.lost ? IMG.splash_defeat : (IMG["splash_win_" + G.mode] || IMG.victory)) : "";
+  const why = (o.why || "").toLowerCase(), lostKey = /trahi|trahison/.test(why) ? "defeat_betrayed" : /ruin|faillite|cash/.test(why) ? "defeat_bankrupt" : "defeat_eliminated";
+  const img = typeof IMG !== "undefined" ? (o.lost ? (IMG[lostKey] || IMG.splash_defeat) : (IMG["splash_win_" + G.mode] || IMG.victory)) : "";
   return `<div class="modal"><div class="vict" style="max-width:1100px;width:96vw">${img ? `<img class="splash" alt="" src="${img}">` : ""}
     <div class="title" style="font-size:20px">${o.lost ? "VOUS ÊTES MORT" : win ? "VOUS RÉGNEZ SUR LES RUINES" : "UN AUTRE RÈGNE"}</div>
     <p class="vhl">${esc(hl)}</p><p class="dim">${esc(sub)} <span class="dim">${esc(o.why || "")}</span></p>

@@ -11,6 +11,7 @@ function sideHTML(){
   else if (UI.tab==="tree") body = researchersHTML();
   else if (UI.tab==="log") body = logHTML();
   else body = helpHTML();
+  body = bnr({sector:"banner_sector",gangs:"banner_gangs",rank:"banner_ranking",dip:"banner_backchannel",tree:"banner_research",log:"banner_log"}[UI.tab],"sm") + body;
   const nav = ([k,l]) => `<button title="${esc(TABTIP[k])}" aria-pressed="${UI.tab===k}"
     class="${UI.tab===k?"on":""}" onclick="UI.tab='${k}';render()">${ic(TABIC[k],20)}<span>${l}</span></button>`;
   return `<div class="panel side">${sideCtl()}<nav class="tabs" aria-label="Panneaux de jeu">
@@ -167,6 +168,12 @@ function secPopHTML(){
    <div class="row" style="margin-top:8px"><button onclick="UI.secPop=null;render()">Fermer</button></div></div></div>`;
 }
 function gangPopupHTML(){ return gangPopupBase() + itemPopHTML() + secPopHTML(); }
+function gangBannerKey(){
+  const g = G.gangs[UI.gpop]; if (!g) return ""; const k = GANGS[g.kind] || {};
+  const leg = "legend_" + g.kind.toLowerCase().replace(/[^a-z]+/g, "_"); if (k.leg && IMGu(leg)) return leg;
+  const a = k.veh ? "vehicle" : k.leg ? "leader" : k.tec >= 6 ? "tech" : k.hel >= 5 ? "medic" : k.stl >= 5 ? "stealth" : k.inf >= 4 ? "mob" : k.com >= 7 ? "ranged" : k.def >= 7 ? "heavy" : "melee";
+  return "gang_banner_" + a;
+}
 function gangPopupBase(){
   const g = G.gangs[UI.gpop]; if (!g){ UI.gpop = null; return ""; }
   const mine = g.owner === me(), col = OC[g.owner], k = GANGS[g.kind];
@@ -192,9 +199,11 @@ function sectorHTML(){
   const s = G.sec[loc], k = known(loc), p = me();
   let h = `<div class="row" style="justify-content:space-between"><div class="row" style="gap:10px">${k?ic("district_"+DIST[s.cls],64,"",CLASS_NAMES[s.cls]):""}<h2>${sid(loc)} — ${k?esc(s.name):"Secteur inconnu"}</h2></div><span>${s.owner!==null?`<b style="color:${OC[s.owner]}">${esc(G.names[s.owner])}</b>`:'<span class="dim">neutre</span>'}</span></div>`;
   const d = district(s);
-  if (d) h += `<div class="district" style="--identity:${d.color}">${ic("district_"+d.art,32)}<div><b>${d.name}</b><div>${d.rule}</div></div></div>`;
+  if (d) h += `<div class="district" style="--identity:${d.color};${IMGu("district_bg_"+DIST[s.cls])?`background-image:linear-gradient(90deg,rgba(8,13,16,.9),rgba(8,13,16,.35)),url(${IMGu("district_bg_"+DIST[s.cls])});background-size:cover;image-rendering:pixelated`:""}">${ic("district_"+d.art,32)}<div><b>${d.name}</b><div>${d.rule}</div></div></div>`;
   if (d && k) h += `<div class="dim">Synergie locale · ${s.sites.filter((site,i)=>s.active[i] && d.sites.includes(site)).length}/2 sites actifs · +1 ¤/t</div>`;
   if (!k) return h + `<p class="dim">Pas d'information. Envoyez un gang sur place pour cartographier le secteur (sites, classe de revenus).</p>` + gangsInSector(loc);
+  { const sk = s.sites.map((n,i) => [n,i]).sort((a,b) => (s.active[b[1]]?1:0)-(s.active[a[1]]?1:0)).map(([n]) => "site_hero_"+n.toLowerCase().replace(/[^a-z]+/g,"_")).find(x => IMGu(x));
+    if (sk) h += `<img class="sitehero" alt="" src="${IMGu(sk)}">`; }
   const t = tol(G,s);
   h += `<div class="st" style="margin:3px 0"><span>Classe <b>${CLASS_NAMES[s.cls]}</b> (${CLASS_CODES[s.cls]}) ×${G.P.class_mult[s.cls]} cash</span><span>Tolérance <b>${t}</b> (base ${G.P.class_tol[s.cls]}${s.bribe?`, pot-de-vin +${s.bribe}`:""}${s.snitch?`, délateur −${s.snitch}`:""})</span><span>Soutien <b>${support(G,s)}</b></span><span>Revenu <b>${s.owner!==null?fmt(sectorIncome(G,s,s.owner)):0}</b>/t</span></div>`;
   if (s.cops) h += `<div class="red">⚠ Police dans le secteur : ${s.cops} tour(s). Pas de contrôle possible, patrouilles armées.</div>`;

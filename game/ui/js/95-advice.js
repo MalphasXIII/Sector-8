@@ -201,16 +201,16 @@ function preflightHTML(){
 }
 function renderModal(){
   const m = $("modal");
-  if (UI.svOpen){ $("modal").innerHTML = savesHTML(); return; }
+  if (UI.svOpen){ $("modal").innerHTML = withBanner(savesHTML(), "banner_saves"); return; }
   if (UI.helpOpen){ renderHelpModal(); return; }
-  if (G && !UI.setup && !G.over && UI.preOpen && UI.pre){ m.innerHTML = preflightHTML(); return; }
-  if (G && !UI.setup && !G.over && !UI.report && UI.treeOpen){ m.innerHTML = treeHTML(); return; }
-  if (G && !UI.setup && !G.over && !UI.report && UI.advOpen && UI.adv){ m.innerHTML = adviceHTML(); return; }
-  if (G && !UI.setup && !G.over && !UI.report && UI.ecoOpen){ m.innerHTML = ecoHTML(); return; }
-  if (G && !UI.setup && !G.over && !UI.report && UI.arsOpen){ m.innerHTML = arsenalHTML(); return; }
-  if (G && !UI.setup && !G.over && !UI.report && UI.sqOpen){ m.innerHTML = squadsHTML(); return; }
-  if (G && !UI.setup && !G.over && !UI.report && UI.vehOpen){ m.innerHTML = vehHTML(); return; }
-  if (G && !UI.setup && !G.over && !UI.report && UI.gpop){ m.innerHTML = gangPopupHTML(); return; }
+  if (G && !UI.setup && !G.over && UI.preOpen && UI.pre){ m.innerHTML = withBanner(preflightHTML(), "banner_report_op"); return; }
+  if (G && !UI.setup && !G.over && !UI.report && UI.treeOpen){ m.innerHTML = withBanner(treeHTML(), "banner_research"); return; }
+  if (G && !UI.setup && !G.over && !UI.report && UI.advOpen && UI.adv){ m.innerHTML = withBanner(adviceHTML(), "banner_advice"); return; }
+  if (G && !UI.setup && !G.over && !UI.report && UI.ecoOpen){ m.innerHTML = withBanner(ecoHTML(), "banner_economy"); return; }
+  if (G && !UI.setup && !G.over && !UI.report && UI.arsOpen){ m.innerHTML = withBanner(arsenalHTML(), "banner_arsenal"); return; }
+  if (G && !UI.setup && !G.over && !UI.report && UI.sqOpen){ m.innerHTML = withBanner(squadsHTML(), "banner_squads"); return; }
+  if (G && !UI.setup && !G.over && !UI.report && UI.vehOpen){ m.innerHTML = withBanner(vehHTML(), "banner_machines"); return; }
+  if (G && !UI.setup && !G.over && !UI.report && UI.gpop){ m.innerHTML = gangPopupHTML().replace('<div class="gpm">', '<div class="gpm">' + bnr(gangBannerKey())); return; }
   if (G && !UI.setup && G.over){ m.innerHTML = victoryHTML(); return; }
   if (G && !UI.setup && UI.report){ m.innerHTML = reportHTML(UI.report); return; }
   m.innerHTML = "";

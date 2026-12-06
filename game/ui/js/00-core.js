@@ -14,7 +14,7 @@ const HAS_ART = typeof SPR !== "undefined" && typeof ATLAS !== "undefined";
 if (HAS_ART){
   document.head.insertAdjacentHTML("beforeend","<style>"+Object.keys(ATLAS).map(n=>`.a-${n}{background-image:url(${ATLAS[n]})}`).join("")+"</style>");
   if (typeof IMG !== "undefined"){ let c = ""; if (IMG.skyline) c += `body{background:linear-gradient(rgba(10,10,10,.86),rgba(10,10,10,.93)),url(${IMG.skyline}) center bottom/cover no-repeat #0b0b0c;image-rendering:auto}`;
-    if (IMG.btnp) c += `button.hot{border:3px solid transparent;border-image:url(${IMG.btnp}) 8 fill/3px stretch;background:none;image-rendering:pixelated;color:#f3dfae}`;
+    if (IMG.btnp) c += `button.hot{border:3px solid transparent;border-image:url(${IMG.btnp}) 8 fill/3px stretch;background:none;image-rendering:pixelated;color:#f3dfae}button.hot:hover:not(:disabled){background:none;color:#fff0c8}`;
     if (IMG.cursor_default) c += `body{cursor:url(${IMG.cursor_default}) 2 2,auto}button,select,summary,label,.t,.cell,.chev,.tab{cursor:url(${IMG.cursor_select||IMG.cursor_default}) 9 2,pointer}body.cmove,body.cmove .t,body.cmove .cell{cursor:url(${IMG.cursor_move||IMG.cursor_default}) 16 16,crosshair}body.catk,body.catk .t,body.catk .cell{cursor:url(${IMG.cursor_attack||IMG.cursor_default}) 16 16,crosshair}input,textarea{cursor:text}`;
     if (IMG.favicon) document.head.insertAdjacentHTML("beforeend",`<link rel="icon" type="image/png" href="${IMG.favicon}">`);
     if (c) document.head.appendChild(Object.assign(document.createElement("style"),{textContent:c})); }
@@ -31,6 +31,12 @@ function svgIc(id, x, y, sz, op, extra){
   const s = HAS_ART && SPR[id]; if (!s) return "";
   return `<svg x="${x}" y="${y}" width="${sz}" height="${sz}" viewBox="${s[1]} ${s[2]} ${s[3]} ${s[3]}" opacity="${op==null?1:op}" ${extra||""} pointer-events="none"><use href="#atl-${s[0]}"/></svg>`;
 }
+// art v3 : bandeaux, fonds, états vides (chaque helper rend "" si l'image n'existe pas)
+const IMGu = k => (typeof IMG !== "undefined" && IMG[k]) || "";
+function bnr(k, cls){ const u = IMGu(k); return u ? `<div class="bnr ${cls||""}" style="background-image:url(${u})"></div>` : ""; }
+function withBanner(html, k){ const b = bnr(k); if (!b) return html; const m = html.match(/<div class="modal"[^>]*><div[^>]*>/); return m ? html.replace(m[0], m[0]+b) : html; }
+function emptyArt(k, text){ const u = IMGu(k); return `<div class="emptyst">${u?`<img alt="" src="${u}">`:""}<div class="dim">${text}</div></div>`; }
+const HUMOR_COL = ["gold","blue","red","green","violet","orange"];
 // description d'un objet : texte + effets spéciaux calculés depuis les données
 function itemNote(it){
   const d = ITEMS[it]; if (!d) return "";
