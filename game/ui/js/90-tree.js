@@ -34,7 +34,7 @@ function treeSVG(){
       svg += `<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="${on?"#7a6330":"#2a2823"}" stroke-width="${on?1.6:1}"/>`;
     }
   }
-  const col = {done:["#2b2416","#d9b25a","#efe7d6"], prog:["#1a1710","#e2a24a","#d8cfb8"], avail:["#12171a","#78a6c9","#cfd8de"], lock:["#0c0c0b","#2a2823","#5f5b50"], far:["#0a0a09","#1c1b18","#46433b"]};
+  const col = {done:["#2b2416","#d9b25a","#efe7d6"], prog:["#1a1710","#e2a24a","#d8cfb8"], avail:["#12171a","#78a6c9","#cfd8de"], lock:["#0c0c0b","#3a372f","#a39d8c"], far:["#0a0a09","#2a2823","#8f8a7b"]};
   for (const it in pos){
     const [x,y0] = pos[it], d = ITEMS[it], st = itemState(it), c = col[st], pr = G.rprog[me()][it]||0, sel = UI.treeSel===it;
     const eff = Object.keys(STAT_LONG).filter(k => d[k]).map(k => `${STAT_FR[k]} ${d[k]>0?"+":""}${d[k]}`).join(", ");
@@ -43,7 +43,7 @@ function treeSVG(){
       <rect class="nb" x="${x}" y="${y0}" width="${NW}" height="${NH}" fill="${c[0]}" stroke="${sel?"#fff":c[1]}" stroke-width="${sel?2:1.2}" rx="2"/>
       <rect x="${x}" y="${y0+NH-4}" width="${(NW*frac).toFixed(1)}" height="4" fill="${c[1]}" opacity=".8"/>
       <text x="${x+6}" y="${y0+14}" font-size="10.5" fill="${c[2]}">${esc(nm(it).slice(0,15))}</text>${svgIc("item_"+slug(it), x+NW-31, y0+3, 28, st==="far"||st==="lock"?.4:1)}
-      <text x="${x+6}" y="${y0+26}" font-size="9" fill="#8a8578">${st==="done"?"✔ acquis":`${pr}/${d.rc}`} · ¤${d.cos}</text></g>`;
+      <text x="${x+6}" y="${y0+26}" font-size="9" fill="#8a8578">${st==="done"?"✔ acquis":`${st==="lock"?"✖ ":st==="far"?"» ":""}${pr}/${d.rc}`} · ¤${d.cos}</text></g>`;
   }
   return svg + `</svg>`;
 }

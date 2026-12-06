@@ -20,7 +20,7 @@ function known(loc){ return G.explored[me()].has(loc); }
 
 try{ UI.autoAdv = localStorage.getItem('co_autoadv') === '0' ? false : true; }catch(e){}
 // --- sérialisation commune : autosave, emplacements, export, import ---
-function snapshot(){ const s = JSON.parse(JSON.stringify(G, (k,v)=> (k==="r"?undefined: v instanceof Set?{__set:[...v]}:v))); return {G:s, last:UI.last, note:UI.note}; }
+function snapshot(){ const s = JSON.parse(JSON.stringify(G, (k,v)=> (k==="r"?undefined: v instanceof Set?{__set:[...v]}:v))); return {G:s, last:UI.last, note:UI.note, at:Date.now()}; }
 function validSave(raw){ return !!(raw && raw.G && Array.isArray(raw.G.sec) && raw.G.gangs && Array.isArray(raw.G.cash) && typeof raw.G.turn === "number"); }
 function restoreFrom(raw){
   if (!validSave(raw)) return false;
@@ -31,7 +31,7 @@ function restoreFrom(raw){
     UI.view = null; resetPend(); return true;
   }catch(e){ return false; }
 }
-function save(){ try{ localStorage.setItem("co_save", JSON.stringify(snapshot())); }catch(e){} }
+function save(){ try{ localStorage.setItem("co_save", JSON.stringify(snapshot())); UI.saveFail = false; }catch(e){ UI.saveFail = true; } }
 function load(){
   UI.view = null;
   try{ const raw = JSON.parse(localStorage.getItem("co_save")); if (!raw || !restoreFrom(raw)) return false; render(); return true; }catch(e){ return false; }

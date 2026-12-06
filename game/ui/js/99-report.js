@@ -34,6 +34,6 @@ function reportHTML(r){
 }
 window.addEventListener("keydown", e => {
   if (e.key === "Enter" && UI.report){ closeReport(); }
-  else if (e.key === "Escape"){ if (UI.treeOpen){ UI.treeOpen = false; render(); } else if (UI.advOpen){ UI.advOpen = false; render(); } else if (UI.helpOpen){ UI.helpOpen = false; render(); } else if (UI.move){ UI.move = false; UI.note = ""; render(); } else if (UI.gpop){ closeGang(); } else if (UI.report){ UI.report = null; render(); } }
+  else if (e.key === "Escape"){ if (UI.svOpen){ svClose(); } else if (UI.ecoOpen){ UI.ecoOpen = false; render(); } else if (UI.sqOpen){ UI.sqOpen = false; render(); } else if (UI.vehOpen){ UI.vehOpen = false; render(); } else if (UI.treeOpen){ UI.treeOpen = false; render(); } else if (UI.advOpen){ UI.advOpen = false; render(); } else if (UI.helpOpen){ UI.helpOpen = false; render(); } else if (UI.move){ UI.move = false; UI.note = ""; render(); } else if (UI.gpop){ closeGang(); } else if (UI.report){ UI.report = null; render(); } }
 });
 render();

@@ -69,7 +69,24 @@ function render(){
   const rd = document.getElementById("recruitment-panel"), setH = () => $("app").style.setProperty("--deckh", (rd ? Math.ceil(rd.getBoundingClientRect().height) : 44) + "px");
   setH(); if (rd && window.ResizeObserver){ (window._deckRO = window._deckRO || new ResizeObserver(() => { const r = document.getElementById("recruitment-panel"); if (r) $("app").style.setProperty("--deckh", Math.ceil(r.getBoundingClientRect().height) + "px"); })).disconnect(); window._deckRO.observe(rd); }
 }
+function cfgGrab(){
+  if (!$("s_m")) return;
+  const r = document.querySelector('input[name=overlord]:checked');
+  UI.cfg = {faction: r ? +r.value : 0, name: $("s_name").value, n: $("s_n").value, d: $("s_d").value, m: $("s_m").value, map: $("s_map").value, t: $("s_t").value};
+}
+function cfgPut(){
+  const c = UI.cfg; if (!c) return;
+  const r = document.querySelector('input[name=overlord][value="'+c.faction+'"]'); if (r) r.checked = true;
+  for (const [id,v] of [["s_name",c.name],["s_n",c.n],["s_d",c.d],["s_m",c.m],["s_map",c.map],["s_t",c.t]]){ const el = $(id); if (el && v != null) el.value = v; }
+}
+function cfgMode(){
+  const k = $("s_m").value, m = MODES[k];
+  $("s_mic").innerHTML = ic("mode_"+k, 36);
+  $("s_trow").style.display = m.timed ? "" : "none";
+  $("s_end").style.display = m.timed ? "none" : "";
+}
 function renderSetup(){
+  cfgGrab();
   $("app").className = "";
   $("app").innerHTML = `<div class="panel setup" ${typeof IMG!=="undefined"&&IMG.splash_setup_bg?`style="background:linear-gradient(rgba(10,10,10,.82),rgba(10,10,10,.9)),url(${IMG.splash_setup_bg}) center/cover no-repeat;image-rendering:auto"`:""}>
   ${typeof IMG!=="undefined"&&IMG.title?`<img class="splash hero" alt="" src="${IMG.title}">`:""}<div class="title flick">SECTOR 8</div>
@@ -85,12 +102,13 @@ function renderSetup(){
     <select id="s_n">${[1,2,3,4,5].map(i=>`<option value="${i+1}" ${i===5?"selected":""}>${i}</option>`).join("")}</select>
     Difficulté : <select id="s_d"><option value="0">Voyou (IA hésitante)</option><option value="1">Criminel</option><option value="2" selected>Seigneur du crime</option><option value="3">Maniaque homicide (IA agressive)</option></select>
   </div>
-  <div class="row" style="margin:6px 0">Objectif : <span id="s_mic" class="ib"></span><select id="s_m" onchange="$('s_mic').innerHTML=ic('mode_'+this.value,36)">${Object.keys(MODES).map(k=>`<option value="${k}" ${k==="dom"?"selected":""}>${MODES[k].name} — ${MODES[k].desc}</option>`).join("")}</select></div>
+  <div class="row" style="margin:6px 0">Objectif : <span id="s_mic" class="ib"></span><select id="s_m" onchange="cfgMode()">${Object.keys(MODES).map(k=>`<option value="${k}" ${k==="dom"?"selected":""}>${MODES[k].name} — ${MODES[k].desc}</option>`).join("")}</select></div>
   <div class="row" style="margin:6px 0">Carte : <select id="s_map"><option value="cairo" selected>Pentagonale (pavage de Cairo, 5 voisins)</option><option value="square">Carrée classique (8 voisins)</option></select></div>
-  <div class="row" style="margin:6px 0">Durée des modes chronométrés : <select id="s_t"><option value="30">30 tours</option><option value="52" selected>52 tours</option><option value="80">80 tours</option><option value="120">120 tours</option></select></div>
+  <div class="row" id="s_end" style="margin:6px 0"><span class="dim">Pas de limite de tours : la partie s'arrête quand la condition de victoire est remplie.</span></div>
+  <div class="row" id="s_trow" style="margin:6px 0">Durée de la partie : <select id="s_t"><option value="30">30 tours</option><option value="52" selected>52 tours</option><option value="80">80 tours</option><option value="120">120 tours</option></select></div>
   <div class="setup-actions"><button class="hot" onclick="doStart()">Lancer la partie</button>${hasSave()?'<button onclick="load()">Reprendre la partie sauvegardée</button>':""}<button onclick="UI.svOpen=true;render()" title="Charger un emplacement ou importer un fichier de sauvegarde">Sauvegardes…</button><button onclick="UI.helpOpen=true;render()">Règles</button></div>
   </div>`;
-  const mi = $("s_mic"); if (mi) mi.innerHTML = ic("mode_"+$("s_m").value, 36);
+  cfgPut(); cfgMode();
   renderModal();
   autoTips($("app")); autoTips($("modal"));
 }
@@ -122,7 +140,7 @@ function topHTML(){
   const f = cashForecast(); const net = f.inc - f.upk;
   const mode = MODES[G.mode];
   const left = G.free ? "partie libre" : mode.timed ? `${Math.max(0,G.P.turns-G.turn)} tours restants` : `limite ${G.P.cap||150}`;
-  return `<div id="top"><div class="info"><span class="hb"><button onclick="toggleFS()" title="${esc(TIP.fs)}">${ic("icon_hud_fullscreen",20)||ic("action_fullscreen",14)||"⛶"}</button><button onclick="exportSave()" title="Exporter la partie en cours (fichier JSON)">${ic("icon_hud_export",20)||"⭳"}</button><button onclick="UI.svOpen=true;render()" title="Sauvegardes : emplacements nommés, chargement, import et export de fichiers">Sauvegardes</button></span><span class="dim">${mode.name.toUpperCase()} · TOUR ${G.turn+1} · ${left}</span>
+  return `<div id="top"><div class="info"><span class="hb"><button onclick="toggleFS()" title="${esc(TIP.fs)}">${ic("icon_hud_fullscreen",20)||ic("action_fullscreen",14)||"⛶"}</button><button onclick="exportSave()" title="Exporter la partie en cours (fichier JSON)">${ic("icon_hud_export",20)||"⭳"}</button><button onclick="UI.svOpen=true;render()" title="Sauvegardes : emplacements nommés, chargement, import et export de fichiers">Sauvegardes</button>${UI.saveFail?'<button class="danger" onclick="exportSave()" title="Le navigateur refuse l\'écriture de la sauvegarde automatique : exporte la partie en fichier">Autosave impossible · Exporter la partie</button>':""}</span><span class="dim">${mode.name.toUpperCase()} · TOUR ${G.turn+1} · ${left}</span>
    <span class="hb"><button onclick="UI.ecoOpen=true;render()" title="Économie : toutes les sources de revenus et de dépenses, graphiques et camemberts">¤ Économie</button><button onclick="UI.sqOpen=true;render()" title="Squads : tous les squads, leur matériel, leurs stats et le classement par létalité">Squads</button></span><span class="cashl"><big class="ib">${ic("res_cash",18)||"¤"} ${fmt(G.cash[me()])}</big> <span class="${net>=0?"ph":"red"}">${net>=0?"+":""}${fmt(net)}/t</span></span>
    <span class="dim">revenus ${fmt(f.inc)} − entretien ${fmt(f.upk)}${f.hire+f.eq+f.br?` · engagé −${f.hire+f.eq+f.br}`:""}</span>
    ${UI.note?`<span class="amb note">${esc(UI.note)}</span>`:""}</div>${leftColHTML(chips)}${tipHTML()}</div>`;

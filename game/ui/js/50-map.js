@@ -96,7 +96,7 @@ function clickCell(loc){
   if (UI.move && UI.gsel){
     const g = G.gangs[UI.gsel];
     if (g && loc !== g.loc && cheb(g.loc, loc) <= moveRange(g)){ UI.note = ""; setOrder(g.id, ["move", loc]); return; }
-    UI.move = false; UI.note = ""; UI.gpop = null;
+    UI.note = "Destination invalide : "+(g && loc === g.loc ? "l'escouade s'y trouve déjà" : "hors de portée")+". Choisissez un secteur en pointillés (Échap annule)."; render(); return;
   }
   if (UI.hq !== null){ // recrutement : choisir le secteur
     if (G.sec[loc].owner === me() && countOwner(G,loc,me()) < G.P.max_per_sector){

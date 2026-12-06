@@ -37,3 +37,6 @@ tr.tot td{border-top:1px solid var(--line);font-weight:600}
 .legit b,.tag.legit{color:#f0d58a}
 .legnote{margin:6px 0;padding:6px 8px;border:1px solid rgba(232,194,96,.45);background:rgba(232,194,96,.07);color:#f0d58a}
 .gcard.legc{border-color:rgba(232,194,96,.5);box-shadow:inset 0 0 14px rgba(232,194,96,.10)}
+.qc.full{opacity:.75}
+.qc.full .red{font-size:12px}
+.setup-actions{position:sticky;bottom:-20px;margin:12px -20px -20px;padding:10px 20px;background:rgba(10,14,16,.94);border-top:1px solid rgba(150,185,195,.18);z-index:2}

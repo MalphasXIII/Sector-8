@@ -363,6 +363,9 @@ tr.tot td{border-top:1px solid var(--line);font-weight:600}
 .legit b,.tag.legit{color:#f0d58a}
 .legnote{margin:6px 0;padding:6px 8px;border:1px solid rgba(232,194,96,.45);background:rgba(232,194,96,.07);color:#f0d58a}
 .gcard.legc{border-color:rgba(232,194,96,.5);box-shadow:inset 0 0 14px rgba(232,194,96,.10)}
+.qc.full{opacity:.75}
+.qc.full .red{font-size:12px}
+.setup-actions{position:sticky;bottom:-20px;margin:12px -20px -20px;padding:10px 20px;background:rgba(10,14,16,.94);border-top:1px solid rgba(150,185,195,.18);z-index:2}
 </style>
 </head>
 <body>
@@ -1859,7 +1862,7 @@ const GAME_TIPS = [
 "Le rapport de fin de tour résume les combats, les gains et les descentes.",
 "Les conseils (bouton « Conseils ») proposent des ordres. Vous pouvez les appliquer un par un ou tous à la fois.",
 "Les conseils n'attaquent que les overlords avec lesquels vous êtes en guerre.",
-"Un gang inactif ne perd rien, mais il ne rapporte rien non plus. « Gang inactif suivant » les parcourt un à un.",
+"Un gang inactif ne perd rien, mais il ne rapporte rien non plus. « Escouade sans ordre suivante » les parcourt un à un.",
 "Dans l'onglet Gangs, vous pouvez trier par secteur ou mettre les inactifs d'abord.",
 "Les gangs de chaos rapportent bien dans les quartiers riches, mais surveillez la tolérance.",
 "Placez un gang costaud avec les gangs de chaos pour protéger un secteur rentable.",
@@ -2376,7 +2379,7 @@ function slotsHTML(g){
   const mine = g.owner === me();
   return `<div class="slots">${["m","r","a","x"].map(sl => { const it = g.items.find(x => slotOf(x)===sl); const on = mine && UI.eqSlot && UI.eqSlot.gid===g.id && UI.eqSlot.sl===sl;
     const tip = mine ? (it ? itemTip(it)+"\nCliquer : vendre, donner ou ne rien faire" : "Cliquer : choisir un équipement pour cet emplacement") : SLOT_NAMES[sl]+(it?" — "+itemTip(it):"");
-    return `<div class="${mine?"slot-b":""} ${on?"on":""} ${it&&heldLocked(g,it)?"legit":""}" ${mine&&!(GANGS[g.kind].scav&&sl==="r"&&!it)?`onclick="slotClick(${g.id},'${sl}')"`:""} title="${esc(tip)}"><small>${ic(SLOT_IC[sl],14,"",SLOT_NAMES[sl])} ${SLOT_NAMES[sl]}</small>${it?`<span class="ib">${itemIc(it,26)}<b>${esc(nm(it))}</b></span>`:'<span class="e">'+(GANGS[g.kind].scav&&sl==="r"?"ramasse le dernier flingue perdu":mine?"+ équiper":"— libre —")+'</span>'}</div>`; }).join("")}</div>${mine ? eqPanelHTML(g) : ""}`;
+    return `<div class="${mine?"slot-b":""} ${on?"on":""} ${it&&heldLocked(g,it)?"legit":""}" ${mine&&!(GANGS[g.kind].scav&&sl==="r"&&!it)?`onclick="slotClick(${g.id},'${sl}')"`:""} title="${esc(tip)}"><small>${ic(SLOT_IC[sl],14,"",SLOT_NAMES[sl])} ${SLOT_NAMES[sl]}${it&&heldLocked(g,it)?" 🔒 Verrouillé":""}</small>${it?`<span class="ib">${itemIc(it,26)}<b>${esc(nm(it))}</b></span>`:'<span class="e">'+(GANGS[g.kind].scav&&sl==="r"?"ramasse le dernier flingue perdu":mine?"+ équiper":"— libre —")+'</span>'}</div>`; }).join("")}</div>${mine ? eqPanelHTML(g) : ""}`;
 }
 const effsOf = it => { const d = ITEMS[it], e = []; for (const st of Object.keys(STAT_LONG)) if (d[st]) e.push(`${STAT_FR[st]}${d[st]>0?"+":""}${d[st]}`); return e.join(" "); };
 function slotReplace(){ const ip = UI.itemPop; if (!ip) return; UI.eqSlot = {gid:ip.gid, sl:slotOf(ip.it), replace:ip.it}; UI.eqSel = null; UI.itemPop = null; render(); }
@@ -2450,7 +2453,7 @@ function known(loc){ return G.explored[me()].has(loc); }
 
 try{ UI.autoAdv = localStorage.getItem('co_autoadv') === '0' ? false : true; }catch(e){}
 // --- sérialisation commune : autosave, emplacements, export, import ---
-function snapshot(){ const s = JSON.parse(JSON.stringify(G, (k,v)=> (k==="r"?undefined: v instanceof Set?{__set:[...v]}:v))); return {G:s, last:UI.last, note:UI.note}; }
+function snapshot(){ const s = JSON.parse(JSON.stringify(G, (k,v)=> (k==="r"?undefined: v instanceof Set?{__set:[...v]}:v))); return {G:s, last:UI.last, note:UI.note, at:Date.now()}; }
 function validSave(raw){ return !!(raw && raw.G && Array.isArray(raw.G.sec) && raw.G.gangs && Array.isArray(raw.G.cash) && typeof raw.G.turn === "number"); }
 function restoreFrom(raw){
   if (!validSave(raw)) return false;
@@ -2461,7 +2464,7 @@ function restoreFrom(raw){
     UI.view = null; resetPend(); return true;
   }catch(e){ return false; }
 }
-function save(){ try{ localStorage.setItem("co_save", JSON.stringify(snapshot())); }catch(e){} }
+function save(){ try{ localStorage.setItem("co_save", JSON.stringify(snapshot())); UI.saveFail = false; }catch(e){ UI.saveFail = true; } }
 function load(){
   UI.view = null;
   try{ const raw = JSON.parse(localStorage.getItem("co_save")); if (!raw || !restoreFrom(raw)) return false; render(); return true; }catch(e){ return false; }
@@ -2653,7 +2656,24 @@ function render(){
   const rd = document.getElementById("recruitment-panel"), setH = () => $("app").style.setProperty("--deckh", (rd ? Math.ceil(rd.getBoundingClientRect().height) : 44) + "px");
   setH(); if (rd && window.ResizeObserver){ (window._deckRO = window._deckRO || new ResizeObserver(() => { const r = document.getElementById("recruitment-panel"); if (r) $("app").style.setProperty("--deckh", Math.ceil(r.getBoundingClientRect().height) + "px"); })).disconnect(); window._deckRO.observe(rd); }
 }
+function cfgGrab(){
+  if (!$("s_m")) return;
+  const r = document.querySelector('input[name=overlord]:checked');
+  UI.cfg = {faction: r ? +r.value : 0, name: $("s_name").value, n: $("s_n").value, d: $("s_d").value, m: $("s_m").value, map: $("s_map").value, t: $("s_t").value};
+}
+function cfgPut(){
+  const c = UI.cfg; if (!c) return;
+  const r = document.querySelector('input[name=overlord][value="'+c.faction+'"]'); if (r) r.checked = true;
+  for (const [id,v] of [["s_name",c.name],["s_n",c.n],["s_d",c.d],["s_m",c.m],["s_map",c.map],["s_t",c.t]]){ const el = $(id); if (el && v != null) el.value = v; }
+}
+function cfgMode(){
+  const k = $("s_m").value, m = MODES[k];
+  $("s_mic").innerHTML = ic("mode_"+k, 36);
+  $("s_trow").style.display = m.timed ? "" : "none";
+  $("s_end").style.display = m.timed ? "none" : "";
+}
 function renderSetup(){
+  cfgGrab();
   $("app").className = "";
   $("app").innerHTML = `<div class="panel setup" ${typeof IMG!=="undefined"&&IMG.splash_setup_bg?`style="background:linear-gradient(rgba(10,10,10,.82),rgba(10,10,10,.9)),url(${IMG.splash_setup_bg}) center/cover no-repeat;image-rendering:auto"`:""}>
   ${typeof IMG!=="undefined"&&IMG.title?`<img class="splash hero" alt="" src="${IMG.title}">`:""}<div class="title flick">SECTOR 8</div>
@@ -2669,12 +2689,13 @@ function renderSetup(){
     <select id="s_n">${[1,2,3,4,5].map(i=>`<option value="${i+1}" ${i===5?"selected":""}>${i}</option>`).join("")}</select>
     Difficulté : <select id="s_d"><option value="0">Voyou (IA hésitante)</option><option value="1">Criminel</option><option value="2" selected>Seigneur du crime</option><option value="3">Maniaque homicide (IA agressive)</option></select>
   </div>
-  <div class="row" style="margin:6px 0">Objectif : <span id="s_mic" class="ib"></span><select id="s_m" onchange="$('s_mic').innerHTML=ic('mode_'+this.value,36)">${Object.keys(MODES).map(k=>`<option value="${k}" ${k==="dom"?"selected":""}>${MODES[k].name} — ${MODES[k].desc}</option>`).join("")}</select></div>
+  <div class="row" style="margin:6px 0">Objectif : <span id="s_mic" class="ib"></span><select id="s_m" onchange="cfgMode()">${Object.keys(MODES).map(k=>`<option value="${k}" ${k==="dom"?"selected":""}>${MODES[k].name} — ${MODES[k].desc}</option>`).join("")}</select></div>
   <div class="row" style="margin:6px 0">Carte : <select id="s_map"><option value="cairo" selected>Pentagonale (pavage de Cairo, 5 voisins)</option><option value="square">Carrée classique (8 voisins)</option></select></div>
-  <div class="row" style="margin:6px 0">Durée des modes chronométrés : <select id="s_t"><option value="30">30 tours</option><option value="52" selected>52 tours</option><option value="80">80 tours</option><option value="120">120 tours</option></select></div>
+  <div class="row" id="s_end" style="margin:6px 0"><span class="dim">Pas de limite de tours : la partie s'arrête quand la condition de victoire est remplie.</span></div>
+  <div class="row" id="s_trow" style="margin:6px 0">Durée de la partie : <select id="s_t"><option value="30">30 tours</option><option value="52" selected>52 tours</option><option value="80">80 tours</option><option value="120">120 tours</option></select></div>
   <div class="setup-actions"><button class="hot" onclick="doStart()">Lancer la partie</button>${hasSave()?'<button onclick="load()">Reprendre la partie sauvegardée</button>':""}<button onclick="UI.svOpen=true;render()" title="Charger un emplacement ou importer un fichier de sauvegarde">Sauvegardes…</button><button onclick="UI.helpOpen=true;render()">Règles</button></div>
   </div>`;
-  const mi = $("s_mic"); if (mi) mi.innerHTML = ic("mode_"+$("s_m").value, 36);
+  cfgPut(); cfgMode();
   renderModal();
   autoTips($("app")); autoTips($("modal"));
 }
@@ -2706,7 +2727,7 @@ function topHTML(){
   const f = cashForecast(); const net = f.inc - f.upk;
   const mode = MODES[G.mode];
   const left = G.free ? "partie libre" : mode.timed ? `${Math.max(0,G.P.turns-G.turn)} tours restants` : `limite ${G.P.cap||150}`;
-  return `<div id="top"><div class="info"><span class="hb"><button onclick="toggleFS()" title="${esc(TIP.fs)}">${ic("icon_hud_fullscreen",20)||ic("action_fullscreen",14)||"⛶"}</button><button onclick="exportSave()" title="Exporter la partie en cours (fichier JSON)">${ic("icon_hud_export",20)||"⭳"}</button><button onclick="UI.svOpen=true;render()" title="Sauvegardes : emplacements nommés, chargement, import et export de fichiers">Sauvegardes</button></span><span class="dim">${mode.name.toUpperCase()} · TOUR ${G.turn+1} · ${left}</span>
+  return `<div id="top"><div class="info"><span class="hb"><button onclick="toggleFS()" title="${esc(TIP.fs)}">${ic("icon_hud_fullscreen",20)||ic("action_fullscreen",14)||"⛶"}</button><button onclick="exportSave()" title="Exporter la partie en cours (fichier JSON)">${ic("icon_hud_export",20)||"⭳"}</button><button onclick="UI.svOpen=true;render()" title="Sauvegardes : emplacements nommés, chargement, import et export de fichiers">Sauvegardes</button>${UI.saveFail?'<button class="danger" onclick="exportSave()" title="Le navigateur refuse l\'écriture de la sauvegarde automatique : exporte la partie en fichier">Autosave impossible · Exporter la partie</button>':""}</span><span class="dim">${mode.name.toUpperCase()} · TOUR ${G.turn+1} · ${left}</span>
    <span class="hb"><button onclick="UI.ecoOpen=true;render()" title="Économie : toutes les sources de revenus et de dépenses, graphiques et camemberts">¤ Économie</button><button onclick="UI.sqOpen=true;render()" title="Squads : tous les squads, leur matériel, leurs stats et le classement par létalité">Squads</button></span><span class="cashl"><big class="ib">${ic("res_cash",18)||"¤"} ${fmt(G.cash[me()])}</big> <span class="${net>=0?"ph":"red"}">${net>=0?"+":""}${fmt(net)}/t</span></span>
    <span class="dim">revenus ${fmt(f.inc)} − entretien ${fmt(f.upk)}${f.hire+f.eq+f.br?` · engagé −${f.hire+f.eq+f.br}`:""}</span>
    ${UI.note?`<span class="amb note">${esc(UI.note)}</span>`:""}</div>${leftColHTML(chips)}${tipHTML()}</div>`;
@@ -2846,7 +2867,7 @@ function clickCell(loc){
   if (UI.move && UI.gsel){
     const g = G.gangs[UI.gsel];
     if (g && loc !== g.loc && cheb(g.loc, loc) <= moveRange(g)){ UI.note = ""; setOrder(g.id, ["move", loc]); return; }
-    UI.move = false; UI.note = ""; UI.gpop = null;
+    UI.note = "Destination invalide : "+(g && loc === g.loc ? "l'escouade s'y trouve déjà" : "hors de portée")+". Choisissez un secteur en pointillés (Échap annule)."; render(); return;
   }
   if (UI.hq !== null){ // recrutement : choisir le secteur
     if (G.sec[loc].owner === me() && countOwner(G,loc,me()) < G.P.max_per_sector){
@@ -3087,9 +3108,9 @@ function orderPanel(g){
   const s = G.sec[g.loc], p = me(), o = UI.pend.gangs[g.id];
   const B = (lab, ord, cls) => `<button title="${esc(TIP[ord[0]]||"")}" class="${o&&o[0]===ord[0]&&(ord.length<2||o[1]===ord[1])?"on":""} ${cls||""}" onclick='setOrder(${g.id}, ${JSON.stringify(ord)})'>${ic("action_"+ord[0],20)} ${lab}</button>`;
   let h = `<div class="ord"><b class="amb">ORDRES — ${nm(g.kind)}</b> <span class="dim">(en ${sid(g.loc)})</span><div class="order-actions">`;
-  h += `<button title="${esc(TIP.move)}" class="${UI.move?"on":""}" onclick="UI.move=!UI.move;UI.note=UI.move?'Cliquez un secteur voisin dans la minimap (Échap pour annuler).':'';render()">${ic("action_move",16)} Déplacer…</button>`;
+  h += `<button title="${esc(TIP.move)}" class="${UI.move?"on":""}" onclick="UI.move=!UI.move;UI.note=UI.move?'Choisissez une destination : secteur en pointillés sur la minicarte ou la carte (Échap annule).':'';render()">${ic("action_move",16)} Déplacer…</button>`;
   if (s.owner !== p) h += B("Prendre le contrôle", ["control"]);
-  h += B("Chaos", ["chaos"]);
+  h += B("Semer le chaos", ["chaos"]);
   h += B(`Se soigner (+${Math.min(10-g.force,healAmount(G,g))} Force)`, ["heal"]) + B("Se cacher", ["hide"]) + B("Dénoncer", ["snitch"]);
   h += `<button title="${esc(TIP.cancel)}" onclick="setOrder(${g.id}, null)" ${o?"":"disabled"}>${ic("action_cancel",20)} Annuler l'ordre</button>`;
   h += `</div>`;
@@ -3117,7 +3138,7 @@ function orderPanel(g){
   // recherche
   if (stat(G,g,"res") > 0){
     const its = Object.keys(ITEMS).filter(it => !G.researched[p].has(it) && canResearch(G,g,it));
-    if (its.length) h += `<div class="row" style="margin-top:5px">Recherche (${researchDice(G,g)} dés) : ${selHTML(g.id,"res",its.map(it=>[it,`${it} — ${(G.rprog[p][it]||0)}/${ITEMS[it].rc}`]),o&&o[0]==="research"?o[1]:null)}<button title="${esc(TIP.research)}" class="${o&&o[0]==="research"?"on":""}" onclick="setOrder(${g.id},['research',$('o_res').value])">${ic("action_research",16)} ${o&&o[0]==="research"?"✔ Recherche en cours":"Chercher"}</button></div>`;
+    if (its.length) h += `<div class="row" style="margin-top:5px">Recherche (${researchDice(G,g)} dés) : ${selHTML(g.id,"res",its.map(it=>[it,`${it} — ${(G.rprog[p][it]||0)}/${ITEMS[it].rc}`]),o&&o[0]==="research"?o[1]:null)}<button title="${esc(TIP.research)}" class="${o&&o[0]==="research"?"on":""}" onclick="setOrder(${g.id},['research',$('o_res').value])">${ic("action_research",16)} ${o&&o[0]==="research"?"✔ Recherche en cours":"Lancer la recherche"}</button></div>`;
     else h += `<div class="dim" style="margin-top:5px">Rien à rechercher ici (objets tech ≥6 : site avec niveau de labo suffisant, contrôlé).</div>`;
   }
   if (g.kind !== "HOLLOW HANDS") h += `<div class="row" style="margin-top:5px"><button class="danger" title="${esc(TIP.term)}" onclick="doTerm(${g.id})">${ic("action_terminate",14)} Licencier ce gang</button><span class="dim">immédiat, sans remboursement</span></div>`;
@@ -3277,7 +3298,8 @@ function botHTML(){
   const hire = UI.pend.hire;
   const rOpen = !!UI.deckOpen, cOpen = UI.cmdOpen !== false;
   const chev = (open, fn, tip) => `<button class="chev" onclick="${fn}" title="${tip}" aria-expanded="${open}">${chevI(open?0:180)}</button>`;
-  const status = UI.hq !== null ? "Choisis un secteur" : hire ? "Recrutement en "+sid(hire[1]) : "Recrutement";
+  const capMax = Math.min(G.P.max_gangs, G.sec.reduce((n,s) => n + (s.owner===p ? 1 : 0), 0)), capUsed = gangCount(G,p);
+  const status = (UI.hq !== null ? "Choisis un secteur" : hire ? "Recrutement en "+sid(hire[1]) : "Recrutement") + " · Emplacements "+capUsed+"/"+capMax;
   let rc = "";
   if (rOpen){
     const q = G.queue[p].map((k,i) => {
@@ -3285,9 +3307,13 @@ function botHTML(){
       const loc = sel ? hire[1] : G.sec[UI.sel]?.owner === p ? UI.sel : G.hq[p];
       const cost = hireCost(G,p,k,loc), afford = G.cash[p] >= cost;
       const attack = g.com+Math.max(g.str+g.fig,g.mar);
-      return `<button type="button" class="qc ${sel?"sel":""} ${g.leg?"legc":""}" title="${g.leg?esc("Légendaire — exemplaire unique : "+(g.need?g.need.n+" "+g.need.site+" contrôlés requis":"")):""}" onclick="pickHire(${i})" aria-pressed="${!!sel}">
+      const room = hireRoom(G,p,k), upE = g.upk > 0 ? Math.round(g.upk*G.P.upkeep_mult*10)/10 : g.upk;
+      return `<button type="button" class="qc ${sel?"sel":""} ${g.leg?"legc":""} ${room?"":"full"}" title="${g.leg?esc("Légendaire — exemplaire unique : "+(g.need?g.need.n+" "+g.need.site+" contrôlés requis":"")):""}" onclick="pickHire(${i})" aria-pressed="${!!sel}">
       ${face(k,OC[p],40)}<span class="recruit-info"><strong>${esc(nm(k))}${legTag(k)}</strong>
-      <span class="dim">Atq. ${attack} · Déf. ${g.def} · Tech. ${g.tec} · Ent. ${g.upk}</span>
+      <span class="dim">Atq. ${attack} · Déf. ${g.def} · Tech. ${g.tec}</span>
+      <span class="dim">¤${cost} à l'embauche · ¤${upE}/tour</span>
+      ${g.leg&&g.need?`<span class="${legendMet(G,p,k)?"ph":"red"}">★ Série légendaire · ${esc(g.need.site)} contrôlés : ${Math.min(legCount(G,p,g.need.site),g.need.n)}/${g.need.n}</span>`:g.leg?'<span class="ph">★ Série légendaire</span>':""}
+      ${room?"":`<span class="red">Emplacements pleins (${capUsed}/${capMax}${g.slots>1?" · occupe "+g.slots:""})</span>`}
       ${sel?`<span class="amb">Prévu en ${sid(loc)}</span>`:""}</span><b class="${afford?"amb":"red"}">¤${cost}</b></button>`;
     }).join("");
     rc = `<div class="dtop"><span class="dpill"><h3>Recrutement</h3></span><span class="dpill"><button onclick="rerollOne()" ${hire?"disabled":""} title="${esc(TIP.reroll)}">${UI.pend.dismiss!=null?"Écarter le candidat "+(UI.pend.dismiss+1):"Écarter un candidat"}</button></span></div>
@@ -3301,7 +3327,7 @@ function botHTML(){
   const rdock = `<section class="dock rdock" id="recruitment-panel" aria-label="Recrutement">${rOpen?rc.split("<div class=\"dc\">")[0]:""}<div class="dglass">${rOpen?"<div class=\"dc\">"+rc.split("<div class=\"dc\">")[1]:""}<div class="dh">${chev(rOpen,"toggleDeck()",rOpen?"Replier le recrutement":"Déplier le recrutement")}<span class="dim">${status}</span></div></div></section>`;
   let cc = "";
   if (cOpen) cc = `<div class="dtop"><span class="dpill"><h3>Commandement</h3></span><span class="dpill turn-tools"><button onclick="advise()" title="${esc(TIP.advice)}">Conseils</button><button onclick="UI.vehOpen=true;render()" title="Machines : fenêtre d'achat des véhicules, indépendante du recrutement des gangs">Machines${vehAvailable(G,p).filter(k => !(UI.pend.buyVeh && UI.pend.buyVeh[0]===k)).length ? " <b class=\"amb\">"+vehAvailable(G,p).length+"</b>" : ""}</button><button onclick="repeatOrders()" title="${esc(TIP.repeat)}">Répéter les ordres</button><button onclick="menuBtn()" class="${UI.menuAsk?"danger":""}" title="${esc(TIP.menu)}">${UI.menuAsk?"Confirmer le retour":"Menu"}</button></span></div>`;
-  const cdock = `<section class="dock cdock" aria-label="Commandement">${cc}<div class="dglass"><div class="dh">${chev(cOpen,"UI.cmdOpen=!(UI.cmdOpen!==false);render()",cOpen?"Replier le commandement":"Déplier le commandement")}<span class="dim">${idle ? idle+" sans ordre" : "Ordres prêts"}</span><button onclick="nextIdle()" ${idle?"":"disabled"} title="Ouvre le prochain gang sans ordre">Gang inactif suivant</button><button class="hot" onclick="endTurn()" title="${esc(TIP.end)}">${ic("action_end_turn",18)} Terminer le tour</button></div></div></section>`;
+  const cdock = `<section class="dock cdock" aria-label="Commandement">${cc}<div class="dglass"><div class="dh">${chev(cOpen,"UI.cmdOpen=!(UI.cmdOpen!==false);render()",cOpen?"Replier le commandement":"Déplier le commandement")}<span class="dim">${idle ? idle+" sans ordre" : "Ordres prêts"}</span><button onclick="nextIdle()" ${idle?"":"disabled"} title="Ouvre la prochaine escouade sans ordre">Escouade sans ordre suivante</button><button class="hot" onclick="endTurn()" title="${esc(TIP.end)}">${ic("action_end_turn",18)} Terminer le tour</button></div></div></section>`;
   return rdock + cdock;
 }
 function toggleDeck(){
@@ -3454,6 +3480,7 @@ function ecoHTML(){
 }
 // Page Squads : tous les squads connus, leur matériel, leurs stats, et le classement par létalité
 const GALON_NAMES = ["Recrue","Galon 1","Galon 2","Galon 3","Galon 4","Galon 5"];
+const legCount = (G,p,site) => { let c = 0; for (const s of G.sec) if (s.owner === p) for (let i=0;i<3;i++) if (s.active[i] && s.sites[i] === site) c++; return c; };
 const legTag = k => GANGS[k] && GANGS[k].leg ? `<span class="leg" title="Gang légendaire : équipement de départ verrouillé">★</span>` : "";
 function galonTag(g){
   const r = galon(g), k = g.kills||0, nxt = GALON_AT.find(n => n > k);
@@ -3492,7 +3519,7 @@ function svSetIndex(a){ localStorage.setItem("co_slots", JSON.stringify(a)); }
 function svMeta(raw, name, id){
   const g = raw.G, p = 0, mode = (typeof MODES !== "undefined" && MODES[g.mode]) ? MODES[g.mode].name : "";
   const gangs = Object.values(g.gangs).filter(x => x.owner === p).length, sec = g.sec.filter(s => s.owner === p).length;
-  return {id, name, ts:Date.now(), turn:g.turn+1, who:(g.names && g.names[p]) || "", mode, cash:Math.round(g.cash[p]), sec, gangs, players:g.cash.length};
+  return {id, name, ts:raw.at || Date.now(), turn:g.turn+1, who:(g.names && g.names[p]) || "", mode, cash:Math.round(g.cash[p]), sec, gangs, players:g.cash.length};
 }
 function svMsg(t, bad){ UI.svMsg = t ? {t, bad:!!bad} : null; }
 function svWrite(id, name, raw){
@@ -3604,7 +3631,7 @@ function treeSVG(){
       svg += `<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="${on?"#7a6330":"#2a2823"}" stroke-width="${on?1.6:1}"/>`;
     }
   }
-  const col = {done:["#2b2416","#d9b25a","#efe7d6"], prog:["#1a1710","#e2a24a","#d8cfb8"], avail:["#12171a","#78a6c9","#cfd8de"], lock:["#0c0c0b","#2a2823","#5f5b50"], far:["#0a0a09","#1c1b18","#46433b"]};
+  const col = {done:["#2b2416","#d9b25a","#efe7d6"], prog:["#1a1710","#e2a24a","#d8cfb8"], avail:["#12171a","#78a6c9","#cfd8de"], lock:["#0c0c0b","#3a372f","#a39d8c"], far:["#0a0a09","#2a2823","#8f8a7b"]};
   for (const it in pos){
     const [x,y0] = pos[it], d = ITEMS[it], st = itemState(it), c = col[st], pr = G.rprog[me()][it]||0, sel = UI.treeSel===it;
     const eff = Object.keys(STAT_LONG).filter(k => d[k]).map(k => `${STAT_FR[k]} ${d[k]>0?"+":""}${d[k]}`).join(", ");
@@ -3613,7 +3640,7 @@ function treeSVG(){
       <rect class="nb" x="${x}" y="${y0}" width="${NW}" height="${NH}" fill="${c[0]}" stroke="${sel?"#fff":c[1]}" stroke-width="${sel?2:1.2}" rx="2"/>
       <rect x="${x}" y="${y0+NH-4}" width="${(NW*frac).toFixed(1)}" height="4" fill="${c[1]}" opacity=".8"/>
       <text x="${x+6}" y="${y0+14}" font-size="10.5" fill="${c[2]}">${esc(nm(it).slice(0,15))}</text>${svgIc("item_"+slug(it), x+NW-31, y0+3, 28, st==="far"||st==="lock"?.4:1)}
-      <text x="${x+6}" y="${y0+26}" font-size="9" fill="#8a8578">${st==="done"?"✔ acquis":`${pr}/${d.rc}`} · ¤${d.cos}</text></g>`;
+      <text x="${x+6}" y="${y0+26}" font-size="9" fill="#8a8578">${st==="done"?"✔ acquis":`${st==="lock"?"✖ ":st==="far"?"» ":""}${pr}/${d.rc}`} · ¤${d.cos}</text></g>`;
   }
   return svg + `</svg>`;
 }
@@ -3902,7 +3929,7 @@ function reportHTML(r){
 }
 window.addEventListener("keydown", e => {
   if (e.key === "Enter" && UI.report){ closeReport(); }
-  else if (e.key === "Escape"){ if (UI.treeOpen){ UI.treeOpen = false; render(); } else if (UI.advOpen){ UI.advOpen = false; render(); } else if (UI.helpOpen){ UI.helpOpen = false; render(); } else if (UI.move){ UI.move = false; UI.note = ""; render(); } else if (UI.gpop){ closeGang(); } else if (UI.report){ UI.report = null; render(); } }
+  else if (e.key === "Escape"){ if (UI.svOpen){ svClose(); } else if (UI.ecoOpen){ UI.ecoOpen = false; render(); } else if (UI.sqOpen){ UI.sqOpen = false; render(); } else if (UI.vehOpen){ UI.vehOpen = false; render(); } else if (UI.treeOpen){ UI.treeOpen = false; render(); } else if (UI.advOpen){ UI.advOpen = false; render(); } else if (UI.helpOpen){ UI.helpOpen = false; render(); } else if (UI.move){ UI.move = false; UI.note = ""; render(); } else if (UI.gpop){ closeGang(); } else if (UI.report){ UI.report = null; render(); } }
 });
 render();
 </script>

@@ -227,9 +227,9 @@ function orderPanel(g){
   const s = G.sec[g.loc], p = me(), o = UI.pend.gangs[g.id];
   const B = (lab, ord, cls) => `<button title="${esc(TIP[ord[0]]||"")}" class="${o&&o[0]===ord[0]&&(ord.length<2||o[1]===ord[1])?"on":""} ${cls||""}" onclick='setOrder(${g.id}, ${JSON.stringify(ord)})'>${ic("action_"+ord[0],20)} ${lab}</button>`;
   let h = `<div class="ord"><b class="amb">ORDRES — ${nm(g.kind)}</b> <span class="dim">(en ${sid(g.loc)})</span><div class="order-actions">`;
-  h += `<button title="${esc(TIP.move)}" class="${UI.move?"on":""}" onclick="UI.move=!UI.move;UI.note=UI.move?'Cliquez un secteur voisin dans la minimap (Échap pour annuler).':'';render()">${ic("action_move",16)} Déplacer…</button>`;
+  h += `<button title="${esc(TIP.move)}" class="${UI.move?"on":""}" onclick="UI.move=!UI.move;UI.note=UI.move?'Choisissez une destination : secteur en pointillés sur la minicarte ou la carte (Échap annule).':'';render()">${ic("action_move",16)} Déplacer…</button>`;
   if (s.owner !== p) h += B("Prendre le contrôle", ["control"]);
-  h += B("Chaos", ["chaos"]);
+  h += B("Semer le chaos", ["chaos"]);
   h += B(`Se soigner (+${Math.min(10-g.force,healAmount(G,g))} Force)`, ["heal"]) + B("Se cacher", ["hide"]) + B("Dénoncer", ["snitch"]);
   h += `<button title="${esc(TIP.cancel)}" onclick="setOrder(${g.id}, null)" ${o?"":"disabled"}>${ic("action_cancel",20)} Annuler l'ordre</button>`;
   h += `</div>`;
@@ -257,7 +257,7 @@ function orderPanel(g){
   // recherche
   if (stat(G,g,"res") > 0){
     const its = Object.keys(ITEMS).filter(it => !G.researched[p].has(it) && canResearch(G,g,it));
-    if (its.length) h += `<div class="row" style="margin-top:5px">Recherche (${researchDice(G,g)} dés) : ${selHTML(g.id,"res",its.map(it=>[it,`${it} — ${(G.rprog[p][it]||0)}/${ITEMS[it].rc}`]),o&&o[0]==="research"?o[1]:null)}<button title="${esc(TIP.research)}" class="${o&&o[0]==="research"?"on":""}" onclick="setOrder(${g.id},['research',$('o_res').value])">${ic("action_research",16)} ${o&&o[0]==="research"?"✔ Recherche en cours":"Chercher"}</button></div>`;
+    if (its.length) h += `<div class="row" style="margin-top:5px">Recherche (${researchDice(G,g)} dés) : ${selHTML(g.id,"res",its.map(it=>[it,`${it} — ${(G.rprog[p][it]||0)}/${ITEMS[it].rc}`]),o&&o[0]==="research"?o[1]:null)}<button title="${esc(TIP.research)}" class="${o&&o[0]==="research"?"on":""}" onclick="setOrder(${g.id},['research',$('o_res').value])">${ic("action_research",16)} ${o&&o[0]==="research"?"✔ Recherche en cours":"Lancer la recherche"}</button></div>`;
     else h += `<div class="dim" style="margin-top:5px">Rien à rechercher ici (objets tech ≥6 : site avec niveau de labo suffisant, contrôlé).</div>`;
   }
   if (g.kind !== "RIGHT HANDS") h += `<div class="row" style="margin-top:5px"><button class="danger" title="${esc(TIP.term)}" onclick="doTerm(${g.id})">${ic("action_terminate",14)} Licencier ce gang</button><span class="dim">immédiat, sans remboursement</span></div>`;

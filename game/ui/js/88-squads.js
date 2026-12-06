@@ -1,5 +1,6 @@
 // Page Squads : tous les squads connus, leur matériel, leurs stats, et le classement par létalité
 const GALON_NAMES = ["Recrue","Galon 1","Galon 2","Galon 3","Galon 4","Galon 5"];
+const legCount = (G,p,site) => { let c = 0; for (const s of G.sec) if (s.owner === p) for (let i=0;i<3;i++) if (s.active[i] && s.sites[i] === site) c++; return c; };
 const legTag = k => GANGS[k] && GANGS[k].leg ? `<span class="leg" title="Gang légendaire : équipement de départ verrouillé">★</span>` : "";
 function galonTag(g){
   const r = galon(g), k = g.kills||0, nxt = GALON_AT.find(n => n > k);

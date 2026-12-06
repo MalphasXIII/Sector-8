@@ -5,7 +5,7 @@ function svSetIndex(a){ localStorage.setItem("co_slots", JSON.stringify(a)); }
 function svMeta(raw, name, id){
   const g = raw.G, p = 0, mode = (typeof MODES !== "undefined" && MODES[g.mode]) ? MODES[g.mode].name : "";
   const gangs = Object.values(g.gangs).filter(x => x.owner === p).length, sec = g.sec.filter(s => s.owner === p).length;
-  return {id, name, ts:Date.now(), turn:g.turn+1, who:(g.names && g.names[p]) || "", mode, cash:Math.round(g.cash[p]), sec, gangs, players:g.cash.length};
+  return {id, name, ts:raw.at || Date.now(), turn:g.turn+1, who:(g.names && g.names[p]) || "", mode, cash:Math.round(g.cash[p]), sec, gangs, players:g.cash.length};
 }
 function svMsg(t, bad){ UI.svMsg = t ? {t, bad:!!bad} : null; }
 function svWrite(id, name, raw){

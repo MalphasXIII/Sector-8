@@ -41,7 +41,7 @@ with sync_playwright() as pw:
         for tab in ["gangs","arsenal","tree","rank","log"]:
             page.evaluate("(t)=>{UI.tab=t;render();}",tab)
             assert page.locator("#side").inner_text()
-        page.get_by_role("button",name="Gang inactif suivant",exact=True).click()
+        page.get_by_role("button",name="Escouade sans ordre suivante",exact=True).click()
         page.evaluate("endTurn()")
         assert page.evaluate("G.turn") == 1
         page.reload()

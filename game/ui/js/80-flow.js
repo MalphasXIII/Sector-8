@@ -4,7 +4,8 @@ function botHTML(){
   const hire = UI.pend.hire;
   const rOpen = !!UI.deckOpen, cOpen = UI.cmdOpen !== false;
   const chev = (open, fn, tip) => `<button class="chev" onclick="${fn}" title="${tip}" aria-expanded="${open}">${chevI(open?0:180)}</button>`;
-  const status = UI.hq !== null ? "Choisis un secteur" : hire ? "Recrutement en "+sid(hire[1]) : "Recrutement";
+  const capMax = Math.min(G.P.max_gangs, G.sec.reduce((n,s) => n + (s.owner===p ? 1 : 0), 0)), capUsed = gangCount(G,p);
+  const status = (UI.hq !== null ? "Choisis un secteur" : hire ? "Recrutement en "+sid(hire[1]) : "Recrutement") + " · Emplacements "+capUsed+"/"+capMax;
   let rc = "";
   if (rOpen){
     const q = G.queue[p].map((k,i) => {
@@ -12,9 +13,13 @@ function botHTML(){
       const loc = sel ? hire[1] : G.sec[UI.sel]?.owner === p ? UI.sel : G.hq[p];
       const cost = hireCost(G,p,k,loc), afford = G.cash[p] >= cost;
       const attack = g.com+Math.max(g.str+g.fig,g.mar);
-      return `<button type="button" class="qc ${sel?"sel":""} ${g.leg?"legc":""}" title="${g.leg?esc("Légendaire — exemplaire unique : "+(g.need?g.need.n+" "+g.need.site+" contrôlés requis":"")):""}" onclick="pickHire(${i})" aria-pressed="${!!sel}">
+      const room = hireRoom(G,p,k), upE = g.upk > 0 ? Math.round(g.upk*G.P.upkeep_mult*10)/10 : g.upk;
+      return `<button type="button" class="qc ${sel?"sel":""} ${g.leg?"legc":""} ${room?"":"full"}" title="${g.leg?esc("Légendaire — exemplaire unique : "+(g.need?g.need.n+" "+g.need.site+" contrôlés requis":"")):""}" onclick="pickHire(${i})" aria-pressed="${!!sel}">
       ${face(k,OC[p],40)}<span class="recruit-info"><strong>${esc(nm(k))}${legTag(k)}</strong>
-      <span class="dim">Atq. ${attack} · Déf. ${g.def} · Tech. ${g.tec} · Ent. ${g.upk}</span>
+      <span class="dim">Atq. ${attack} · Déf. ${g.def} · Tech. ${g.tec}</span>
+      <span class="dim">¤${cost} à l'embauche · ¤${upE}/tour</span>
+      ${g.leg&&g.need?`<span class="${legendMet(G,p,k)?"ph":"red"}">★ Série légendaire · ${esc(g.need.site)} contrôlés : ${Math.min(legCount(G,p,g.need.site),g.need.n)}/${g.need.n}</span>`:g.leg?'<span class="ph">★ Série légendaire</span>':""}
+      ${room?"":`<span class="red">Emplacements pleins (${capUsed}/${capMax}${g.slots>1?" · occupe "+g.slots:""})</span>`}
       ${sel?`<span class="amb">Prévu en ${sid(loc)}</span>`:""}</span><b class="${afford?"amb":"red"}">¤${cost}</b></button>`;
     }).join("");
     rc = `<div class="dtop"><span class="dpill"><h3>Recrutement</h3></span><span class="dpill"><button onclick="rerollOne()" ${hire?"disabled":""} title="${esc(TIP.reroll)}">${UI.pend.dismiss!=null?"Écarter le candidat "+(UI.pend.dismiss+1):"Écarter un candidat"}</button></span></div>
@@ -28,7 +33,7 @@ function botHTML(){
   const rdock = `<section class="dock rdock" id="recruitment-panel" aria-label="Recrutement">${rOpen?rc.split("<div class=\"dc\">")[0]:""}<div class="dglass">${rOpen?"<div class=\"dc\">"+rc.split("<div class=\"dc\">")[1]:""}<div class="dh">${chev(rOpen,"toggleDeck()",rOpen?"Replier le recrutement":"Déplier le recrutement")}<span class="dim">${status}</span></div></div></section>`;
   let cc = "";
   if (cOpen) cc = `<div class="dtop"><span class="dpill"><h3>Commandement</h3></span><span class="dpill turn-tools"><button onclick="advise()" title="${esc(TIP.advice)}">Conseils</button><button onclick="UI.vehOpen=true;render()" title="Machines : fenêtre d'achat des véhicules, indépendante du recrutement des gangs">Machines${vehAvailable(G,p).filter(k => !(UI.pend.buyVeh && UI.pend.buyVeh[0]===k)).length ? " <b class=\"amb\">"+vehAvailable(G,p).length+"</b>" : ""}</button><button onclick="repeatOrders()" title="${esc(TIP.repeat)}">Répéter les ordres</button><button onclick="menuBtn()" class="${UI.menuAsk?"danger":""}" title="${esc(TIP.menu)}">${UI.menuAsk?"Confirmer le retour":"Menu"}</button></span></div>`;
-  const cdock = `<section class="dock cdock" aria-label="Commandement">${cc}<div class="dglass"><div class="dh">${chev(cOpen,"UI.cmdOpen=!(UI.cmdOpen!==false);render()",cOpen?"Replier le commandement":"Déplier le commandement")}<span class="dim">${idle ? idle+" sans ordre" : "Ordres prêts"}</span><button onclick="nextIdle()" ${idle?"":"disabled"} title="Ouvre le prochain gang sans ordre">Gang inactif suivant</button><button class="hot" onclick="endTurn()" title="${esc(TIP.end)}">${ic("action_end_turn",18)} Terminer le tour</button></div></div></section>`;
+  const cdock = `<section class="dock cdock" aria-label="Commandement">${cc}<div class="dglass"><div class="dh">${chev(cOpen,"UI.cmdOpen=!(UI.cmdOpen!==false);render()",cOpen?"Replier le commandement":"Déplier le commandement")}<span class="dim">${idle ? idle+" sans ordre" : "Ordres prêts"}</span><button onclick="nextIdle()" ${idle?"":"disabled"} title="Ouvre la prochaine escouade sans ordre">Escouade sans ordre suivante</button><button class="hot" onclick="endTurn()" title="${esc(TIP.end)}">${ic("action_end_turn",18)} Terminer le tour</button></div></div></section>`;
   return rdock + cdock;
 }
 function toggleDeck(){
