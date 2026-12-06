@@ -99,7 +99,7 @@ function declareWar(G, a, b, why){
   const was = d.rel[a][b];
   if (was === "vassal"){ if (d.master[a] === b) d.master[a] = null; if (d.master[b] === a) d.master[b] = null; }
   const justified = hasCb(G,a,b);
-  setRel(G,a,b,"war"); d.stat.wars++;
+  setRel(G,a,b,"war"); d.stat.wars++; chr(G,"war",`${pname(G,a)} déclare la guerre à ${pname(G,b)}`,[a,b]);
   d.tribs = d.tribs.filter(t => !((t.from===a&&t.to===b)||(t.from===b&&t.to===a)));
   if (was === "ally"){ d.stat.betray++; repAdd(G,a,-4); for (const q of alive(G)) if (q!==a) addCompat(G,q,a,-3); addCompat(G,b,a,-12); }
   else if (!justified){ repAdd(G,a,-1); addCompat(G,b,a,-5); for (const q of alive(G)) if (q!==a&&q!==b) addCompat(G,q,a,-0.5); }
@@ -177,7 +177,7 @@ function execOffer(G, o){
   d.stat.deals++;
   switch(o.kind){
     case "peace": setRel(G,a,b,"peace"); addCompat(G,a,b,1); addCompat(G,b,a,1); break;
-    case "ally": setRel(G,a,b,"ally"); addCompat(G,a,b,1); addCompat(G,b,a,1);
+    case "ally": setRel(G,a,b,"ally"); chr(G,"pact",`${pname(G,a)} et ${pname(G,b)} scellent un pacte`,[a,b]); addCompat(G,a,b,1); addCompat(G,b,a,1);
       for (const x of [a,b]){ const y = x===a ? b : a; for (const s of G.sec) if (s.owner === y) G.explored[x].add(s.loc); } break;
     case "vassal": setRel(G,a,b,"vassal"); d.master[a] = b; break;
     case "demandvassal": setRel(G,a,b,"vassal"); d.master[b] = a; break;

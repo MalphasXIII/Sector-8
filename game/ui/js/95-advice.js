@@ -211,14 +211,7 @@ function renderModal(){
   if (G && !UI.setup && !G.over && !UI.report && UI.sqOpen){ m.innerHTML = squadsHTML(); return; }
   if (G && !UI.setup && !G.over && !UI.report && UI.vehOpen){ m.innerHTML = vehHTML(); return; }
   if (G && !UI.setup && !G.over && !UI.report && UI.gpop){ m.innerHTML = gangPopupHTML(); return; }
-  if (G && !UI.setup && G.over){
-    const w = G.over.winner, win = w === me();
-    m.innerHTML = `<div class="modal"><div>${typeof IMG!=="undefined"?(G.over.lost?(IMG.splash_defeat?`<img class="splash" alt="" src="${IMG.splash_defeat}">`:""):(IMG["splash_win_"+G.mode]||IMG.victory)?`<img class="splash" alt="" src="${IMG["splash_win_"+G.mode]||IMG.victory}">`:""):""}<div class="title" style="font-size:20px">${G.over.lost?"VOUS ÊTES MORT":win?"VOUS RÉGNEZ SUR LES RUINES":"UN AUTRE RÈGNE"}</div>
-      <p>${esc(G.over.why)} ${w!=null&&!win?`Vainqueur : <b style="color:${OC[w]}">${esc(G.names[w])}</b>.`:""} (tour ${G.over.turn})</p>
-      ${rankHTML()}${UI.report?`<h3>Dernier tour</h3>${UI.report.evs.map(e=>`<div class="ev k-${e.kind}">${esc(e.text)}</div>`).join("")}`:""}
-      <p>${G.over.lost?"":`<button class="hot" onclick="keepPlaying()" title="La victoire est actée, la partie continue sans limite de tours. Seule votre élimination y met fin.">Continuer à jouer</button> `}<button class="${G.over.lost?"hot":""}" onclick="UI.setup=true;G=null;UI.report=null;render()">Nouvelle partie</button></p></div></div>`;
-    return;
-  }
+  if (G && !UI.setup && G.over){ m.innerHTML = victoryHTML(); return; }
   if (G && !UI.setup && UI.report){ m.innerHTML = reportHTML(UI.report); return; }
   m.innerHTML = "";
 }

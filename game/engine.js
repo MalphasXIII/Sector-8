@@ -264,6 +264,7 @@ function buyVeh(G, pi, kind, loc){
   if (G.cash[pi] < gh || !hireRoom(G,pi,kind) || countOwner(G,loc,pi) >= G.P.max_per_sector) return false;
   G.cash[pi] -= gh; led(G,pi,"veh",-gh); addGang(G, pi, kind, loc); vehBought(G,pi).push(kind);
   ev(G,"hire",`${pname(G,pi)} achète la machine ${kind} en ${sid(loc)} (−${gh})`, loc, [pi]);
+  chr(G,"veh",`${pname(G,pi)} achète la machine ${kind}`,[pi],loc);
   return true;
 }
 function addGang(G, owner, kind, loc, force){
@@ -423,6 +424,8 @@ function levelUps(G){
     if (up){ const p = lvlPath(g.kind), gain = p[g.lvl-2]; ev(G,"level",`${g.kind} (${pname(G,g.owner)}) passe niveau ${g.lvl}${gain?" (+1 "+gain.toUpperCase()+")":""} et récupère toute sa Force`, g.loc, [g.owner]); }
   }
 }
+// chronique de partie : faits marquants conservés pour l'écran de fin (champ optionnel, absent des anciennes sauvegardes)
+function chr(G, k, text, players, loc){ const c = G.chron || (G.chron = []); c.push({t:G.turn, k, text, p:players||[], loc:loc==null?null:loc}); if (c.length > 500) c.shift(); }
 function ev(G, kind, text, loc, players){ const e = {turn:G.turn, kind, text, loc, players: players||[]}; G.events.push(e); }
 
 // Ancrage : plus un secteur est tenu longtemps et plus ses sites sont influencés, plus il est dur à prendre.
@@ -454,6 +457,8 @@ function setOwner(G, s, o){
 function killGang(G, gid, why, killers){
   const g = G.gangs[gid]; if (!g) return;
   delete G.gangs[gid];
+  if (!G.firstBlood){ G.firstBlood = 1; chr(G,"first",`Premier sang : ${g.kind} (${pname(G,g.owner)}) tombe ${why}`,[g.owner],g.loc); }
+  else if (GANGS[g.kind].leg) chr(G,"legdead",`Le légendaire ${g.kind} (${pname(G,g.owner)}) tombe ${why}`,[g.owner],g.loc);
   {   // le flingue du mort est ramassé par le charognard du secteur (Jack Baumer)
     const w = g.items.find(x => ITEMS[x].typ === 2);
     if (w) for (const b of gl(G)) if (b.id !== g.id && b.loc === g.loc && !b.away && GANGS[b.kind].scav){
@@ -525,6 +530,7 @@ function step(G, human, AI){
       if (G.cash[pi] >= gh && hireRoom(G,pi,kind) && G.sec[loc].owner === pi && countOwner(G,loc,pi) < P.max_per_sector){
         G.cash[pi] -= gh; led(G,pi,"hire",-gh); addGang(G, pi, kind, loc); G.queue[pi][slot] = drawGang(G,pi);
         ev(G,"hire",`${pname(G,pi)} recrute ${kind} en ${sid(loc)} (−${gh})`, loc, [pi]);
+        if (GANGS[kind].leg) chr(G,"leg",`${pname(G,pi)} recrute le légendaire ${kind}`,[pi],loc);
       }
     } else if (Number.isInteger(od.dismiss) && od.dismiss >= 0 && od.dismiss < G.queue[pi].length) G.queue[pi][od.dismiss] = drawGang(G,pi);
     if (Array.isArray(od.buyVeh)) buyVeh(G, pi, od.buyVeh[0], od.buyVeh[1]);
@@ -653,6 +659,7 @@ function step(G, human, AI){
         if (G.dip && prev !== null) dipIncident(G, +o, prev, "capture", +loc);
         for (const g of byloc[loc]) if (g.owner === +o) giveXp(G, g, 3);
         ev(G,"capture",`${pname(G,+o)} prend ${sid(+loc)}${prev!==null?" à "+pname(G,prev):""} (${Math.round(pr*100)}%)`, +loc, [+o].concat(prev!==null?[prev]:[]));
+        if (prev !== null && G.hq[prev] === +loc) chr(G,"hq",`${pname(G,+o)} prend le QG de ${pname(G,prev)} en ${sid(+loc)}`,[+o,prev],+loc);
         break;
       }
     }
@@ -724,7 +731,7 @@ function step(G, human, AI){
     G.alive[p] = false;
     for (const g of gl(G)) if (g.owner===p) delete G.gangs[g.id];
     for (const s of G.sec) if (s.owner===p) setOwner(G, s, null);
-    ev(G,"elim",`${pname(G,p)} EST ÉLIMINÉ`, G.hq[p], [p]);
+    ev(G,"elim",`${pname(G,p)} EST ÉLIMINÉ`, G.hq[p], [p]); chr(G,"elim",`${pname(G,p)} est éliminé`,[p],G.hq[p]);
   }
   legendSync(G);
   if (G.dip) dipEnd(G);

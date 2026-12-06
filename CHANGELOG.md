@@ -1,6 +1,7 @@
 # Changelog
 
 ## Décembre 2026
+- Écran de fin refondu : phrase d'accroche selon la partie, 18 statistiques de campagne, sort de chaque rival (✝, tour de chute, pic de secteurs), palmarès des squads, fresque chronologique (courbes de secteurs, éliminations, guerres, pactes, légendaires, machines, premier sang, QG pris, jalons) et chronique repliable. Nouvelle chronique `G.chron` (facultative : les anciennes sauvegardes déduisent les éliminations de l'historique).
 
 - Fiche de gang : les adversaires adjacents repérés mais hors de portée du tir aveugle sont listés avec la raison (aucun allié sur place, allié en mission).
 - Rapport de combat refondu : un duel par carte (portraits des deux camps, phrase de narration, dégâts en grand, dés et touches en jauge, barre de Force avant/après, mention coup de maître ou malchance), riposte en ligne compacte, bilan chiffré des combats (dégâts, détruits, pertes, meilleur coup, précision), bandeau illustré et résumé narratif par secteur, calcul détaillé repliable.

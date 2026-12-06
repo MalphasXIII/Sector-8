@@ -35,6 +35,13 @@ with sync_playwright() as pw:
     assert ev("UI.saveFail")==True; ev("render()"); assert "Autosave impossible" in ev("document.getElementById('top').innerText")
     ev("Storage.prototype.setItem=window._si; save()"); assert ev("UI.saveFail")==False
     assert abs(ev("JSON.parse(localStorage.getItem('co_save')).at")-ev("Date.now()"))<5000
+    # écran de fin : stats, chronologie, rivaux ; ancienne sauvegarde sans chron
+    for _ in range(6): ev("endTurnSafe ? 0 : 0") if False else ev("(function(){try{UI.report=null; if(typeof doEndTurn==='function') doEndTurn(); else if(typeof endTurn==='function') endTurn();}catch(e){}})()")
+    ev("(function(){delete G.chron; for(let p=0;p<G.n;p++) if(p!==me()) G.alive[p]=false; G.over={winner:me(),why:'test',turn:G.turn,lost:false}; UI.report=null; render();})()")
+    t=ev("document.getElementById('modal').innerText"); assert "La partie en chiffres" in t and "Chronologie" in t and "Le sort des rivaux" in t, t[:300]
+    assert ev("!!document.querySelector('#modal .tl svg')") or ev("(G.hist||[]).length<2")
+    assert ev("document.querySelector('#modal .vict').scrollWidth<=document.querySelector('#modal .vict').clientWidth+1")
+    pg.screenshot(path="/tmp/victory.png")
     assert not errs, errs
     print("UX : configuration, Échap, ciblage, capacité, autosave OK")
 
@@ -65,6 +72,13 @@ with sync_playwright() as pw:
     ev(f"openGang({gid})"); t=ev("document.body.innerText").upper(); assert "TERRAIN" in t and "ORDRE PRÉVU" in t and "SOUTIEN" in t and "RENSEIGNEMENT ET OPÉRATIONS" in t
     # minicarte élargie
     ev("UI.mm2=true; render()"); ev("UI.mm2=false; render()")
+    # écran de fin : stats, chronologie, rivaux ; ancienne sauvegarde sans chron
+    for _ in range(6): ev("endTurnSafe ? 0 : 0") if False else ev("(function(){try{UI.report=null; if(typeof doEndTurn==='function') doEndTurn(); else if(typeof endTurn==='function') endTurn();}catch(e){}})()")
+    ev("(function(){delete G.chron; for(let p=0;p<G.n;p++) if(p!==me()) G.alive[p]=false; G.over={winner:me(),why:'test',turn:G.turn,lost:false}; UI.report=null; render();})()")
+    t=ev("document.getElementById('modal').innerText"); assert "La partie en chiffres" in t and "Chronologie" in t and "Le sort des rivaux" in t, t[:300]
+    assert ev("!!document.querySelector('#modal .tl svg')") or ev("(G.hist||[]).length<2")
+    assert ev("document.querySelector('#modal .vict').scrollWidth<=document.querySelector('#modal .vict').clientWidth+1")
+    pg.screenshot(path="/tmp/victory.png")
     assert not errs, errs
     print("UX lot B : recrutement, économie, machines, rapport, escouades, fiche, minicarte OK")
 
@@ -100,5 +114,12 @@ with sync_playwright() as pw:
     ev(f"openGang({gid})"); r=ev("(()=>{const m=document.querySelector('.gpa').getBoundingClientRect(),o=document.querySelector('.gpo').getBoundingClientRect();return [m.right<=o.left+2, Math.abs(m.top-o.top)<4]})()"); assert r[0] and r[1], r
     # panneau latéral : ne chevauche pas le dock de commandement
     ev("closeGang()"); r=ev("(()=>{const s=document.querySelector('#side').getBoundingClientRect(),c=document.querySelector('#bot .cdock').getBoundingClientRect();return s.bottom<=c.top+1})()"); assert r, "le panneau de droite chevauche le dock"
+    # écran de fin : stats, chronologie, rivaux ; ancienne sauvegarde sans chron
+    for _ in range(6): ev("endTurnSafe ? 0 : 0") if False else ev("(function(){try{UI.report=null; if(typeof doEndTurn==='function') doEndTurn(); else if(typeof endTurn==='function') endTurn();}catch(e){}})()")
+    ev("(function(){delete G.chron; for(let p=0;p<G.n;p++) if(p!==me()) G.alive[p]=false; G.over={winner:me(),why:'test',turn:G.turn,lost:false}; UI.report=null; render();})()")
+    t=ev("document.getElementById('modal').innerText"); assert "La partie en chiffres" in t and "Chronologie" in t and "Le sort des rivaux" in t, t[:300]
+    assert ev("!!document.querySelector('#modal .tl svg')") or ev("(G.hist||[]).length<2")
+    assert ev("document.querySelector('#modal .vict').scrollWidth<=document.querySelector('#modal .vict').clientWidth+1")
+    pg.screenshot(path="/tmp/victory.png")
     assert not errs, errs
     print("UX audit 2 : console, gangs, recherche, arsenal, liens, fiche OK")
