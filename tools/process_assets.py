@@ -68,9 +68,35 @@ def hsv(rgb):
     return h, d / (mx + 1e-6), mx
 
 
+def native_mask(rgb, key):
+    """Détourage pour les rendus natifs (<= 256 px) : les réglages de background_mask sont calés pour du 1024 px
+    (érosion de 3 px, îlots de 600 px) et le fond du modèle y est bruité pixel par pixel. On teste donc la teinte de la
+    couleur de clé (insensible aux variations de luminosité), on ferme les trous, puis on ne garde que le sujet connexe.
+    Retourne (masque_fond, couleur_fond, avertissements)."""
+    H, W = rgb.shape[:2]
+    kr = np.array([[int(key[1:3], 16), int(key[3:5], 16), int(key[5:7], 16)]], np.uint8).reshape(1, 1, 3)
+    kh = hsv(kr)[0][0, 0]; h, sat, val = hsv(rgb)
+    dh = np.minimum(abs(h - kh), 360 - abs(h - kh))
+    klike = (dh <= 38) & (sat >= 0.40) & (val >= 0.35)
+    klike = ndi.binary_closing(klike, structure=np.ones((3, 3)), iterations=1) | klike
+    lab, _ = ndi.label(klike)
+    border = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]])); border = border[border > 0]
+    is_bg = np.isin(lab, border) | (ndi.binary_opening(klike, structure=np.ones((2, 2))) & ~ndi.binary_dilation(~klike, iterations=1))
+    subject = ~is_bg
+    subject = ndi.binary_opening(subject, structure=np.ones((2, 2)))           # retire les poussières isolées
+    lab, n = ndi.label(subject, structure=np.ones((3, 3)))
+    if n:
+        sizes = ndi.sum(subject, lab, range(1, n + 1)); keep = [i + 1 for i, v in enumerate(sizes) if v >= max(6, 0.004 * H * W)]
+        subject = np.isin(lab, keep)
+    subject = ndi.binary_fill_holes(subject)
+    bg = rgb[~subject].mean(0) if (~subject).any() else np.zeros(3)
+    return ~subject, bg, (["sujet vide"] if subject.mean() < 0.01 else [])
+
+
 def background_mask(rgb, tol, tol_inner, erode, min_blob, key=None, key_area=0.08):
     """True = fond. Retourne (masque_fond, couleur_fond, avertissements)."""
     warn = []
+    if key and min(rgb.shape[:2]) <= 256: return native_mask(rgb, key)
     cs = corner_means(rgb)
     spread = max(np.linalg.norm(p - q) for p in cs for q in cs)
     if spread <= 60:   # fond uniforme : moyenne des 4 coins
